@@ -68,20 +68,26 @@ async function uploadWithRetries(uploadUrl, fields, file) {
   return result;
 }
 
-// files: the File objects to upload, all for the one website. Returns { stored, error }: stored
+// target: { websiteId, kind, galleryName? }, what the files are for, so the backend signs them into
+// that website's subfolder for the kind (docs/api.md → Sign an Upload); files: the File objects. Returns { stored, error }: stored
 // holds each file's { src, width, height } as Cloudinary stored it, in the same order, or null for
 // one that failed; error is an UploadError when any failed, else null. Every file is tried, so a
 // failure keeps the others. onProgress hears each step as the progress dialog words it: "Preparing
 // photos…" while the files shrink, then "Uploading photos (done of total)…" before the uploads and
 // as each one is stored (fetch has no upload progress events). A failed sign throws its ApiError
 // (a 401 has already redirected to sign-in) and uploads nothing.
-async function uploadImages(websiteId, files, onProgress) {
+async function uploadImages(target, files, onProgress) {
   onProgress("Preparing photos…");
   const shrunk = await Promise.all(files.map(shrinkImage));
 
   const { uploadUrl, fields } = await apiFetch("/api/siteOwner/uploads/sign", {
     method: "POST",
-    body: { websiteId },
+    // Field by field: galleryName only for a gallery.
+    body: {
+      websiteId: target.websiteId,
+      kind: target.kind,
+      ...(target.kind === "gallery" ? { galleryName: target.galleryName } : {}),
+    },
   });
 
   const stored = new Array(shrunk.length).fill(null);
@@ -124,11 +130,12 @@ async function uploadImages(websiteId, files, onProgress) {
 // UploadError when any failed (see uploadImages). With nothing picked it signs nothing and reports
 // nothing. The form swaps the stored ones in itself, before showing the error, so a retry uploads
 // only the rest and the form can keep anything else on the image (a gallery scales its crops).
-export async function uploadPicked(websiteId, images, onProgress) {
+// target: what the images are for (see uploadImages).
+export async function uploadPicked(target, images, onProgress) {
   const picked = images.filter((image) => image.file);
   if (picked.length === 0) return { storedBySrc: new Map(), error: null };
   const { stored, error } = await uploadImages(
-    websiteId,
+    target,
     picked.map((image) => image.file),
     onProgress,
   );

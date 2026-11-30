@@ -390,4 +390,50 @@ describe("AccountList", () => {
     expect(ability).toHaveAttribute("open");
     expect(within(ability).getByText("Our Interior")).toBeInTheDocument();
   });
+
+  it("shows Staff Profiles like posts: its photo shape, note, members and one Live switch while requested", async () => {
+    const staff = {
+      ...POSTS_ABILITY,
+      id: "ab3",
+      kind: "staffProfiles",
+      status: "added",
+      placement: "requested",
+      frame: "square",
+      requestNote: "A Team page.",
+    };
+    const website = {
+      ...WEBSITE,
+      abilities: [POSTS_ABILITY, staff],
+      staffProfiles: [
+        { id: "s1", name: "Jess Rivera", slug: "jess-rivera", status: "draft" },
+      ],
+    };
+    const onSetLive = vi.fn();
+    const user = userEvent.setup();
+    renderList([{ ...ACCOUNT, websites: [website] }], { onSetLive });
+    await openWebsite(user);
+    await user.click(screen.getByText("Staff Profiles"));
+
+    expect(screen.getByText("Square")).toBeInTheDocument();
+    expect(screen.getByText("A Team page.")).toBeInTheDocument();
+    const member = screen.getByText("Jess Rivera").parentElement;
+    expect(within(member).getByText("draft")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("switch", {
+        name: "Staff Profiles live for Stevie The Dog",
+      }),
+    );
+    expect(onSetLive).toHaveBeenCalledWith(staff, website);
+  });
+
+  it('shows "No staff profiles yet." for Staff Profiles with no staff', async () => {
+    const staff = { ...GALLERIES_ABILITY, id: "ab3", kind: "staffProfiles" };
+    const website = { ...WEBSITE, abilities: [staff], staffProfiles: [] };
+    const user = userEvent.setup();
+    renderList([{ ...ACCOUNT, websites: [website] }]);
+    await openWebsite(user);
+
+    expect(screen.getByText("No staff profiles yet.")).toBeInTheDocument();
+  });
 });

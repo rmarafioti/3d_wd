@@ -16,11 +16,11 @@ import LoadMoreButton from "../controls/LoadMoreButton";
 
 import styles from "../../_styling/dashPages.module.css";
 
-// The site owner's lists posts, galleries and mail; the admin's, mail only.
+// The site owner's lists posts, galleries, staff profiles and mail; the admin's, mail only.
 const NOTE_BY_ROLE = {
   admin: "Deleted messages can be restored for 30 days.",
   site_owner:
-    "Deleted posts, galleries and messages can be restored for 30 days.",
+    "Deleted posts, galleries, staff profiles and messages can be restored for 30 days.",
 };
 
 export default function RecentlyDeleted({ role, showWebsite, onRestored }) {

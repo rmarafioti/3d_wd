@@ -1,0 +1,60 @@
+/* A staff member's photo in the preview and on the profile page: a fixed width, its height from
+   the frame. */
+.previewPhoto {
+  width: 10rem;
+}
+
+/* The crop picture fills its box here and in the toolbar row, in place of its own fixed width.
+   An element after the class, so it wins over CropPreview's .cropPreview. */
+.previewPhoto > div,
+.rowPhoto > div {
+  width: 100%;
+  margin-bottom: 0rem;
+}
+
+/* Not indented, in line with the email above them. */
+.links {
+  padding-left: 0rem;
+}
+
+/* The photo row of the photo dialog: its cropped picture beside the crop button. */
+.photoCrop {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.photoCrop > div:first-child {
+  width: 6rem;
+}
+
+/* The frame dialog's two shapes, one under the other. */
+.frames {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border: none;
+  padding: 0;
+}
+
+/* One shape: its radio button on the left, centred on its words. */
+.frameOption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The main photo's small picture in its toolbar row, on its own line under "Main photo". */
+.rowPhoto {
+  display: block;
+  width: 3rem;
+  margin-top: 0.5rem;
+}
+
+/* Create Staff Profiles' list of members and its Status: the dialog's full width, unlike the
+   review view's toolbar column beside a preview. */
+.staffList {
+  width: 100%;
+}

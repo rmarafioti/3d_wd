@@ -12,14 +12,12 @@ import PostStepDialog from "../contentForm/PostStepDialog";
 import PostPreview from "./PostPreview";
 import PostToolbar, { shownFieldValue } from "./PostToolbar";
 import ParagraphField from "../../formatting/ParagraphField";
-import ImageField, {
-  releaseObjectUrl,
-  serverErrorsFor,
-} from "../contentForm/ImageField";
+import ImageField, { serverErrorsFor } from "../contentForm/ImageField";
+import { releaseObjectUrl } from "../../../_lib/objectUrls";
 import CharacterCount from "../../fields/CharacterCount";
 import FieldLabel from "../../fields/FieldLabel";
 import ConfirmDialog from "../../dialogs/ConfirmDialog";
-import Toggle from "../../controls/Toggle";
+import StatusSection from "../contentForm/StatusSection";
 import MessageDialog from "../../dialogs/MessageDialog";
 import SubmitProgressDialog from "../contentForm/SubmitProgressDialog";
 import PublishDateField from "../contentForm/PublishDateField";
@@ -426,7 +424,7 @@ export default function PostForm({
     if (newImages.length === 0) return body;
 
     const { storedBySrc, error } = await uploadPicked(
-      websiteId,
+      { websiteId, kind: "post" },
       newImages,
       setProgress,
     );
@@ -595,28 +593,13 @@ export default function PostForm({
             onDeleteElement={deleteElement}
           >
             {isCreate && (
-              <div className={styles.statusSection}>
-                {/* A heading for the section, not the switch's label: the switch is named
-                    "Published" so screen readers announce what "on" means. */}
-                <p className={styles.statusHeader}>Status</p>
-                <p className={styles.message}>
-                  <i>
-                    *Set a post to published for it to be live on your website,
-                    or draft to save it and publish it at a later date.
-                  </i>
-                </p>
-                <Toggle
-                  label="Published"
-                  statusColors
-                  offLabel="draft"
-                  onLabel="published"
-                  checked={status === "published"}
-                  onChange={(published) =>
-                    setStatus(published ? "published" : "draft")
-                  }
-                />
-                {isDraft && renderPublishDate()}
-              </div>
+              <StatusSection
+                help="Set a post to published for it to be live on your website, or draft to save it and publish it at a later date."
+                status={status}
+                onChange={setStatus}
+              >
+                {renderPublishDate()}
+              </StatusSection>
             )}
             {!isCreate && isDraft && (
               <div className={styles.statusSection}>

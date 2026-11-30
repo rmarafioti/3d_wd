@@ -34,6 +34,15 @@ const GALLERIES = {
   requestNote: null,
   requestedAt: null,
 };
+const STAFF = {
+  ...POSTS,
+  id: "ab3",
+  kind: "staffProfiles",
+  status: "added",
+  placement: "requested",
+  frame: "portrait",
+  requestNote: "A Team page.",
+};
 const STEVIE = {
   id: "w1",
   websiteName: "Stevie The Dog",
@@ -198,11 +207,12 @@ describe("AbilitiesAside", () => {
     );
   });
 
-  it("reads Add ? and offers only + Add for an ability the website hasn't added", async () => {
+  it("reads add ? and offers only + Add for an ability the website hasn't added", async () => {
     const { user } = renderAside([STEVIE]);
     await user.click(screen.getByRole("button", { name: "Abilities" }));
 
-    expect(screen.getByText("Add ?")).toBeInTheDocument();
+    // Photo Galleries and Staff Profiles, neither added.
+    expect(screen.getAllByText("add ?")).toHaveLength(2);
     expect(await openMenu(user, "Photo Galleries")).toEqual(["+ Add"]);
   });
 
@@ -216,13 +226,13 @@ describe("AbilitiesAside", () => {
     ]);
   });
 
-  it("reads Turn On ? and offers Turn On while a live ability is turned off", async () => {
+  it("reads turn on ? and offers Turn On while a live ability is turned off", async () => {
     const { user } = renderAside([
       { ...STEVIE, abilities: [{ ...POSTS, turnedOn: false }] },
     ]);
     await user.click(screen.getByRole("button", { name: "Abilities" }));
 
-    expect(screen.getByText("Turn On ?")).toBeInTheDocument();
+    expect(screen.getByText("turn on ?")).toBeInTheDocument();
     expect(await openMenu(user, "Posts")).toEqual([
       "Edit placement",
       "Turn On",
@@ -477,6 +487,95 @@ describe("AbilitiesAside", () => {
         "This ability hasn't been requested yet.",
       ),
     ).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("asks square or portrait before adding Staff Profiles, then sends the frame", async () => {
+    const { calls } = mockFetch({
+      "POST /api/siteOwner/abilities": { status: 201, body: { data: STAFF } },
+    });
+    const { user, onChange } = renderAside([STEVIE]);
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    await openMenu(user, "Staff Profiles");
+    await user.click(screen.getByRole("button", { name: "+ Add" }));
+    const dialog = screen.getByRole("dialog");
+
+    expect(within(dialog).getByRole("button", { name: "Add" })).toBeDisabled();
+    expect(calls).toHaveLength(0);
+
+    await user.click(
+      within(dialog).getByRole("radio", { name: "Portrait (4:5)" }),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Add" }));
+
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(calls[0].body).toEqual({
+      websiteId: "w1",
+      kind: "staffProfiles",
+      frame: "portrait",
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows Staff Profiles' requested pill, and edits its placement", async () => {
+    const { calls } = mockFetch({
+      "PATCH /api/siteOwner/abilities/ab3/request": {
+        body: { data: { ...STAFF, requestNote: "The About page." } },
+      },
+    });
+    const { user, onChange } = renderAside([
+      { ...STEVIE, abilities: [POSTS, STAFF] },
+    ]);
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+
+    expect(screen.getByText("requested")).toBeInTheDocument();
+
+    await openMenu(user, "Staff Profiles");
+    await user.click(screen.getByRole("button", { name: "Edit placement" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Where should your staff profiles go?");
+    const note = within(dialog).getByRole("textbox");
+    await user.clear(note);
+    await user.type(note, "The About page.");
+    await user.click(within(dialog).getByRole("button", { name: "Submit" }));
+
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(calls[0].body).toEqual({ requestNote: "The About page." });
+  });
+
+  it("confirms removing Staff Profiles with its own wording", async () => {
+    mockFetch({});
+    const { user } = renderAside([{ ...STEVIE, abilities: [POSTS, STAFF] }]);
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    await openMenu(user, "Staff Profiles");
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Your staff profiles will be hidden now and deleted for good after 30 days. Add Staff Profiles again before",
+    );
+  });
+
+  it("keeps the frame dialog open with the backend's message when adding fails", async () => {
+    mockFetch({
+      "POST /api/siteOwner/abilities": {
+        status: 409,
+        body: { error: { message: "This ability has already been added." } },
+      },
+    });
+    const { user, onChange } = renderAside([STEVIE]);
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    await openMenu(user, "Staff Profiles");
+    await user.click(screen.getByRole("button", { name: "+ Add" }));
+    const dialog = screen.getByRole("dialog");
+
+    await user.click(within(dialog).getByRole("radio", { name: "Square" }));
+    await user.click(within(dialog).getByRole("button", { name: "Add" }));
+
+    expect(
+      await within(dialog).findByText("This ability has already been added."),
+    ).toBeInTheDocument();
+    expect(dialog).toHaveAttribute("open");
     expect(onChange).not.toHaveBeenCalled();
   });
 });

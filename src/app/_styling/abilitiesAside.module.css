@@ -29,35 +29,65 @@
   position: relative;
   display: flex;
   gap: 0.5rem;
+  /* As tall as the ⋮ cell is wide, so the cell is square. */
+  min-height: 3rem;
 }
 
-/* The ⋮ cell runs the row's full height, like the post table's actions cell, so the row has no
-   space above or below of its own; the name and pill keep theirs. Its sides keep .fullWidth's
-   0.5rem gutter, so the cell stands off the aside's right edge (the screen's) as the text does
-   off its left. Two classes, so it wins over .ability. */
+/* The row has no space above or below of its own, so a one-line row is exactly as tall as the ⋮
+   cell, and no gutter after the cell, which ends on the aside's right edge: the row's lines box it
+   as a square. Two classes, so it wins over .ability and .fullWidth. */
 .ability.abilityRow {
   padding-block: 0rem;
+  padding-right: 0rem;
 }
 
 .abilityRow > * {
   align-self: center;
 }
 
-/* Bold, like the admin's ability names. */
+/* The name and its pills, filling the row up to the ⋮ cell: the pills share the name's line while
+   they fit, and wrap under it when they don't, at the right either way. */
+.abilityMain {
+  flex-grow: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  min-width: 0;
+  padding-block: 0.5rem;
+}
+
+/* Bold, like the admin's ability names, a little smaller than the copy, and never broken over two
+   lines: the pills move instead. The "i" centred beside it. */
 .abilityName {
   flex-grow: 1;
-  padding-block: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
   font-weight: bold;
+  font-size: 0.9rem;
+}
+
+/* The status pill and any "requested" pill, kept together and always at the right, against the
+   ⋮ cell, whether on the name's line or wrapped under it. */
+.abilityPills {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 
 /* The ⋮'s cell, like the post table's actions cell: a line on its left that, with the row's lines
-   above and below, boxes it, and the ⋮ centred inside. Kept, at one width,
-   with or without a ⋮, so every row's pill lines up. */
+   above and below, boxes it, and the ⋮ centred inside. Always 3rem wide and never shrinking, with
+   or without a ⋮, so every row's pill lines up. It runs the row's full height, so its line always
+   meets the row's: a 3rem square on a one-line row, taller only when the pills wrap. */
 .abilityRow > .menu {
+  flex-shrink: 0;
   align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 3rem;
+  min-height: 3rem;
   border-left: 1px solid lightgray;
 }

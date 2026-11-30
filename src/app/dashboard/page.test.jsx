@@ -1,5 +1,6 @@
-// Tests for the site owner dashboard's wiring: the ?create= forms, the post and gallery rows' ⋮
-// menus, the Galleries table by ability, and the required request dialogs.
+// Tests for the site owner dashboard's wiring: the ?create= forms, the post, gallery and staff rows'
+// ⋮ menus, the Galleries and Staff Profiles sections by ability, the staff's order, and the required
+// request dialogs.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -576,6 +577,230 @@ describe("Dashboard page", () => {
     expect(calls.find((call) => call.method === "POST")).toMatchObject({
       path: "/api/siteOwner/galleries/g1/request",
       body: { requestNote: "The front page slider." },
+    });
+  });
+
+  describe("Staff Profiles", () => {
+    const STAFF_ABILITY = {
+      ...POSTS_ABILITY,
+      id: "ab3",
+      kind: "staffProfiles",
+      status: "added",
+      frame: "square",
+      placement: "requested",
+      requestNote: "A Team page.",
+    };
+    const profile = (id, name) => ({
+      id,
+      name,
+      slug: name.toLowerCase(),
+      status: "published",
+      publishAt: null,
+      publishedAt: "2026-11-01T00:00:00.000Z",
+      createdAt: "2026-11-01T00:00:00.000Z",
+    });
+    const STAFFED = {
+      ...WEBSITE,
+      abilities: [POSTS_ABILITY, STAFF_ABILITY],
+      staffProfiles: [profile("s1", "Jess"), profile("s2", "Sam")],
+    };
+
+    it("lists the staff in order, and Move down saves the whole new order", async () => {
+      const { calls } = mockFetch({
+        "GET /api/siteOwner/websites": [
+          { body: { data: [STAFFED] } },
+          {
+            body: {
+              data: [
+                {
+                  ...STAFFED,
+                  staffProfiles: [profile("s2", "Sam"), profile("s1", "Jess")],
+                },
+              ],
+            },
+          },
+        ],
+        "PATCH /api/siteOwner/staffProfiles/order": { body: { data: [] } },
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Actions for Jess" }),
+      );
+      expect(
+        screen.queryByRole("button", { name: "Move Jess up" }),
+      ).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Move Jess down" }));
+
+      await waitFor(() =>
+        expect(
+          screen.getAllByRole("link").map((link) => link.textContent),
+        ).toEqual(["Sam", "Jess"]),
+      );
+      expect(calls.find((call) => call.method === "PATCH").body).toEqual({
+        websiteId: "w1",
+        ids: ["s2", "s1"],
+      });
+    });
+
+    it("shows a failed move in a dialog and keeps the order", async () => {
+      mockFetch({
+        "GET /api/siteOwner/websites": { body: { data: [STAFFED] } },
+        "PATCH /api/siteOwner/staffProfiles/order": {
+          status: 400,
+          body: { error: { message: "Invalid order." } },
+        },
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Actions for Jess" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Move Jess down" }));
+
+      expect(await screen.findByRole("dialog")).toHaveTextContent(
+        "Invalid order.",
+      );
+      expect(
+        screen.getAllByRole("link").map((link) => link.textContent),
+      ).toEqual(["Jess", "Sam"]);
+    });
+
+    it("moves a member to draft from its ⋮ menu through the staff profile status route", async () => {
+      const { calls } = mockFetch({
+        "GET /api/siteOwner/websites": { body: { data: [STAFFED] } },
+        "PATCH /api/siteOwner/staffProfiles/s1/status": {
+          body: { data: { ...profile("s1", "Jess"), status: "draft" } },
+        },
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Actions for Jess" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Status to draft" }));
+
+      await waitFor(() =>
+        expect(calls.find((call) => call.method === "PATCH").body).toEqual({
+          status: "draft",
+        }),
+      );
+    });
+
+    it("disables Add a staff member at 15", async () => {
+      mockFetch({
+        "GET /api/siteOwner/websites": {
+          body: {
+            data: [
+              {
+                ...STAFFED,
+                staffProfiles: Array.from({ length: 15 }, (_, n) =>
+                  profile(`s${n}`, `M${n}`),
+                ),
+              },
+            ],
+          },
+        },
+      });
+      renderPage();
+
+      expect(
+        await screen.findByRole("button", { name: "Add a staff member" }),
+      ).toBeDisabled();
+      expect(
+        screen.getByText("Maximum of 15 staff profiles"),
+      ).toBeInTheDocument();
+    });
+
+    it("opens Create Staff Profiles only for a website with no staff yet", async () => {
+      mockFetch({
+        "GET /api/siteOwner/websites": {
+          body: { data: [{ ...STAFFED, staffProfiles: [] }] },
+        },
+      });
+      search = "create=staffProfiles";
+      renderPage();
+
+      expect(
+        await screen.findByRole("dialog", { name: "Add a staff member" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "No staff yet. Use Create Staff Profiles to add your staff.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("opens nothing from ?create=staffProfiles once the website has its staff", async () => {
+      mockFetch({
+        "GET /api/siteOwner/websites": { body: { data: [STAFFED] } },
+      });
+      search = "create=staffProfiles";
+      renderPage();
+
+      await screen.findByRole("link", { name: "Jess" });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("says deleting the last member deletes the staff", async () => {
+      mockFetch({
+        "GET /api/siteOwner/websites": {
+          body: {
+            data: [{ ...STAFFED, staffProfiles: [profile("s1", "Jess")] }],
+          },
+        },
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Actions for Jess" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+
+      expect(screen.getByRole("dialog")).toHaveTextContent(
+        "Delete Jess? Jess is your last staff member, so your staff will be deleted.",
+      );
+    });
+
+    it("requires the staff profiles' request form once the staff exists, sent to the ability", async () => {
+      const unplaced = {
+        ...STAFF_ABILITY,
+        placement: null,
+        requestNote: null,
+        requestedAt: null,
+      };
+      const { calls } = mockFetch({
+        "GET /api/siteOwner/websites": {
+          body: {
+            data: [{ ...STAFFED, abilities: [POSTS_ABILITY, unplaced] }],
+          },
+        },
+        "POST /api/siteOwner/abilities/ab3/request": {
+          body: { data: { ...unplaced, placement: "requested" } },
+        },
+      });
+      const user = userEvent.setup();
+      renderPage();
+      const dialog = await screen.findByRole("dialog", {
+        name: "Where should your staff profiles go?",
+      });
+
+      await user.type(
+        within(dialog).getByLabelText("Where on your website"),
+        "A Team page.",
+      );
+      await user.click(within(dialog).getByRole("button", { name: "Submit" }));
+
+      await waitFor(() =>
+        expect(calls.find((call) => call.method === "POST")).toMatchObject({
+          path: "/api/siteOwner/abilities/ab3/request",
+          body: { requestNote: "A Team page." },
+        }),
+      );
     });
   });
 });

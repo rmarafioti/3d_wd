@@ -30,6 +30,12 @@
   border-right: 1px solid lightgray;
 }
 
+/* A review view with no Add buttons on its left (a staff member's): nothing for a line to set
+   apart. Two classes, so it wins over .previewColumn. */
+.previewColumn.noAddColumn {
+  border-left: none;
+}
+
 .preview {
   width: 100%;
   margin-bottom: 1rem;

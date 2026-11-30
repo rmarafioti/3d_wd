@@ -154,3 +154,20 @@ export function cropIssues(images) {
   }
   return { messages: [...messages], rows };
 }
+
+// The largest crop of one shape (aspect: width / height) centred in an image (size: { width,
+// height }), in whole pixels: a staff profile photo's starting crop, which the site owner may move.
+export function centredCrop(size, aspect) {
+  let width = size.width;
+  let height = Math.round(width / aspect);
+  if (height > size.height) {
+    height = size.height;
+    width = Math.round(height * aspect);
+  }
+  return {
+    x: Math.round((size.width - width) / 2),
+    y: Math.round((size.height - height) / 2),
+    width,
+    height,
+  };
+}

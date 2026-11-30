@@ -6,6 +6,7 @@ import { toPublishAt } from "./publishAt";
 import { POST_FIELDS } from "./postFields";
 import { toPostSlug } from "./postSlug";
 import { GALLERY_FIELDS, MAX_CAPTION } from "./galleryFields";
+import { MAX_LINK_TEXT, STAFF_PROFILE_FIELDS } from "./staffProfileFields";
 
 // Deliberately loose (something@something.something); the backend has the final say.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -253,6 +254,44 @@ export function validateGalleryImage(image) {
   const errors = validateImage(image);
   if (isTooLong(image.caption, MAX_CAPTION))
     errors.caption = tooLongMessage("Caption", MAX_CAPTION);
+  return errors;
+}
+
+// Validates a staff profile's own fields (docs/api.md → Validation rules, Staff profiles): only the
+// name is required. websiteId is only checked when requireWebsite is set (a create that picks one).
+export function validateStaffProfile(
+  { websiteId, name, bio, email, emailText },
+  { requireWebsite = false } = {},
+) {
+  const errors = {};
+  const {
+    name: nameField,
+    bio: bioField,
+    emailText: emailTextField,
+  } = STAFF_PROFILE_FIELDS;
+  if (requireWebsite && isBlank(websiteId))
+    errors.websiteId = "Website is required.";
+  if (isBlank(name)) errors.name = "Name is required.";
+  else if (isTooLong(name, nameField.max))
+    errors.name = tooLongMessage("Name", nameField.max);
+  if (isTooLong(bio, bioField.max))
+    errors.bio = tooLongMessage("Bio", bioField.max);
+  if (!isBlank(email) && !isValidEmail(email))
+    errors.email = "Enter a valid email address.";
+  if (isTooLong(emailText, emailTextField.max))
+    errors.emailText = tooLongMessage("Email text", emailTextField.max);
+  return errors;
+}
+
+// Validates one of a staff profile's links (the link dialog's Save), with the backend's messages.
+export function validateLink({ text, url }) {
+  const errors = {};
+  if (isBlank(text)) errors.text = "Link text is required.";
+  else if (isTooLong(text, MAX_LINK_TEXT))
+    errors.text = tooLongMessage("Link text", MAX_LINK_TEXT);
+  if (isBlank(url)) errors.url = "Link URL is required.";
+  else if (!isHttpsUrl(url))
+    errors.url = "Must be a valid URL starting with https://";
   return errors;
 }
 

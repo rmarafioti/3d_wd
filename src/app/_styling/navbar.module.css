@@ -95,6 +95,15 @@
   background-color: lightgray;
 }
 
+/* Create Staff Profiles once every website has its staff: greyed, with no hover. */
+.disabledLink,
+.disabledLink:hover {
+  /* darkgray is the lighter of CSS's two greys. */
+  color: darkgray;
+  background-color: white;
+  cursor: default;
+}
+
 /* Phone only: the hamburger, and Sign out inside its menu. */
 .menuButton,
 .menuSignOut {

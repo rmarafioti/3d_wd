@@ -173,7 +173,7 @@ async function crop(user, imageDialog, action, pixels) {
   cropper.pixels = pixels;
   await user.click(button(action, imageDialog));
   const title =
-    action === "Crop thumbnail" ? "Crop thumbnail" : "Crop for mobile";
+    action === "Crop for thumbnail" ? "Crop for thumbnail" : "Crop for mobile";
   await user.click(button("Save", dialog(title)));
 }
 
@@ -255,7 +255,7 @@ describe("GalleryForm crops", () => {
     const imageDialog = dialog("Add your first image");
     await pickImage(user, imageDialog, loads);
 
-    await crop(user, imageDialog, "Crop thumbnail", {
+    await crop(user, imageDialog, "Crop for thumbnail", {
       x: 0,
       y: 0,
       width: 1600,
@@ -273,7 +273,7 @@ describe("GalleryForm crops", () => {
     expect(
       within(imageDialog).queryByRole("img", { name: "Thumbnail crop" }),
     ).not.toBeInTheDocument();
-    expect(button("Crop thumbnail", imageDialog)).toBeInTheDocument();
+    expect(button("Crop for thumbnail", imageDialog)).toBeInTheDocument();
     expect(button("Crop for mobile", imageDialog)).toBeInTheDocument();
   });
 });
@@ -292,7 +292,7 @@ describe("GalleryForm submit", () => {
     const imageDialog = dialog("Add your first image");
     await pickImage(user, imageDialog, loads);
     await user.type(within(imageDialog).getByLabelText("Caption"), "Couch");
-    await crop(user, imageDialog, "Crop thumbnail", {
+    await crop(user, imageDialog, "Crop for thumbnail", {
       x: 403,
       y: 301,
       width: 1600,
@@ -313,6 +313,12 @@ describe("GalleryForm submit", () => {
       "/api/siteOwner/uploads/sign",
       UPLOAD_URL,
     ]);
+    // Signed into the gallery's own subfolder, by the name typed.
+    expect(calls[0].body).toEqual({
+      websiteId: "w1",
+      kind: "gallery",
+      galleryName: "Inside",
+    });
     expect(encodes).toEqual([
       expect.objectContaining({ width: 2500, height: 1875 }),
     ]);
@@ -353,12 +359,12 @@ describe("GalleryForm submit", () => {
     await walkToFirstImage(user);
     const firstDialog = dialog("Add your first image");
     await pickImage(user, firstDialog, loads, "Stevie");
-    await crop(user, firstDialog, "Crop thumbnail", SQUARE);
+    await crop(user, firstDialog, "Crop for thumbnail", SQUARE);
     await user.click(button("Insert", firstDialog));
     await user.click(button("Add Image"));
     const secondDialog = dialog("Add an image");
     await pickImage(user, secondDialog, loads, "Ball");
-    await crop(user, secondDialog, "Crop thumbnail", SQUARE);
+    await crop(user, secondDialog, "Crop for thumbnail", SQUARE);
     await user.click(button("Insert", secondDialog));
     await user.click(button("Submit"));
     expect(
@@ -609,7 +615,7 @@ describe("GalleryForm consistent crops", () => {
       ),
     ).toBeInTheDocument();
     expect(button("Insert", imageDialog)).toBeDisabled();
-    await crop(user, imageDialog, "Crop thumbnail", {
+    await crop(user, imageDialog, "Crop for thumbnail", {
       x: 0,
       y: 0,
       width: 1000,

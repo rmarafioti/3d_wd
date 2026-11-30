@@ -11,12 +11,14 @@ function abilityPath(id) {
 }
 
 export function useAbilities() {
-  // kind: "posts" or "galleries". Also how a removed ability is added back. Returns the Ability.
+  // kind: "galleries" or "staffProfiles". frame ("square" or "portrait") only for Staff
+  // Profiles, whose photos are cropped to it. Also how a removed ability is added back, which keeps
+  // the frame it first had. Returns the Ability.
   const add = useCallback(
-    (websiteId, kind) =>
+    (websiteId, kind, frame) =>
       apiFetch("/api/siteOwner/abilities", {
         method: "POST",
-        body: { websiteId, kind },
+        body: { websiteId, kind, ...(frame ? { frame } : {}) },
       }),
     [],
   );
@@ -52,7 +54,7 @@ export function useAbilities() {
     [],
   );
 
-  // Photo Galleries only: its galleries are deleted with it. Resolves once the API answers 204.
+  // Photo Galleries or Staff Profiles: its galleries or profiles are deleted with it. Resolves once the API answers 204.
   // Named remove because delete is a reserved word.
   const remove = useCallback(
     (id) => apiFetch(abilityPath(id), { method: "DELETE" }),

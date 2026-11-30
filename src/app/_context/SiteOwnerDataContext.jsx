@@ -14,13 +14,24 @@ export const SiteOwnerDataContext = createContext(null);
 export function SiteOwnerDataProvider({ children }) {
   const websites = useWebsites();
   const { refetch } = websites;
-  const { setCanCreateGallery } = useNav();
+  const { setCanCreateGallery, setStaffLink } = useNav();
   const pathname = usePathname();
   // The first page fetches through useWebsites itself; only a later arrival on /dashboard refetches.
   const arrived = useRef(false);
   const canCreateGallery = Boolean(
     websites.data?.some((website) => findAbility(website, "galleries")),
   );
+  const staffWebsites =
+    websites.data?.filter((website) => findAbility(website, "staffProfiles")) ??
+    [];
+  let staffLink = null;
+  if (staffWebsites.length > 0) {
+    staffLink = staffWebsites.some(
+      (website) => website.staffProfiles.length === 0,
+    )
+      ? "enabled"
+      : "disabled";
+  }
 
   // The layout stays mounted across /dashboard pages, so returning to /dashboard fetches again: a
   // post or gallery changed or deleted on its own page shows as it is, the list keeping its rows.
@@ -33,12 +44,19 @@ export function SiteOwnerDataProvider({ children }) {
   }, [pathname, refetch]);
 
   // The Navbar sits above the dashboards, so it learns through NavContext whether to show its
-  // "Create a Gallery" link.
+  // "Create a Gallery" and "Create Staff Profiles" links.
   useEffect(() => {
     setCanCreateGallery(canCreateGallery);
-  }, [canCreateGallery, setCanCreateGallery]);
-  // Leaving the dashboard (signing out) takes the link away with it.
-  useEffect(() => () => setCanCreateGallery(false), [setCanCreateGallery]);
+    setStaffLink(staffLink);
+  }, [canCreateGallery, setCanCreateGallery, staffLink, setStaffLink]);
+  // Leaving the dashboard (signing out) takes the links away with it.
+  useEffect(
+    () => () => {
+      setCanCreateGallery(false);
+      setStaffLink(null);
+    },
+    [setCanCreateGallery, setStaffLink],
+  );
 
   return (
     <SiteOwnerDataContext.Provider value={websites}>

@@ -1,11 +1,11 @@
 // CropDialog: the crop tool (react-easy-crop) for one gallery image's thumbnail or mobile crop,
-// opened from GalleryCropField.
+// opened from GalleryCropField, or for a staff profile's photo in its frame's locked shape.
 
 "use client";
 
 import { useId, useState } from "react";
 import Cropper from "react-easy-crop";
-import PostStepDialog from "../contentForm/PostStepDialog";
+import PostStepDialog from "./PostStepDialog";
 import MobileShapePicker from "./MobileShapePicker";
 import {
   MOBILE_SHAPES,
@@ -16,11 +16,14 @@ import {
 
 import styles from "../../../_styling/galleryForm.module.css";
 
+// frame: { aspect, title, note } for a crop in one fixed shape (a staff profile's photo), which
+// offers no Shape choices; without it, kind ("thumbnail" or "mobile") says which gallery crop.
 export default function CropDialog({
   kind,
   image,
   initialCrop,
   galleryShape,
+  frame,
   onSave,
   onCancel,
 }) {
@@ -40,26 +43,29 @@ export default function CropDialog({
   // scales a picked file's crops to the stored size once Submit has uploaded it.
   const [areaPixels, setAreaPixels] = useState(null);
 
-  const aspect = isThumbnail ? THUMBNAIL_ASPECT : shape.aspect;
+  let aspect = isThumbnail ? THUMBNAIL_ASPECT : shape.aspect;
+  let title = isThumbnail ? "Crop for thumbnail" : "Crop for mobile";
+  let note = isThumbnail
+    ? "Drag and zoom to choose the square your website shows as this image's thumbnail."
+    : "Drag and zoom to choose the part of this image your website shows on phones.";
+  if (frame) ({ aspect, title, note } = frame);
+  // scaleCrop keeps a square exactly square, and any other shape at least as tall as it is wide.
+  const scaleKind = aspect === THUMBNAIL_ASPECT ? "thumbnail" : "mobile";
   const size = { width: image.width, height: image.height };
 
   return (
     <PostStepDialog
-      title={isThumbnail ? "Crop thumbnail" : "Crop for mobile"}
-      note={
-        isThumbnail
-          ? "Drag and zoom to choose the square your website shows as this image's thumbnail."
-          : "Drag and zoom to choose the part of this image your website shows on phones."
-      }
+      title={title}
+      note={note}
       className={styles.cropDialog}
       primaryLabel="Save"
       primaryDisabled={!areaPixels}
-      onPrimary={() => onSave(scaleCrop(areaPixels, size, size, kind))}
+      onPrimary={() => onSave(scaleCrop(areaPixels, size, size, scaleKind))}
       onCancel={onCancel}
     >
       {/* Only the gallery's first mobile crop picks a shape; after that it is changed for every
           image at once, from the toolbar's Mobile Shape row. */}
-      {!isThumbnail && !galleryShape && (
+      {!frame && !isThumbnail && !galleryShape && (
         <MobileShapePicker value={shape} onChange={setShape} />
       )}
       {/* The cropper fills this box, which must be positioned and sized. */}

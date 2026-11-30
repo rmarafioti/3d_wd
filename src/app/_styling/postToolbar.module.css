@@ -83,6 +83,20 @@
 
 /* A long name is cut off with an ellipsis rather than pushing the ⋮ out of the row. Block, not
    flex: an ellipsis only applies to text in a block. */
+/* A row with a pill: its words, then the pill at the right against the ⋮ cell, on one line while
+   both fit, the pill wrapping under the words only when they don't. */
+.rowStack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.rowPill {
+  margin: 0rem 0.5rem 0rem auto;
+}
+
 .rowLabel {
   align-self: center;
   min-width: 0;

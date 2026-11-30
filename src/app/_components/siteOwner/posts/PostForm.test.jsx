@@ -1058,7 +1058,7 @@ describe("PostForm image uploads", () => {
     await user.click(button("Submit"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
-    expect(calls[0].body).toEqual({ websiteId: "w1" });
+    expect(calls[0].body).toEqual({ websiteId: "w1", kind: "post" });
     expect(uploadCalls(calls)).toHaveLength(1);
     expect(onSubmit.mock.calls[0][0].body.slice(1)).toEqual([
       { type: "image", image: IMAGE },

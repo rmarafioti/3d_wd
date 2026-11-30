@@ -27,8 +27,9 @@ const SIGNED_OUT_PATHS = ["/", "/sign-in"];
 
 // The signed-in user's links, or null when no one is signed in. next/link is fine here: every
 // dashboard page has the nonce policy, so a client-side route between them keeps the right one
-// (the plain-link rule is for static → session pages).
-function navLinks(user, canCreateGallery) {
+// (the plain-link rule is for static → session pages). A disabled link (Create Staff Profiles once
+// every website has its staff) shows as plain text.
+function navLinks(user, canCreateGallery, staffLink) {
   if (!user) return null;
   if (user.role === "admin") {
     return [
@@ -42,6 +43,13 @@ function navLinks(user, canCreateGallery) {
     links.push({
       label: "Create a Gallery",
       href: "/dashboard?create=gallery",
+    });
+  }
+  if (staffLink) {
+    links.push({
+      label: "Create Staff Profiles",
+      href: "/dashboard?create=staffProfiles",
+      disabled: staffLink === "disabled",
     });
   }
   return links;
@@ -70,14 +78,14 @@ function LandingSectionLink({ section, isLanding, onNavigate }) {
 
 export default function Navbar() {
   const { user } = useAuth();
-  const { canCreateGallery } = useNav();
+  const { canCreateGallery, staffLink } = useNav();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef(null);
   const menuButtonRef = useRef(null);
   const showsSections = !user && SIGNED_OUT_PATHS.includes(pathname);
   const isLanding = pathname === "/";
-  const links = navLinks(user, canCreateGallery);
+  const links = navLinks(user, canCreateGallery, staffLink);
   const hasMenu = Boolean(links) || showsSections;
 
   // Listens only while the phone menu is open.
@@ -147,13 +155,23 @@ export default function Navbar() {
             <>
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={styles.navLink}
-                  >
-                    {link.label}
-                  </Link>
+                  {link.disabled ? (
+                    // A link can't be disabled, so it is text marked disabled for screen readers.
+                    <span
+                      aria-disabled="true"
+                      className={`${styles.navLink} ${styles.disabledLink}`}
+                    >
+                      {link.label}
+                    </span>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={styles.navLink}
+                    >
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
               <li className={styles.menuSignOut}>

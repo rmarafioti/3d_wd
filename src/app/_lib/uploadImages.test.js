@@ -7,6 +7,9 @@ import { uploadPicked } from "./uploadImages";
 import { initSentry } from "./sentry";
 import { deferred, imageFile, mockFetch } from "../../test/helpers";
 
+// What the images are for: a post on website w1.
+const POST = { websiteId: "w1", kind: "post" };
+
 const DSN = "https://publickey@o123.ingest.us.sentry.io/456";
 const FOLDER_URL =
   "https://res.cloudinary.com/demo/image/upload/v1792541844/3dwd-dev/steviethedog";
@@ -74,7 +77,7 @@ describe("uploadPicked", () => {
       "a.jpg": [{ networkError: true }, { status: 503 }, stored("a.jpg")],
     });
 
-    const pending = uploadPicked("w1", picked("a.jpg"), vi.fn());
+    const pending = uploadPicked(POST, picked("a.jpg"), vi.fn());
     await vi.advanceTimersByTimeAsync(999);
     expect(uploads).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -97,7 +100,7 @@ describe("uploadPicked", () => {
     const uploads = mockUploads({ "a.jpg": REFUSED });
 
     const { storedBySrc, error } = await uploadPicked(
-      "w1",
+      POST,
       picked("a.jpg"),
       vi.fn(),
     );
@@ -117,7 +120,7 @@ describe("uploadPicked", () => {
     });
 
     const pending = uploadPicked(
-      "w1",
+      POST,
       picked("a.jpg", "b.jpg", "c.jpg"),
       vi.fn(),
     );
@@ -141,7 +144,7 @@ describe("uploadPicked", () => {
     });
 
     const { error } = await uploadPicked(
-      "w1",
+      POST,
       picked("a.jpg", "b.jpg", "c.jpg"),
       vi.fn(),
     );
@@ -164,7 +167,7 @@ describe("uploadPicked", () => {
     );
     const onProgress = vi.fn();
 
-    const pending = uploadPicked("w1", picked(...names), onProgress);
+    const pending = uploadPicked(POST, picked(...names), onProgress);
     await vi.waitFor(() => expect(uploads).toHaveLength(3));
     held["a.jpg"].resolve(stored("a.jpg"));
     await vi.waitFor(() => expect(uploads).toHaveLength(4));
@@ -196,7 +199,7 @@ describe("uploadPicked", () => {
     });
     mockUploads({ "a.jpg": stored("a.jpg"), "b.jpg": REFUSED });
 
-    await uploadPicked("w1", picked("a.jpg", "b.jpg"), vi.fn());
+    await uploadPicked(POST, picked("a.jpg", "b.jpg"), vi.fn());
     await Sentry.flush();
 
     expect(events).toHaveLength(1);
@@ -211,5 +214,27 @@ describe("uploadPicked", () => {
     expect(sent).not.toContain("b.jpg");
     expect(sent).not.toContain("api.cloudinary.com");
     expect(sent).not.toContain("0a1b2c");
+  });
+
+  it("signs for the images' kind, and a gallery's name only for a gallery", async () => {
+    const { calls } = mockFetch({
+      "POST /api/siteOwner/uploads/sign": { body: { data: SIGNATURE } },
+      [`POST ${UPLOAD_URL}`]: stored("a.jpg"),
+    });
+
+    await uploadPicked(
+      { websiteId: "w1", kind: "gallery", galleryName: "Our Interior" },
+      picked("a.jpg"),
+      vi.fn(),
+    );
+    await uploadPicked(POST, picked("a.jpg"), vi.fn());
+
+    const signs = calls.filter(
+      (call) => call.path === "/api/siteOwner/uploads/sign",
+    );
+    expect(signs.map((call) => call.body)).toEqual([
+      { websiteId: "w1", kind: "gallery", galleryName: "Our Interior" },
+      { websiteId: "w1", kind: "post" },
+    ]);
   });
 });

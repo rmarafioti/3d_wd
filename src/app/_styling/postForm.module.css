@@ -89,7 +89,7 @@
   justify-content: space-between;
   align-items: flex-start;
   flex-shrink: 0;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 /* Scroll anchoring is off, so opening something (a paragraph's links list) pushes what is below
