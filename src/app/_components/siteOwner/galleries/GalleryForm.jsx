@@ -11,18 +11,16 @@ import {
 import PostStepDialog from "../contentForm/PostStepDialog";
 import GalleryPreview from "./GalleryPreview";
 import GalleryToolbar from "./GalleryToolbar";
-import ImageField, {
-  releaseObjectUrl,
-  serverErrorsFor,
-} from "../contentForm/ImageField";
-import GalleryCropField from "./GalleryCropField";
+import { serverErrorsFor } from "../contentForm/ImageField";
+import { releaseObjectUrl } from "../../../_lib/objectUrls";
+import GalleryImageDialog from "../contentForm/GalleryImageDialog";
+import MobileShapeDialog from "../contentForm/MobileShapeDialog";
 import CharacterCount from "../../fields/CharacterCount";
 import FieldLabel from "../../fields/FieldLabel";
 import ConfirmDialog from "../../dialogs/ConfirmDialog";
-import Toggle from "../../controls/Toggle";
+import StatusSection from "../contentForm/StatusSection";
 import MessageDialog from "../../dialogs/MessageDialog";
 import SubmitProgressDialog from "../contentForm/SubmitProgressDialog";
-import MobileShapePicker from "./MobileShapePicker";
 import PublishDateField from "../contentForm/PublishDateField";
 import {
   GALLERY_NAME_TAKEN_MESSAGE,
@@ -30,23 +28,22 @@ import {
   optional,
   takenGalleryNames,
   validateGallery,
-  validateGalleryImage,
   validatePublishAt,
 } from "../../../_lib/validation";
 import { uploadPicked } from "../../../_lib/uploadImages";
 import { withoutFieldErrors } from "../../../_lib/serverErrors";
+import { cropIssues, shapeOf } from "../../../_lib/crops";
 import {
-  cropIssues,
-  cropRules,
-  imageCropIssues,
-  reshapeCrop,
-  scaleCrop,
-  shapeOf,
-} from "../../../_lib/crops";
+  EMPTY_IMAGE,
+  imageToFormValues,
+  moveItem,
+  toImagePayload,
+  withMobileShape,
+  withStoredImage,
+} from "../../../_lib/galleryImages";
 import {
   GALLERY_FIELDS,
   GALLERY_PUBLISH_DATE_NOTE,
-  MAX_CAPTION,
   MAX_GALLERY_IMAGES,
   OPTIONAL_GALLERY_FIELDS,
 } from "../../../_lib/galleryFields";
@@ -63,17 +60,6 @@ const EMPTY_GALLERY = {
   images: [],
 };
 
-// A new image has no file yet; src, width and height are set together once one is picked.
-const EMPTY_IMAGE = {
-  src: "",
-  width: null,
-  height: null,
-  altText: "",
-  caption: "",
-  thumbnailCrop: null,
-  mobileCrop: null,
-};
-
 // Form values for a Gallery loaded by useGallery: nulls become "", so every input is controlled.
 // Each image keeps its id (and uses it as its key), src, size and crops. status and the stored
 // publishAt are read, never sent: Edit shows the publish date only on a draft, and accepts the
@@ -86,17 +72,7 @@ export function galleryToFormValues(gallery) {
     title: gallery.title ?? "",
     copy: gallery.copy ?? "",
     publishDate: publishAtToDate(gallery.publishAt),
-    images: gallery.images.map((image) => ({
-      key: image.id,
-      id: image.id,
-      src: image.src,
-      width: image.width,
-      height: image.height,
-      altText: image.altText,
-      caption: image.caption ?? "",
-      thumbnailCrop: image.thumbnailCrop,
-      mobileCrop: image.mobileCrop,
-    })),
+    images: gallery.images.map(imageToFormValues),
   };
 }
 
@@ -111,22 +87,6 @@ function releaseDraftOnly(image, images) {
 function releaseAll(images, editing) {
   images.forEach((image) => releaseObjectUrl(image.src));
   if (editing?.image) releaseDraftOnly(editing.image, images);
-}
-
-// One image in the contract's shape, once it is uploaded. The client-only key is dropped, id is
-// only sent for an image that already exists, and a missing crop is null.
-function toImagePayload(image) {
-  const { id, src, width, height, altText, caption } = image;
-  return {
-    ...(id ? { id } : {}),
-    src,
-    width,
-    height,
-    altText: altText.trim(),
-    caption: optional(caption),
-    thumbnailCrop: image.thumbnailCrop ?? null,
-    mobileCrop: image.mobileCrop ?? null,
-  };
 }
 
 function toPayload(values) {
@@ -180,7 +140,6 @@ export default function GalleryForm({
   onClose,
 }) {
   const isCreate = mode === "create";
-  const captionId = useId();
 
   // Edit is given the gallery's website; Create picks one, chosen silently when there is only one.
   const [websiteId, setWebsiteId] = useState(
@@ -363,12 +322,10 @@ export default function GalleryForm({
 
   // offset is -1 (up) or 1 (down); the toolbar only offers a move the image can make.
   function moveImage(index, offset) {
-    updateGallery((current) => {
-      const next = [...current.images];
-      const [image] = next.splice(index, 1);
-      next.splice(index + offset, 0, image);
-      return { ...current, images: next };
-    });
+    updateGallery((current) => ({
+      ...current,
+      images: moveItem(current.images, index, offset),
+    }));
     clearImageErrors();
   }
 
@@ -399,17 +356,7 @@ export default function GalleryForm({
     const { aspect } = editing.mobileShape;
     updateGallery((current) => ({
       ...current,
-      images: current.images.map((image) =>
-        image.mobileCrop
-          ? {
-              ...image,
-              mobileCrop: reshapeCrop(image.mobileCrop, aspect, {
-                width: image.width,
-                height: image.height,
-              }),
-            }
-          : image,
-      ),
+      images: withMobileShape(current.images, aspect),
     }));
     clearImageErrors();
     setEditing(null);
@@ -427,28 +374,12 @@ export default function GalleryForm({
     if (newImages.length === 0) return images;
 
     const { storedBySrc, error } = await uploadPicked(
-      websiteId,
+      { websiteId, kind: "gallery", galleryName: values.galleryName.trim() },
       newImages,
       setProgress,
     );
 
-    function swap(image) {
-      const stored = storedBySrc.get(image.src);
-      if (!stored) return image;
-      const { file: _file, ...rest } = image;
-      const picked = { width: image.width, height: image.height };
-      return {
-        ...rest,
-        ...stored,
-        thumbnailCrop: scaleCrop(
-          image.thumbnailCrop,
-          picked,
-          stored,
-          "thumbnail",
-        ),
-        mobileCrop: scaleCrop(image.mobileCrop, picked, stored, "mobile"),
-      };
-    }
+    const swap = (image) => withStoredImage(image, storedBySrc);
     newImages
       .filter((image) => storedBySrc.has(image.src))
       .forEach((image) => releaseObjectUrl(image.src));
@@ -589,28 +520,13 @@ export default function GalleryForm({
             onDeleteImage={deleteImage}
           >
             {isCreate && (
-              <div className={styles.statusSection}>
-                {/* A heading for the section, not the switch's label: the switch is named
-                    "Published" so screen readers announce what "on" means. */}
-                <p className={styles.statusHeader}>Status</p>
-                <p className={styles.message}>
-                  <i>
-                    *Set a gallery to published for it to be live on your
-                    website, or draft to save it and publish it at a later date.
-                  </i>
-                </p>
-                <Toggle
-                  label="Published"
-                  statusColors
-                  offLabel="draft"
-                  onLabel="published"
-                  checked={status === "published"}
-                  onChange={(published) =>
-                    setStatus(published ? "published" : "draft")
-                  }
-                />
-                {isDraft && renderPublishDate()}
-              </div>
+              <StatusSection
+                help="Set a gallery to published for it to be live on your website, or draft to save it and publish it at a later date."
+                status={status}
+                onChange={setStatus}
+              >
+                {renderPublishDate()}
+              </StatusSection>
             )}
             {!isCreate && isDraft && (
               <div className={styles.statusSection}>
@@ -635,19 +551,13 @@ export default function GalleryForm({
   // The gallery's mobile shape, from its toolbar row: changing it reshapes every mobile crop.
   function renderMobileShapeDialog() {
     return (
-      <PostStepDialog
-        title="Edit mobile shape"
-        note="Changing the shape reshapes every image's mobile crop around its centre. You can adjust each one afterwards."
-        primaryLabel="Save"
-        primaryDisabled={editing.mobileShape === mobileShape}
-        onPrimary={saveMobileShape}
+      <MobileShapeDialog
+        value={editing.mobileShape}
+        current={mobileShape}
+        onChange={(shape) => setEditing({ mobileShape: shape })}
+        onSave={saveMobileShape}
         onCancel={() => setEditing(null)}
-      >
-        <MobileShapePicker
-          value={editing.mobileShape}
-          onChange={(shape) => setEditing({ mobileShape: shape })}
-        />
-      </PostStepDialog>
+      />
     );
   }
 
@@ -698,67 +608,23 @@ export default function GalleryForm({
     const { image } = editing;
     const index = images.findIndex((item) => item.key === image.key);
     const isNew = index === -1;
-    const imageErrors = isNew
-      ? {}
-      : serverErrorsFor(fieldErrors, `images.${index}.`);
-    const ownErrors = validateGalleryImage(image);
-    // What the gallery's other images ask of this one's crops: Insert waits for them too.
-    const rules = cropRules(images, image.key);
-    const cropProblems = imageCropIssues(image, rules);
-
     // The first image is a step of Create: cancelling it cancels the gallery.
     const isFirst = step === "firstImage";
     let title = isNew ? "Add an image" : "Edit image";
     if (isFirst) title = "Add your first image";
     return (
-      <PostStepDialog
+      <GalleryImageDialog
         title={title}
         note={isFirst ? "One image is required for a gallery." : undefined}
-        primaryLabel="Insert"
-        primaryDisabled={
-          Object.keys(ownErrors).length > 0 || cropProblems.length > 0
+        image={image}
+        images={images}
+        serverErrors={
+          isNew ? {} : serverErrorsFor(fieldErrors, `images.${index}.`)
         }
-        onPrimary={insertImage}
+        onPatch={patchImage}
+        onInsert={insertImage}
         onCancel={isFirst ? requestCancel : cancelEditing}
-      >
-        <ImageField
-          value={image}
-          onPatch={patchImage}
-          serverErrors={imageErrors}
-        />
-        <FieldLabel
-          htmlFor={captionId}
-          label="Caption"
-          note="Optional. Shown with the image on your website."
-          count={
-            <CharacterCount
-              id={`${captionId}-count`}
-              value={image.caption}
-              max={MAX_CAPTION}
-            />
-          }
-        />
-        <input
-          id={captionId}
-          type="text"
-          maxLength={MAX_CAPTION}
-          aria-describedby={`${captionId}-count`}
-          value={image.caption}
-          onChange={(e) => patchImage({ caption: e.target.value })}
-          className={styles.input}
-        />
-        {(ownErrors.caption || imageErrors.caption) && (
-          <p className="fieldError">
-            {ownErrors.caption ?? imageErrors.caption}
-          </p>
-        )}
-        <GalleryCropField
-          image={image}
-          rules={rules}
-          onPatch={patchImage}
-          serverErrors={imageErrors}
-        />
-      </PostStepDialog>
+      />
     );
   }
 

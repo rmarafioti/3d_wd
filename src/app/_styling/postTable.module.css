@@ -12,8 +12,31 @@
 }
 
 /* "Posts" and "Galleries", each over its table, with space from the table above. */
+/* Room above each section (Posts, Galleries, Staff Profiles), so one doesn't crowd the last. */
 .tableHeader {
-  margin: 0.5rem 0rem;
+  margin: 2rem 0rem 0.5rem 0rem;
+}
+
+/* The staff's Placement and Add a staff member on one line, at either end, with room under it:
+   as wide as the table under it, so the button's right edge meets the table's. The button stays
+   at the right even with no placement yet. */
+.staffActions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* A button over a table (Add a staff member): as wide as its words, at the line's right. */
+.addButton {
+  width: auto;
+  margin-left: auto;
+}
+
+/* The first section, right under the website's name, needs no room above. */
+.websiteHeader + .tableHeader {
+  margin-top: 0.5rem;
 }
 
 /* The posts' placement, under "Posts" and above their table. */

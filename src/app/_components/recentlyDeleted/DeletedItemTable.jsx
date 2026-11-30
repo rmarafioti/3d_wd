@@ -13,6 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PILL_BY_TYPE = {
   post: { label: "post", tone: "plain" },
   gallery: { label: "gallery", tone: "plain" },
+  staffProfile: { label: "staff profile", tone: "plain" },
   update: { label: "update", tone: MAIL_TONE.update },
   thread: { label: "message", tone: MAIL_TONE.message },
 };

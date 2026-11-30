@@ -1,8 +1,8 @@
-// Tests for Navbar: the signed-out row, the landing page's section links, each role's
-// links (Create a Gallery through NavContext) and the phone menu's opening and closing.
+// Tests for Navbar: the signed-out row, the landing page's section links, each role's links
+// (Create a Gallery and Create Staff Profiles through NavContext) and the phone menu.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Navbar from "./Navbar";
 import { AuthContext } from "../_context/AuthContext";
@@ -203,6 +203,64 @@ describe("Navbar", () => {
       await screen.findByRole("link", { name: "Create a Gallery" }),
     ).toHaveAttribute("href", "/dashboard?create=gallery");
     expect(screen.queryByRole("link", { name: "Audit Events" })).toBeNull();
+  });
+
+  it("links to Create Staff Profiles while a Staff Profiles website has no staff, and shows it disabled once each has", async () => {
+    const staffAbility = {
+      ...GALLERIES_ABILITY,
+      id: "ab3",
+      kind: "staffProfiles",
+      frame: "square",
+    };
+    const member = {
+      id: "s1",
+      name: "Jess",
+      slug: "jess",
+      status: "published",
+    };
+    mockFetch({
+      "GET /api/siteOwner/notifications/unreadCount": {
+        body: { data: { updates: 0, threads: 0 } },
+      },
+      "GET /api/siteOwner/websites": [
+        {
+          body: {
+            data: [
+              { ...WEBSITE, abilities: [staffAbility], staffProfiles: [] },
+            ],
+          },
+        },
+        {
+          body: {
+            data: [
+              {
+                ...WEBSITE,
+                abilities: [staffAbility],
+                staffProfiles: [member],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const { unmount } = renderNavbar(SITE_OWNER, { dashboard: true });
+
+    expect(
+      await screen.findByRole("link", { name: "Create Staff Profiles" }),
+    ).toHaveAttribute("href", "/dashboard?create=staffProfiles");
+    unmount();
+
+    renderNavbar(SITE_OWNER, { dashboard: true });
+
+    await waitFor(() =>
+      expect(screen.getByText("Create Staff Profiles")).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      ),
+    );
+    expect(
+      screen.queryByRole("link", { name: "Create Staff Profiles" }),
+    ).not.toBeInTheDocument();
   });
 
   it("opens the menu from the hamburger and closes it on Esc, focus back on the hamburger", async () => {

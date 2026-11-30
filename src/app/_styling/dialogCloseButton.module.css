@@ -1,14 +1,23 @@
 /* Top right, with the dialog's heading beside it, and sticky so it stays in the corner while a
    long dialog scrolls. The Create / Edit Post dialog instead puts it in a header row that never
    scrolls (postPreview.module.css), where the float and sticky have no effect. Resets the global
-   button's 140px width and padding, and gives the icon its own colours. */
+   button's 140px width and padding, and gives the icon its own colours. Always the same square,
+   the icon centred in it: a fixed size that never shrinks or stretches in a flex header, and no
+   line height of its own for the font to grow. */
 .closeButton {
   float: right;
   position: sticky;
-  font-size: 1.5rem;
   top: 0;
-  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0rem;
+  font-size: 1.5rem;
+  line-height: 1;
   color: white;
   background-color: black;
-  padding: 0.5rem 0.5rem 0.2rem 0.5rem;
 }

@@ -12,6 +12,7 @@ import {
   isBlank,
   validateImage,
 } from "../../../_lib/validation";
+import { releaseObjectUrl } from "../../../_lib/objectUrls";
 
 import styles from "../../../_styling/postForm.module.css";
 
@@ -26,12 +27,6 @@ export function serverErrorsFor(fieldErrors, prefix) {
     if (path.startsWith(prefix)) errors[path.slice(prefix.length)] = message;
   }
   return errors;
-}
-
-// Lets go of a picked file's object URL once nothing shows it any more. A stored image's src is
-// a Cloudinary URL and needs nothing.
-export function releaseObjectUrl(src) {
-  if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
 }
 
 export default function ImageField({ value, onPatch, serverErrors }) {

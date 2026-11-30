@@ -214,8 +214,9 @@ describe("Recently Deleted page", () => {
     ["thread", "t1", 1],
     ["post", "p1", 2],
     ["gallery", "g1", 2],
+    ["staffProfile", "s1", 2],
   ])(
-    "after restoring a %s, fetches the websites again only for a post or gallery",
+    "after restoring a %s, fetches the websites again only for a post, gallery or staff profile",
     async (type, id, websiteFetchCount) => {
       const { calls } = mockFetch({
         [WEBSITES]: { body: { data: [WEBSITE] } },
@@ -282,6 +283,43 @@ describe("Recently Deleted page", () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it("lists a staff profile with its pill, and names one the 15 limit keeps deleted", async () => {
+    mockFetch({
+      [WEBSITES]: { body: { data: [WEBSITE] } },
+      [DELETED]: [
+        list([deletedItem("staffProfile", "s1")]),
+        list([deletedItem("staffProfile", "s1")]),
+      ],
+      [RESTORE]: {
+        body: {
+          data: {
+            restored: [],
+            failed: [
+              {
+                type: "staffProfile",
+                id: "s1",
+                message: "A website can have at most 15 staff profiles.",
+              },
+            ],
+          },
+        },
+      },
+    });
+    const user = userEvent.setup();
+    renderPage();
+
+    const [row] = await waitFor(() => bodyRows());
+    expect(within(row).getByText("staff profile")).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("checkbox", { name: "Select staffProfile s1" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Restore" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "Couldn't restore: staffProfile s1 (A website can have at most 15 staff profiles.)",
+    );
+  });
+
   it("says so when nothing has been deleted", async () => {
     mockFetch({
       [WEBSITES]: { body: { data: [WEBSITE] } },
@@ -295,7 +333,7 @@ describe("Recently Deleted page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Deleted posts, galleries and messages can be restored for 30 days.",
+        "Deleted posts, galleries, staff profiles and messages can be restored for 30 days.",
       ),
     ).toBeInTheDocument();
   });

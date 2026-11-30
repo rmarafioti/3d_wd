@@ -9,12 +9,15 @@
 }
 
 /* Fixed to the screen, outside the aside's scrolling list, at the place AbilityInfo measures; above
-   the aside (z-index 10). Normal weight, though it sits inside the bold ability name. */
+   the aside (z-index 10). Normal weight, though it sits inside the bold ability name, and plain
+   Arial (or Helvetica), the one text outside the app's three fonts, so the explanation reads as a
+   plain note. */
 .info {
   position: fixed;
   z-index: 20;
-  padding: 0.5rem;
+  padding: 1rem;
   background-color: white;
   border: 1px solid lightgray;
+  font-family: Arial, Helvetica, sans-serif;
   font-weight: normal;
 }

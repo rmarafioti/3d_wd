@@ -107,7 +107,7 @@
 /* An image in the preview, at a fixed width so several share a row, its caption under it (a
    long word in it wraps rather than running past the figure). */
 .previewFigure {
-  width: 15rem;
+  width: 10rem;
   overflow-wrap: anywhere;
 }
 

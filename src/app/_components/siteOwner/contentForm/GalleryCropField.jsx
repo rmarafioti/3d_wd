@@ -19,7 +19,7 @@ const CROPS = [
     field: "thumbnailCrop",
     label: "Thumbnail",
     note: "A square version for your gallery's grid. Clicking it opens the full image.",
-    action: "Crop thumbnail",
+    action: "Crop for thumbnail",
     isRequired: (rules) => rules.thumbnailRequired,
   },
   {

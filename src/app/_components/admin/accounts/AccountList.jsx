@@ -5,6 +5,7 @@ import { GoTriangleRight } from "react-icons/go";
 import {
   ABILITY_KINDS,
   ABILITY_PILL_TONES,
+  FRAMES,
   abilityPillLabel,
   findAbility,
   placementTone,
@@ -35,7 +36,7 @@ function RequestNote({ note }) {
   );
 }
 
-// A post's or gallery's "published" / "draft" pill, as on the dashboard's tables.
+// A post's, gallery's or staff profile's "published" / "draft" pill, as on the dashboard's tables.
 function ItemStatus({ status }) {
   return <Pill label={status} tone={statusTone(status)} />;
 }
@@ -49,6 +50,22 @@ function PostItems({ posts }) {
         <li key={post.id} className={styles.itemRow}>
           <span>{post.postName}</span>
           <ItemStatus status={post.status} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// The website's staff in the site owner's order, each member by name with its status.
+function StaffProfileItems({ staffProfiles }) {
+  if (staffProfiles.length === 0)
+    return <p className={styles.noItems}>No staff profiles yet.</p>;
+  return (
+    <ul className={styles.items}>
+      {staffProfiles.map((profile) => (
+        <li key={profile.id} className={styles.itemRow}>
+          <span>{profile.name}</span>
+          <ItemStatus status={profile.status} />
         </li>
       ))}
     </ul>
@@ -121,8 +138,9 @@ function GalleryItems({ galleries, galleriesLive, website, onSetGalleryLive }) {
 }
 
 // Whether the admin can set an ability live now (docs/api.md → Notes, Abilities): Photo
-// Galleries while still added, once its component is wired (no request needed); posts while their
-// placement is requested, one switch setting their placement and status live together. Going live
+// Galleries while still added, once its component is wired (no request needed); posts and staff
+// profiles while their placement is requested, one switch setting their placement and status live
+// together. Going live
 // can't be undone, so a live ability has nothing to switch.
 function canSetLive(kind, ability) {
   if (kind === "galleries") return ability.status === "added";
@@ -164,12 +182,13 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                       label={pillLabel}
                       tone={ABILITY_PILL_TONES[pillLabel]}
                     />
-                    {/* Posts waiting to be placed, as on the site owner's aside: once set live the
-                        status pill already reads "live". Each gallery's placement is in its
-                        dropdown. */}
-                    {kind === "posts" && ability.placement === "requested" && (
-                      <Pill label="requested" tone="purple" />
-                    )}
+                    {/* Posts or staff profiles waiting to be placed, as on the site owner's aside:
+                        once set live the status pill already reads "live". Each gallery's
+                        placement is in its dropdown. */}
+                    {kind !== "galleries" &&
+                      ability.placement === "requested" && (
+                        <Pill label="requested" tone="purple" />
+                      )}
                     {canSetLive(kind, ability) && (
                       // A click on the switch would also open or close the disclosure it
                       // sits in; preventing the click's default stops that, and the switch
@@ -185,21 +204,33 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                     )}
                   </span>
                 </summary>
-                {/* Posts' note right under their header, which holds their placement pill. Each
-                    gallery's is under its own Placement, inside its dropdown. */}
-                {kind === "posts" && ability.requestNote && (
-                  <dl className={styles.postsNote}>
-                    <RequestNote note={ability.requestNote} />
-                  </dl>
-                )}
-                {kind === "posts" ? (
-                  <PostItems posts={website.posts} />
-                ) : (
+                {/* Posts' or staff profiles' note right under their header, which holds their
+                    placement pill. Each gallery's is under its own Placement, inside its
+                    dropdown. Staff Profiles also show the shape every photo is cropped to. */}
+                {kind !== "galleries" &&
+                  (ability.requestNote || ability.frame) && (
+                    <dl className={styles.postsNote}>
+                      {ability.frame && (
+                        <div className={styles.itemRow}>
+                          <dt className={styles.key}>Photo shape:</dt>
+                          <dd>{FRAMES[ability.frame].label}</dd>
+                        </div>
+                      )}
+                      <RequestNote note={ability.requestNote} />
+                    </dl>
+                  )}
+                {kind === "posts" && <PostItems posts={website.posts} />}
+                {kind === "galleries" && (
                   <GalleryItems
                     galleries={website.galleries}
                     galleriesLive={ability.status === "live"}
                     website={website}
                     onSetGalleryLive={onSetGalleryLive}
+                  />
+                )}
+                {kind === "staffProfiles" && (
+                  <StaffProfileItems
+                    staffProfiles={website.staffProfiles ?? []}
                   />
                 )}
               </details>

@@ -13,11 +13,13 @@ import {
   validateGallery,
   validateGalleryImage,
   validateImage,
+  validateLink,
   validateNewThread,
   validateParagraph,
   validatePost,
   validatePublishAt,
   validateRequestNote,
+  validateStaffProfile,
   validateUpdate,
   validateWebsite,
 } from "./validation";
@@ -502,5 +504,56 @@ describe("validateNewThread", () => {
     expect(
       validateNewThread({ subject: "Hi", message: "[ ](http://x.com)" }),
     ).toEqual({ message: "Each link needs link text." });
+  });
+});
+
+describe("validateStaffProfile", () => {
+  it("requires only the name, trimmed", () => {
+    expect(validateStaffProfile({ name: "  " })).toEqual({
+      name: "Name is required.",
+    });
+    expect(validateStaffProfile({ name: "Jess", bio: "", email: "" })).toEqual(
+      {},
+    );
+  });
+
+  it("refuses a name, bio or email text over its limit, and an email that isn't one", () => {
+    expect(
+      validateStaffProfile({
+        name: "x".repeat(101),
+        bio: "x".repeat(2001),
+        email: "jess@",
+        emailText: "x".repeat(101),
+      }),
+    ).toEqual({
+      name: "Name must be 100 characters or fewer.",
+      bio: "Bio must be 2000 characters or fewer.",
+      email: "Enter a valid email address.",
+      emailText: "Email text must be 100 characters or fewer.",
+    });
+  });
+
+  it("requires a website only when asked", () => {
+    expect(
+      validateStaffProfile({ name: "Jess" }, { requireWebsite: true }),
+    ).toEqual({ websiteId: "Website is required." });
+  });
+});
+
+describe("validateLink", () => {
+  it("requires its text and an https:// URL, with the backend's words", () => {
+    expect(validateLink({ text: " ", url: "" })).toEqual({
+      text: "Link text is required.",
+      url: "Link URL is required.",
+    });
+    expect(
+      validateLink({ text: "x".repeat(101), url: "http://example.com" }),
+    ).toEqual({
+      text: "Link text must be 100 characters or fewer.",
+      url: "Must be a valid URL starting with https://",
+    });
+    expect(validateLink({ text: "Shop", url: "https://example.com" })).toEqual(
+      {},
+    );
   });
 });

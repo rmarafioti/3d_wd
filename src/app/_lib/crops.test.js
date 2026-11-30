@@ -1,8 +1,9 @@
-// Tests for crops.js: scaleCrop to Cloudinary's stored size, and the edges GalleryForm's flow tests
-// can't easily reach in sameShape, cropIssues and reshapeCrop.
+// Tests for crops.js: scaleCrop to Cloudinary's stored size, the edges GalleryForm's flow tests
+// can't easily reach in sameShape, cropIssues and reshapeCrop, and centredCrop's fit.
 
 import { describe, expect, it } from "vitest";
 import {
+  centredCrop,
   cropIssues,
   reshapeCrop,
   sameShape,
@@ -127,6 +128,35 @@ describe("reshapeCrop", () => {
       y: 150,
       width: 300,
       height: 300,
+    });
+  });
+});
+
+describe("centredCrop", () => {
+  it("fits a square to a wide image's height, centred across", () => {
+    expect(centredCrop({ width: 4000, height: 3000 }, 1)).toEqual({
+      x: 500,
+      y: 0,
+      width: 3000,
+      height: 3000,
+    });
+  });
+
+  it("fits a 4:5 frame to a tall image's width, centred down", () => {
+    expect(centredCrop({ width: 800, height: 1200 }, 4 / 5)).toEqual({
+      x: 0,
+      y: 100,
+      width: 800,
+      height: 1000,
+    });
+  });
+
+  it("fits a 4:5 frame to a wide image's height", () => {
+    expect(centredCrop({ width: 4000, height: 3000 }, 4 / 5)).toEqual({
+      x: 800,
+      y: 0,
+      width: 2400,
+      height: 3000,
     });
   });
 });
