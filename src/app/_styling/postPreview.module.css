@@ -41,6 +41,13 @@
   margin-bottom: 1rem;
 }
 
+/* The content in the neutral font, as in the form's fields, since the portal's fonts aren't the
+   website's; the heading too, which the global heading rule would give Syne. */
+.preview,
+.preview h3 {
+  font-family: var(--neutralFont);
+}
+
 .preview h3,
 .preview p {
   margin-bottom: 1rem;

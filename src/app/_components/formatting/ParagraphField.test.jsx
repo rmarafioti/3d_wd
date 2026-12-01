@@ -310,6 +310,41 @@ describe("ParagraphField formatting", () => {
     expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([4, 8]);
   });
 
+  it("keeps the textarea scrolled to the words it formats, not its last line", async () => {
+    const { user, textarea } = setupText("A good walk\nin the park\nat noon");
+    // jsdom doesn't scroll, so the textarea acts as a browser's does: scrolled part way down,
+    // and a new value moves it to its last line.
+    let scroll = 40;
+    const valueProperty =
+      Object.getOwnPropertyDescriptor(textarea, "value") ??
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+    Object.defineProperty(textarea, "scrollTop", {
+      configurable: true,
+      get: () => scroll,
+      set: (top) => {
+        scroll = top;
+      },
+    });
+    Object.defineProperty(textarea, "value", {
+      configurable: true,
+      get() {
+        return valueProperty.get.call(this);
+      },
+      set(text) {
+        valueProperty.set.call(this, text);
+        scroll = 500;
+      },
+    });
+    selectText(textarea, 2, 6);
+
+    await user.click(
+      screen.getByRole("button", { name: "Bold text in paragraph 1" }),
+    );
+
+    expect(textarea).toHaveValue("A **good** walk\nin the park\nat noon");
+    expect(textarea.scrollTop).toBe(40);
+  });
+
   it("leaves spaces at the ends of the selection outside the markers", async () => {
     const { user, textarea } = setupText("A good walk");
     selectText(textarea, 1, 7);
