@@ -43,6 +43,13 @@ dl .value,
   width: 600px;
 }
 
+/* The saved content (each dd value, the gallery grid's captions included, and the post's
+   paragraphs) in the neutral font, as in the form and the preview; the labels stay the portal's. */
+.postPage dd,
+.bodyParagraph {
+  font-family: var(--neutralFont);
+}
+
 /* Space under each paragraph, as under each image, so it doesn't sit against the next element. */
 .bodyParagraph {
   margin-bottom: 1rem;
@@ -131,8 +138,10 @@ its height follows its stored proportions. */
 
 /* Sized to its text, so "Edit placement" stays on one line; every other button keeps the global
    140px. */
+/* It sits in a dd, so the copy font is set again: a button inherits its font. */
 .editRequestButton {
   width: auto;
+  font-family: var(--copyFont);
 }
 
 @media (max-width: 667px) {

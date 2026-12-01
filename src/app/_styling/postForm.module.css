@@ -76,6 +76,14 @@
   overflow: hidden;
 }
 
+/* What the site owner types for their website is in the neutral font, since the portal's fonts
+   aren't the website's. */
+.stepDialog input,
+.stepDialog select,
+.stepDialog textarea {
+  font-family: var(--neutralFont);
+}
+
 /* A step's width, unless the dialog brings its own (the review view): it fits the 400px fields,
    and the global dialog max-width keeps it inside a phone's viewport. */
 .stepWidth {

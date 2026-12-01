@@ -92,8 +92,9 @@ export default function ParagraphField({
   const textareaRef = useRef(null);
   // Until the user first clicks into the paragraph, the buttons act at the end of its text.
   const hasFocused = useRef(false);
-  // The selection to restore once the text a button changed has rendered, and a count that
-  // each button change bumps so the restore runs even when the text itself didn't change.
+  // The selection (and the textarea's scroll) to restore once the text a button changed has
+  // rendered, and a count that each button change bumps so the restore runs even when the text
+  // itself didn't change.
   const pendingSelection = useRef(null);
   const [restoreCount, setRestoreCount] = useState(0);
   const [touched, setTouched] = useState(false);
@@ -120,14 +121,18 @@ export default function ParagraphField({
 
   // After a button changes the text, focus returns to the textarea with the new selection. It
   // follows restoreCount, not the text: moving the cursor back into a run leaves the text as it
-  // was and only moves the cursor.
+  // was and only moves the cursor. Setting a textarea's value scrolls it to its last line, and
+  // setSelectionRange doesn't scroll back, so its scroll is put back too, keeping the words the
+  // button changed in view.
   useLayoutEffect(() => {
     if (!pendingSelection.current) return;
-    const { start, end } = pendingSelection.current;
+    const { start, end, scrollTop } = pendingSelection.current;
     pendingSelection.current = null;
-    textareaRef.current.focus();
-    textareaRef.current.setSelectionRange(start, end);
-    setSelection(formatSelection(textareaRef.current));
+    const textarea = textareaRef.current;
+    textarea.focus({ preventScroll: true });
+    textarea.setSelectionRange(start, end);
+    textarea.scrollTop = scrollTop;
+    setSelection(formatSelection(textarea));
   }, [restoreCount]);
 
   // The selection as it is now, read at the moment a button or shortcut acts, in case it moved
@@ -167,7 +172,11 @@ export default function ParagraphField({
   // change to the text closes the Link panel, as typing does.
   function replaceText(start, end, replacement, selectStart, selectEnd) {
     const { text } = value;
-    pendingSelection.current = { start: selectStart, end: selectEnd };
+    pendingSelection.current = {
+      start: selectStart,
+      end: selectEnd,
+      scrollTop: textareaRef.current.scrollTop,
+    };
     setRestoreCount((count) => count + 1);
     setLinkPanel(null);
     onChange({ text: text.slice(0, start) + replacement + text.slice(end) });

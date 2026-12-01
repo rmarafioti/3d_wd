@@ -10,8 +10,8 @@
 
 /* Fixed to the screen, outside the aside's scrolling list, at the place AbilityInfo measures; above
    the aside (z-index 10). Normal weight, size and wrapping, though it sits inside the ability name
-   (bold, smaller and never wrapped), and plain Arial (or Helvetica), the one text outside the app's
-   three fonts, so the explanation reads as a plain note. It never takes the pointer: over the "i",
+   (bold, smaller and never wrapped), and in the neutral font, so the explanation reads as a plain
+   note. It never takes the pointer: over the "i",
    it would close the box on hover and reopen it, a flicker. */
 .info {
   position: fixed;
@@ -19,7 +19,7 @@
   padding: 1rem;
   background-color: white;
   border: 1px solid lightgray;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--neutralFont);
   font-weight: normal;
   font-size: 1rem;
   white-space: normal;
