@@ -1,13 +1,12 @@
-// Landing page: public and static for SEO, with the Pitch's hero, proof, pricing, about and contact
-// sections. A Server Component with no data fetching; its client islands send the contact form,
-// scroll to a section and back to the top, fade each section in and out as it is scrolled, and keep
-// the URL at "/" so a refresh returns to the top.
+// Landing page: public and static for SEO, with every section of the Pitch. A Server Component with
+// no data fetching; its small client islands handle the motion, the cost chart and the contact form.
 
 import ContactForm from "./_components/landing/ContactForm";
 import SectionLink from "./_components/landing/SectionLink";
 import BackToTop from "./_components/landing/BackToTop";
 import RevealSection from "./_components/landing/RevealSection";
 import LandingUrl from "./_components/landing/LandingUrl";
+import CostChart from "./_components/landing/CostChart";
 import { SECTION_IDS, MAIN_CONTENT_ID } from "./_lib/landingSections";
 
 import styles from "./_styling/landing.module.css";
@@ -54,23 +53,20 @@ export default function Home() {
       <RevealSection className={styles.section}>
         <h2>A steady stream of new customers awaits.</h2>
         <p>
-          Clients have come to me with live websites that brought in 5 or fewer
-          potential customers a month. I took over and rebuilt each site around
-          what the business needed. For one, that number jumped to as many as 30
-          a month. Another reached as many as 15 with a single landing page.
-          Every client has come back for more work, and one found me through
-          another client&apos;s site. Here&apos;s what the right website can do
-          for you:
+          My website rebuilds have resulted in significant growth in customer
+          reach, with some clients seeing 6x customer traffic. I have maintained
+          lasting relationships with my clients. Here&apos;s what the right
+          website can do for you:
         </p>
         <ul className={styles.points}>
           <li>
             <strong>Well-informed customers.</strong> Your site answers their
-            questions clearly and correctly, so they reach out knowing what they
-            want.
+            specific questions clearly and correctly, so they reach out knowing
+            what they want.
           </li>
           <li>
             <strong>More engagement.</strong> People who find your site reach
-            out instead of moving on.
+            out instead of moving on, helping build your customer base.
           </li>
           <li>
             <strong>Time for the real work.</strong> Your site guides each
@@ -80,14 +76,122 @@ export default function Home() {
         </ul>
       </RevealSection>
 
+      <RevealSection className={styles.section}>
+        <h2>Your website should work as hard as you do.</h2>
+        <p>
+          You&apos;re great at what you do, and your customers know it. But how
+          do you tell everyone else?
+        </p>
+        <h3 className={styles.subheading}>Where are you starting from?</h3>
+        <ul className={styles.points}>
+          <li>
+            <strong>Live, but quiet.</strong> Your site is up, but it isn&apos;t
+            bringing in the work it could.
+          </li>
+          <li>
+            <strong>Started, then stuck.</strong> You made a real start on your
+            own, then the business needed you more.
+          </li>
+          <li>
+            <strong>Not started.</strong> You know you want one, and
+            haven&apos;t had the time to begin.
+          </li>
+        </ul>
+        <p>Wherever you are, I can take it from here.</p>
+      </RevealSection>
+
+      <RevealSection id={SECTION_IDS.whyMe} className={styles.section}>
+        <h2 tabIndex={-1}>Why not just do it yourself?</h2>
+        <p>
+          Drag-and-drop platforms and AI tools hand you the tools, not the
+          answers. Every decision is still yours: which pages you need, what
+          customers should see first, how they book. And the parts that matter
+          most, like security, backups and coming up on Google search, are easy
+          to miss when you don&apos;t know to ask about them.
+        </p>
+        <p>
+          When something stops working, someone has to find the problem and fix
+          it. That&apos;s where I come in.
+        </p>
+        <p>
+          You&apos;re already great at what you do, let me handle building the
+          website for you. Count the hours a site takes to build and run
+          yourself, and one built with me costs less over five years, allowing
+          you to focus on parts of your business that matter to you most:
+        </p>
+        <CostChart />
+      </RevealSection>
+
+      <RevealSection className={styles.section}>
+        <h2>It starts with your business and your customers.</h2>
+        <p>
+          Before anything is designed, I learn how your business runs, what you
+          want your site to do, and what your customers need to know before they
+          contact you. I guarantee:
+        </p>
+        <ul className={styles.points}>
+          <li>
+            <strong>A site that looks like you.</strong> Your brand, your style
+            and your customers shape it, from our first design onward.
+          </li>
+          <li>
+            <strong>Easy for your customers to use.</strong> Clear pages that
+            load fast, work on any device, and come up when people search on
+            Google.
+          </li>
+          <li>
+            <strong>Forms that ask the right questions.</strong> They cover what
+            you need to know up front, so you can reply without a round of
+            follow-up questions. And because every request arrives in the same
+            shape, it is easy to see what customers ask for most, and where your
+            business is strongest.
+          </li>
+          <li>
+            <strong>Update it yourself.</strong> You have autonomy over your own
+            site. Write updates and blog posts, create and edit photo galleries,
+            and set your business hours, all on your own. Your site updates
+            within moments.
+          </li>
+          <li>
+            <strong>Someone to handle the details.</strong> I take care of the
+            things you shouldn&apos;t have to think about: security, backups,
+            and a site everyone can use.
+          </li>
+        </ul>
+      </RevealSection>
+
+      <RevealSection id={SECTION_IDS.howIWork} className={styles.section}>
+        <h2 tabIndex={-1}>A person to work with, every step of the way.</h2>
+        <p>
+          Working with me, there&apos;s always a person on the other end, and
+          launch isn&apos;t the end.
+        </p>
+        <ul className={styles.points}>
+          <li>
+            <strong>Collaborate.</strong> We talk through your business, your
+            customers and what you want your site to do, and I offer options at
+            different prices.
+          </li>
+          <li>
+            <strong>Design.</strong> You see your site take shape, and you can
+            be as involved as you like.
+          </li>
+          <li>
+            <strong>Build.</strong> I build it and test it, so it is fast,
+            secure and easy to use.
+          </li>
+          <li>
+            <strong>Launch.</strong> Your site goes live, and you start posting
+            on your own.
+          </li>
+        </ul>
+      </RevealSection>
+
       <RevealSection id={SECTION_IDS.pricing} className={styles.section}>
         <h2 tabIndex={-1}>Pricing made simple. No investigator required.</h2>
         <p>
           Every site is custom designed, and the possibilities are endless, from
           illustration to animations, all quoted with your build.
-        </p>
-        <p>
-          Payment plans available. Changes after launch start at $75 an hour.
         </p>
         <ul className={styles.cardGroup}>
           <li className={styles.card}>
@@ -117,8 +221,11 @@ export default function Home() {
             </p>
           </li>
         </ul>
+        <p>
+          Payment plans available. Changes after launch start at $75 an hour.
+        </p>
         <h3 className={styles.subheading}>
-          One yearly plan keeps everything running.
+          Then one yearly plan keeps it running:
         </h3>
         <ul className={styles.cardGroup}>
           <li className={styles.card}>
@@ -163,20 +270,20 @@ export default function Home() {
         </p>
         <ul className={`${styles.points} ${styles.bullets}`}>
           <li>
-            Worked independently for ten years, with a waitlist of up to four
-            months.
+            <strong>Worked independently for ten years,</strong> with a waitlist
+            of up to four months.
           </li>
           <li>
-            Owned my own business for ten years, and more than doubled its
-            profits.
+            <strong>Owned my own business for ten years,</strong> and more than
+            doubled its profits.
           </li>
           <li>
-            Built the systems my business ran on: booking, scheduling, client
-            intake and waitlists.
+            <strong>Built the systems my business ran on:</strong> booking,
+            scheduling, client intake and waitlists.
           </li>
           <li>
-            Ran its marketing: a mailing list of 3,000 customers and a social
-            following of close to 10,000.
+            <strong>Ran its marketing:</strong> a mailing list of 3,000
+            customers and a social following of close to 10,000.
           </li>
         </ul>
         <p>
@@ -215,7 +322,7 @@ export default function Home() {
           <figcaption>
             Owner,{" "}
             <ClientLink href="https://www.legacytattoochicago.com/">
-              Legacy Tattoo
+              Legacy Tattoo Chicago
             </ClientLink>
           </figcaption>
         </figure>

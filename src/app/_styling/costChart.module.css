@@ -1,0 +1,375 @@
+.costChart {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* The legend and the chart, boxed like the landing page's cards; the title and note sit above.
+   No padding of its own, so the lines under the legend and under the bars meet its border. */
+.chartBox {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid lightgray;
+  border-radius: 5px;
+}
+
+/* A table for its meaning, laid out as a chart: on a wider screen each row is a column, its total
+   over its bar over its name; at phone width each row is a horizontal bar. */
+.chartTable {
+  width: 100%;
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The same space between the bars as between the outer bars and the box's border, or the axis's
+   title on the left: a gap between the columns and padding at either end. */
+.chartTable tbody {
+  position: relative;
+  padding: 0 1.5rem 0 3rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+}
+
+/* The line the bars stand on, from border to border over the names. The names are a fixed height,
+   so it sits that far above the foot: their 3em and their 0.5rem padding above and below. */
+.chartTable tbody::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(3em + 1rem);
+  border-top: 1px solid lightgray;
+}
+
+/* Holds the axis's title beside the bars. */
+.chartBody {
+  position: relative;
+}
+
+/* Up the left side of the bars, by the box's border, centred between the top of the chart and the
+   line the bars stand on (the names' 3em and their 0.5rem padding above and below). */
+.axis {
+  position: absolute;
+  top: 1rem;
+  bottom: calc(3em + 1rem);
+  left: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+
+/* Read from the bottom up, in the note's grey italic, a little larger than the note. */
+.axisTitle {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: grey;
+  font-style: italic;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.chartCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: left;
+}
+
+.chartTitle {
+  font-family: var(--headerFont);
+  font-weight: 700;
+}
+
+.chartRow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Under its column, below the line the bars stand on. A fixed two lines tall whatever its length,
+   so every bar stands on the same line. */
+.optionName {
+  order: 3;
+  height: 3em;
+  padding: 0.5rem 0;
+  box-sizing: content-box;
+  text-align: center;
+  font-weight: 400;
+}
+
+/* The bar stacks its parts from the bottom up, the first part at the foot. It grows up from the
+   line it stands on (see .chartWaiting). */
+.bar {
+  order: 2;
+  display: flex;
+  flex-direction: column-reverse;
+  transform-origin: bottom;
+  transition: transform 1.2s ease-out;
+}
+
+/* Each segment prints its own cost, sized by its --share of the chart's scale (set by CostChart).
+   It never shrinks below its printed cost, so a short one stays readable, at the price of a little
+   proportion. */
+.segment {
+  flex-shrink: 0;
+  height: calc(var(--share) * 16rem);
+  min-height: max-content;
+  padding: 0.2rem 0.5rem;
+  /* A new hourly worth grows or shrinks each part to its new size; the colour is ChartReveal's
+     fade. */
+  transition:
+    height 0.6s ease-out,
+    color 0.4s ease-out 1.2s;
+  /* Its cost in the middle of its part, so it isn't read as the column's total above it. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.feesSegment {
+  color: white;
+  background-color: rgb(117, 99, 236);
+}
+
+/* The owner's two kinds of time in two greys, the darker first, so each part stays apart from the
+   next. */
+.buildingSegment {
+  background-color: silver;
+}
+
+.messagesSegment {
+  background-color: rgb(230, 230, 230);
+}
+
+/* 3D Web Dev's own options stand out: their names and totals in bold, the totals in the purple. */
+.ourRow .optionName,
+.ourRow .total {
+  font-weight: 600;
+}
+
+.ourRow .total {
+  color: rgb(117, 99, 236);
+}
+
+/* On top of its column. */
+.total {
+  order: 1;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  transition: opacity 0.4s ease-out 1.2s;
+}
+
+/* ChartReveal's place for a chart still below the screen: its bars flat on their line and their
+   numbers and totals out of sight. Once it is in view, the bars grow over 1.2s, then the numbers
+   and totals fade in. The numbers fade by their colour, since their part's colour must stay. */
+.chartWaiting .bar {
+  transform: scaleY(0);
+}
+
+.chartWaiting .segment {
+  color: transparent;
+}
+
+.chartWaiting .total {
+  opacity: 0;
+}
+
+/* The box's head, ruled off from the chart under it: the legend, and the hourly worth picker in
+   its own cell at the right end. No padding of its own, so the picker's line meets the lines above
+   and below it. */
+.chartHead {
+  display: flex;
+  border-bottom: 1px solid lightgray;
+}
+
+/* Takes the head's spare width, its labels centred in its height. Wraps at phone width, where the
+   three labels don't fit on one line. */
+.legend {
+  flex: 1;
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0.5rem 1rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swatch {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Its question over the select, ruled off from the legend. */
+.ratePicker {
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  border-left: 1px solid lightgray;
+}
+
+.ratePicker label {
+  font-size: 0.8em;
+}
+
+/* Only as wide as its words, and none of a form's space under it, so it fits in line with the
+   legend. Its text stays at the forms' size, so iPhone Safari doesn't zoom into it. */
+.ratePicker select {
+  width: auto;
+  margin-bottom: 0;
+  padding: 0.2rem;
+}
+
+/* Smaller than the chart's title, so it reads as the title's footnote. */
+.chartNote {
+  color: grey;
+  font-style: italic;
+  font-size: 0.8em;
+}
+
+/* Read by screen readers, out of sight: the table's headers and each row's fees and time, which
+   the bars show. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A new hourly worth redraws the bars at once. */
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    transition: none;
+  }
+}
+
+/* Horizontal bars: five columns would be too narrow to read. Each option's bar sits over its name,
+   and its total beside the bar, level with the bar's printed costs, in a column wide enough for
+   the largest, "$56,600" at $200 an hour, so the totals line up. */
+@media (max-width: 667px) {
+  /* No padding on the left or right, so the bars start at the box's border, their baseline, and the
+     totals' column reaches the right border. None above or below: the space sits inside the rows
+     instead, so the totals' line runs from the legend's line to the box's border. */
+  .chartTable {
+    padding: 0;
+  }
+
+  /* The picker under the legend, ruled off from it, the head too narrow for both in one row. */
+  .chartHead {
+    flex-direction: column;
+  }
+
+  .ratePicker {
+    border-left: none;
+    border-top: 1px solid lightgray;
+  }
+
+  /* The title above the box names the bars here. */
+  .axis {
+    display: none;
+  }
+
+  .chartTable tbody {
+    padding: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  /* The line between the bars and the totals, drawn once down the whole chart so it has no breaks:
+     at the left edge of the totals' 4.5rem column. */
+  .chartTable tbody::after {
+    top: 0;
+    bottom: 0;
+    left: auto;
+    right: 4.5rem;
+    border-top: none;
+    border-left: 1px solid lightgray;
+  }
+
+  /* Every row has the same room above and below, so the space under the legend's line, between the
+     rows' lines and above the box's border is all the same. */
+  .chartRow {
+    display: grid;
+    grid-template-columns: 1fr 4.5rem;
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+
+  /* A line between each option and the next, across the bars and the totals. */
+  .chartRow + .chartRow {
+    border-top: 1px solid lightgray;
+  }
+
+  .optionName {
+    grid-column: 1;
+    grid-row: 2;
+    order: 0;
+    height: auto;
+    padding: 0.2rem 0 0 0.25rem;
+    text-align: left;
+  }
+
+  /* min-width 0 keeps the bar inside its column rather than pushing into the totals. */
+  /* Grows out from the box's left border, its baseline here. */
+  .bar {
+    grid-column: 1;
+    grid-row: 1;
+    order: 0;
+    min-width: 0;
+    flex-direction: row;
+    transform-origin: left;
+  }
+
+  .chartWaiting .bar {
+    transform: scaleX(0);
+  }
+
+  /* A short part keeps the width of its printed cost, and the longest part gives way to make room,
+     so the bar never runs past its column. */
+  .segment {
+    flex-shrink: 1;
+    width: calc(var(--share) * 100%);
+    height: auto;
+    min-width: max-content;
+    min-height: 0;
+    padding: 0.2rem 0.3rem;
+    transition:
+      width 0.6s ease-out,
+      color 0.4s ease-out 1.2s;
+  }
+
+  /* The phone's own transition above would otherwise win over the reduced-motion rule. */
+  @media (prefers-reduced-motion: reduce) {
+    .segment {
+      transition: none;
+    }
+  }
+
+  /* Beside the bar, centred on it so it sits level with the bar's printed costs, and centred across
+     its column so the space either side is the same. A little smaller, with little padding, so the
+     largest total fits. */
+  .total {
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    margin-bottom: 0;
+    padding: 0 0.2rem;
+    font-size: 0.9em;
+  }
+}

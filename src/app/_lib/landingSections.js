@@ -5,6 +5,8 @@
 // Each linked section's id, by name, so the page sets each on its own section whatever the links'
 // order.
 export const SECTION_IDS = {
+  whyMe: "why-me",
+  howIWork: "how-i-work",
   pricing: "pricing",
   about: "about",
   contact: "contact",
@@ -12,6 +14,8 @@ export const SECTION_IDS = {
 
 // The Navbar's section links, in their order.
 export const LANDING_SECTIONS = [
+  { id: SECTION_IDS.whyMe, label: "Why Me" },
+  { id: SECTION_IDS.howIWork, label: "How I Work" },
   { id: SECTION_IDS.pricing, label: "Pricing" },
   { id: SECTION_IDS.about, label: "About Me" },
   { id: SECTION_IDS.contact, label: "Contact Me" },
