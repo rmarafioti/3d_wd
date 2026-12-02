@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Cropper from "react-easy-crop";
 import PostStepDialog from "./PostStepDialog";
 import MobileShapePicker from "./MobileShapePicker";
@@ -42,6 +42,16 @@ export default function CropDialog({
   // image's stored size), so Save tidies it with scaleCrop at that same size, and GalleryForm
   // scales a picked file's crops to the stored size once Submit has uploaded it.
   const [areaPixels, setAreaPixels] = useState(null);
+  // The cropper measures an image the browser already holds (a stored photo just shown in its
+  // preview) as it mounts. A dialog not yet open has no size, which makes its starting zoom NaN
+  // and loops its updates forever, so it mounts a frame after PostStepDialog's effect has opened
+  // the dialog (a child's effects run before its parent's), once the dialog is laid out.
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => setIsDialogOpen(true));
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   let aspect = isThumbnail ? THUMBNAIL_ASPECT : shape.aspect;
   let title = isThumbnail ? "Crop for thumbnail" : "Crop for mobile";
@@ -70,16 +80,18 @@ export default function CropDialog({
       )}
       {/* The cropper fills this box, which must be positioned and sized. */}
       <div className={styles.cropArea}>
-        <Cropper
-          image={image.src}
-          crop={position}
-          zoom={zoom}
-          aspect={aspect}
-          initialCroppedAreaPixels={initialCrop ?? undefined}
-          onCropChange={setPosition}
-          onZoomChange={setZoom}
-          onCropComplete={(_area, pixels) => setAreaPixels(pixels)}
-        />
+        {isDialogOpen && (
+          <Cropper
+            image={image.src}
+            crop={position}
+            zoom={zoom}
+            aspect={aspect}
+            initialCroppedAreaPixels={initialCrop ?? undefined}
+            onCropChange={setPosition}
+            onZoomChange={setZoom}
+            onCropComplete={(_area, pixels) => setAreaPixels(pixels)}
+          />
+        )}
       </div>
       <label htmlFor={zoomId}>Zoom</label>
       <input

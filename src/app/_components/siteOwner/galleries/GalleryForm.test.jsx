@@ -174,7 +174,10 @@ async function crop(user, imageDialog, action, pixels) {
   await user.click(button(action, imageDialog));
   const title =
     action === "Crop for thumbnail" ? "Crop for thumbnail" : "Crop for mobile";
-  await user.click(button("Save", dialog(title)));
+  // The cropper mounts a frame after its dialog opens; Save waits for its first crop.
+  const save = button("Save", dialog(title));
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
 }
 
 describe("GalleryForm (create) steps", () => {
@@ -636,7 +639,7 @@ describe("GalleryForm consistent crops", () => {
     expect(
       within(dialog("Crop for mobile")).queryByRole("group", { name: "Shape" }),
     ).not.toBeInTheDocument();
-    expect(cropper.aspects.at(-1)).toBe(4 / 5);
+    await waitFor(() => expect(cropper.aspects.at(-1)).toBe(4 / 5));
   });
 
   it("changes the gallery's mobile shape from the toolbar, reshaping every mobile crop around its centre", async () => {
