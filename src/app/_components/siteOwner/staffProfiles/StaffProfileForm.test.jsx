@@ -217,7 +217,7 @@ describe("StaffProfileForm (create)", () => {
     );
     const cropDialog = dialog("Crop photo");
 
-    expect(cropper.aspects.at(-1)).toBe(4 / 5);
+    await waitFor(() => expect(cropper.aspects.at(-1)).toBe(4 / 5));
     expect(within(cropDialog).queryByLabelText("4:5")).not.toBeInTheDocument();
   });
 
