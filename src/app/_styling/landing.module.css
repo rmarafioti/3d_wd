@@ -1,13 +1,37 @@
-/* The global article centres the sections across the screen; their text reads from the left. */
+/* The global article centres the sections across the screen; their text reads from the left.
+   The page's own values; its look is the cinema theme (cinemaTheme.module.css). */
 .landing {
   text-align: left;
   padding-bottom: 2rem;
+  /* The section headings' size: a step up from the browser's 1.5em, still under the hero's 2em. */
+  --sectionHeadingSize: 1.75em;
+  /* A form field's edge, a muted grey-burgundy bright enough to find: 3.4:1 on the spotlight's
+     brightest, over the 3:1 a field's edge needs. */
+  --fieldBorder: rgb(130, 110, 118);
+  /* The lighter weight of the chart's many small labels. */
+  --chartLabelWeight: 400;
+  /* The chart's two parts beside the brass fees: DIY Build in taupe (7.4:1 under its dark
+     price) and Customer Communication in a soft sand, warm neutrals so the brass leads. */
+  --chartBuild: rgb(168, 156, 146);
+  --chartMessages: rgb(214, 206, 194);
+  /* The chart's option names, sized to keep each to two lines under its bar: 0.9em on a wide
+     chart, shrinking with the chart's width (cqi) to 0.7em on a narrow one. Beside its bar at
+     phone width, where it has the room, a steady 0.9em. */
+  --optionNameSize: clamp(0.7em, 2.1cqi, 0.9em);
+  --optionNamePhoneSize: 0.9em;
+  /* The names' box under the bars: two lines at their largest size (0.9rem at line height 1.5),
+     in rem so the line the bars stand on, measured from it, stays put as the names shrink. */
+  --optionNameBoxHeight: 2.7rem;
 }
 
 /* Focused only by the skip link, so Tab continues from the page's content; a ring round the
    whole page would say nothing. The headings the section links focus keep theirs. */
 .landing:focus {
   outline: none;
+}
+
+.landing h2 {
+  font-size: var(--sectionHeadingSize);
 }
 
 /* A readable line length, with the screen's side gutter at phone width. 45rem up to a laptop's
@@ -72,10 +96,31 @@
 .contactButton {
   display: inline-block;
   padding: 0.5rem 1rem;
-  border-radius: 5px;
-  color: white;
-  background-color: rgb(117, 99, 236);
+  border-radius: var(--cornerRadius);
   text-decoration: none;
+}
+
+/* The page's buttons, set by the button variables above. */
+.contactButton,
+.submitButton {
+  border: var(--buttonBorder);
+  color: var(--buttonText);
+  background-color: var(--buttonFill);
+  font-family: var(--buttonFont);
+  font-weight: var(--buttonWeight);
+  font-size: var(--buttonSize);
+  text-transform: var(--buttonCase);
+  letter-spacing: var(--buttonTracking);
+  transition:
+    color 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+}
+
+/* Submit doesn't change while it is sending, when it is greyed out and can't be pressed. */
+.contactButton:hover,
+.submitButton:hover:not(:disabled) {
+  color: var(--buttonHoverText);
+  background-color: var(--buttonHoverFill);
 }
 
 .cardGroup {
@@ -84,11 +129,29 @@
   gap: 1rem;
 }
 
+/* The page's form fields (the contact form, the chart's hourly worth) take the cards' fill, with
+   no shadow, and keep a border, so a field's edge is easy to find. What is typed is in the copy's
+   Prompt Light, as the page reads; the browser would give the inputs and select its own font. */
+.landing input,
+.landing select,
+.landing textarea {
+  font-family: var(--copyFont);
+  font-weight: inherit;
+  color: var(--foreground);
+  background-color: var(--cardBackground);
+  backdrop-filter: var(--cardBackdrop);
+  border-color: var(--fieldBorder);
+  border-radius: var(--cornerRadius);
+}
+
+/* Lifted off the page by a faint, near-neutral fill and an even shadow, with no border. */
 .card {
   flex: 1;
   padding: 1rem;
-  border: 1px solid lightgray;
-  border-radius: 5px;
+  border-radius: var(--cornerRadius);
+  background-color: var(--cardBackground);
+  backdrop-filter: var(--cardBackdrop);
+  box-shadow: var(--cardShadow);
 }
 
 /* The build cards' titles are h3 and the yearly plans' h4 (under their own heading); both keep the
@@ -100,14 +163,16 @@
   font-weight: 700;
 }
 
-/* The price sits on its own line under the card's name, in the sub-heading's regular weight. */
+/* The price sits on its own line under the card's name, in the sub-heading's regular weight and
+   the accent, as the chart's 3DWD totals are: the brass numbers are ours. */
 .price {
   display: block;
   font-weight: 400;
+  color: var(--accent);
 }
 
 .quote figcaption {
-  color: grey;
+  color: var(--dimText);
 }
 
 /* Wider than the global form's 400px, to suit the larger text, but well short of the section's
@@ -117,9 +182,13 @@
   max-width: 30rem;
 }
 
-.requiredNote {
-  margin-bottom: 1rem;
-  color: grey;
+/* The fields' labels set like the navbar's links: Syne Bold in the dim text, with a little room
+   above their field. */
+.contactForm label {
+  margin-bottom: 0.2rem;
+  font-family: var(--labelFont);
+  font-weight: var(--navLinkWeight);
+  color: var(--navLinkColour);
 }
 
 /* As wide as the form's fields. */
@@ -145,13 +214,13 @@
   white-space: nowrap;
 }
 
-/* The thanks note takes the form's place, boxed in the site's purple and set like a heading so
-   it can't be missed. */
+/* The thanks note takes the form's place, boxed in the accent and set like a heading so it can't
+   be missed. */
 .sentNote {
   margin-top: 1rem;
   padding: 1rem;
-  border: 2px solid rgb(117, 99, 236);
-  border-radius: 5px;
+  border: 2px solid var(--accent);
+  border-radius: var(--cornerRadius);
   font-family: var(--headerFont);
   font-weight: 600;
   font-size: 1.2rem;

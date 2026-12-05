@@ -1,14 +1,21 @@
 /* Off screen until reached with Tab, then over the top left of the navbar, drawn like the
-   "Contact me" button. Not display: none, which would take it out of the tab order. */
+   "Contact me" button but filled with the page's black, so the logo under it doesn't show
+   through. Not display: none, which would take it out of the tab order. */
 .skipLink {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
   z-index: 30;
   padding: 0.5rem 1rem;
-  border-radius: 5px;
-  color: white;
-  background-color: rgb(117, 99, 236);
+  border: var(--buttonBorder);
+  border-radius: var(--cornerRadius);
+  color: var(--buttonText);
+  background-color: var(--background);
+  font-family: var(--buttonFont);
+  font-weight: var(--buttonWeight);
+  font-size: var(--buttonSize);
+  text-transform: var(--buttonCase);
+  letter-spacing: var(--buttonTracking);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -17,8 +24,9 @@
   transform: none;
 }
 
-/* Fixed in the bottom right corner, under the phone menu (z-index 20). Round and purple, the
-   icon centred. */
+/* Fixed in the bottom right corner, under the phone menu (z-index 20). Glass, with the page's
+   corners and the cards' shadow, the icon centred: the copy it sits over is blurred, so the arrow
+   stays clear. */
 .backToTop {
   position: fixed;
   right: 1rem;
@@ -30,9 +38,11 @@
   width: 3rem;
   height: 3rem;
   padding: 0rem;
-  border-radius: 50%;
+  border-radius: var(--cornerRadius);
   font-size: 1.5rem;
-  color: white;
-  background-color: rgb(117, 99, 236);
+  color: var(--foreground);
+  background-color: var(--glassBackground);
+  backdrop-filter: var(--glassBackdrop);
+  box-shadow: var(--cardShadow);
   cursor: pointer;
 }

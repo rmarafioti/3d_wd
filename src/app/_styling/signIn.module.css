@@ -1,3 +1,9 @@
 .header {
   margin-bottom: 2rem;
 }
+
+/* Google's button is a page of its own in an iframe, drawn light; on the dark page the browser
+   would paint a white box behind a frame whose colour scheme differs, so its wrapper stays light. */
+.googleButton {
+  color-scheme: light;
+}

@@ -49,6 +49,25 @@ describe("SectionLink", () => {
     ).toHaveFocus();
   });
 
+  it("focuses the cost chart's sub-heading when its target is the chart rather than a section", async () => {
+    stubMatchMedia(true);
+    const user = userEvent.setup();
+    render(
+      <>
+        <SectionLink id="the-numbers">The Numbers</SectionLink>
+        <figure id="the-numbers">
+          <h3 tabIndex={-1}>Total cost over five years</h3>
+        </figure>
+      </>,
+    );
+
+    await user.click(screen.getByRole("link", { name: "The Numbers" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Total cost over five years" }),
+    ).toHaveFocus();
+  });
+
   it("stops scrolling once the visitor scrolls themselves", async () => {
     const frames = stubAnimationFrames();
     const user = userEvent.setup();

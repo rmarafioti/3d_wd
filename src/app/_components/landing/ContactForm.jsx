@@ -159,10 +159,6 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className={styles.contactForm}>
-      <p className={styles.requiredNote}>
-        <i>All fields required</i>
-      </p>
-
       <label htmlFor={`${id}-name`}>Name</label>
       <input
         type="text"

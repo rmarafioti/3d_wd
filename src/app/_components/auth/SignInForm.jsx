@@ -42,17 +42,20 @@ export default function SignInForm({ expired }) {
       {expired && <p>Your session expired, please sign in again.</p>}
 
       {/* A failed or cancelled Google step sends nothing; Google's own UI covers it. */}
-      <GoogleLogin
-        onSuccess={handleGoogleSuccess}
-        onError={() => {}}
-        size="large"
-        // Google draws the button at this pixel width inside its own frame, so CSS can't shrink
-        // it; 280 fits a 320px-wide phone with the page's 1rem gutters.
-        width={isPhone ? "280" : "400"}
-        shape="pill"
-        theme="outline"
-        text="signin_with"
-      />
+      <div className={styles.googleButton}>
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => {}}
+          size="large"
+          // Google draws the button at this pixel width inside its own frame, so CSS can't shrink
+          // it; 280 fits a 320px-wide phone with the page's 1rem gutters.
+          width={isPhone ? "280" : "400"}
+          // Google's light button stands out on the dark page; rectangular is its squarest shape.
+          shape="rectangular"
+          theme="outline"
+          text="signin_with"
+        />
+      </div>
 
       <dialog ref={dialogRef}>
         {/* No X while "Signing in…": it ends on its own, by routing away or by becoming the

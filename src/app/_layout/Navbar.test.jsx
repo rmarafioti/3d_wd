@@ -99,6 +99,7 @@ describe("Navbar", () => {
     const links = within(screen.getByRole("list")).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
       "Why Me",
+      "The Numbers",
       "How I Work",
       "Pricing",
       "About Me",
@@ -106,6 +107,7 @@ describe("Navbar", () => {
     ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "#why-me",
+      "#the-numbers",
       "#how-i-work",
       "#pricing",
       "#about",
@@ -126,6 +128,7 @@ describe("Navbar", () => {
     const links = within(screen.getByRole("list")).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/#why-me",
+      "/#the-numbers",
       "/#how-i-work",
       "/#pricing",
       "/#about",

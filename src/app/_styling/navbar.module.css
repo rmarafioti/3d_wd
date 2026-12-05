@@ -12,6 +12,9 @@
   font-family: var(--logoFont);
   font-weight: 700;
   text-decoration: none;
+  word-spacing: var(--logoWordSpacing);
+  /* One line on the narrowest phone, beside the full-width Sign in. */
+  white-space: nowrap;
 }
 
 .topRow {
@@ -21,17 +24,41 @@
   padding: 1rem;
 }
 
-/* inline-block so the "Sign in" link's padded box is as tall as the "Sign out" button's. */
+/* The line between the top row and the links, on the top row so it runs the screen's width
+   however wide the links' row is. */
+.ruledRow {
+  border-bottom: 1px solid var(--lineColour);
+}
+
+/* inline-block so the "Sign in" link's padded box is as tall as the "Sign out" button's. Drawn
+   by the page's button variables where it sets them (the landing page's outlined credits);
+   elsewhere the accent fill, unchanged on hover. */
 .signButton {
   display: inline-block;
   padding: 0.5rem;
+  /* The same width at every screen size, its words never wrapping. */
   width: 140px;
+  white-space: nowrap;
   text-align: center;
   text-decoration: none;
-  border-radius: 5px;
-  color: white;
-  background-color: rgb(117, 99, 236);
+  border: var(--buttonBorder, none);
+  border-radius: var(--cornerRadius);
+  color: var(--buttonText, var(--accentText));
+  background-color: var(--buttonFill, var(--accent));
+  font-family: var(--buttonFont, inherit);
+  font-weight: var(--buttonWeight, inherit);
+  font-size: var(--buttonSize, inherit);
+  text-transform: var(--buttonCase, none);
+  letter-spacing: var(--buttonTracking, normal);
   cursor: pointer;
+  transition:
+    color 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+}
+
+.signButton:hover {
+  color: var(--buttonHoverText, var(--accentText));
+  background-color: var(--buttonHoverFill, var(--accent));
 }
 
 .navActions {
@@ -47,8 +74,20 @@
   display: flex;
   gap: 0.5rem;
   padding: 0rem 1rem 0rem 4rem;
-  border-top: 1px solid lightgray;
   list-style: none;
+}
+
+/* The landing page's section links, all as wide as the widest label, which never wraps. */
+.sectionLinks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: fit-content;
+}
+
+.sectionLinks .navLink {
+  white-space: nowrap;
+  text-align: center;
 }
 
 /* The mail and trash icons, black and thin-lined like the menu's hamburger. Positioned for the
@@ -73,7 +112,7 @@
 }
 
 /* Text links, highlighted light gray like the ⋮ menus' items under the pointer or reached with
-   Tab. Also Sign out in the phone menu, a button made to read as one of them: no purple, no fixed
+   Tab. Also Sign out in the phone menu, a button made to read as one of them: no accent fill, no fixed
    width, no rounded corners. */
 .navLink {
   display: block;
@@ -81,18 +120,25 @@
   /* 1rem above and below, so the link alone gives the row its height. */
   padding: 1rem 0.5rem;
   border-radius: 0px;
-  /* Prompt SemiBold, so the links stand out. */
-  font-weight: 600;
-  color: black;
-  background-color: white;
+  /* Prompt SemiBold, so the links stand out; the landing page sets them in its headings' Syne
+     Bold instead. */
+  font-family: var(--navLinkFont, inherit);
+  font-weight: var(--navLinkWeight, 600);
+  /* The landing page dims its links until hovered; elsewhere they take the page's text colour. */
+  color: var(--navLinkColour, currentColor);
+  /* A background only on hover, so the links sit on whatever page is behind them. */
+  background-color: transparent;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: color 0.3s ease-in-out;
 }
 
+/* The landing page has no hover background (--navLinkHover), only its dimmed text brightening. */
 .navLink:hover,
 .navLink:focus-visible {
-  background-color: lightgray;
+  color: var(--foreground);
+  background-color: var(--navLinkHover, lightgray);
 }
 
 /* Create Staff Profiles once every website has its staff: greyed, with no hover. */
@@ -100,7 +146,7 @@
 .disabledLink:hover {
   /* darkgray is the lighter of CSS's two greys. */
   color: darkgray;
-  background-color: white;
+  background-color: transparent;
   cursor: default;
 }
 
@@ -110,9 +156,13 @@
   display: none;
 }
 
-@media (max-width: 667px) {
-  .signButton {
-    width: 88px;
+/* The navbar's own breakpoint, wider than the app's phone one: the landing page's six equal section
+   links need about 990px in a row, so under 1024px the links move into the menu first. */
+@media (max-width: 1024px) {
+  /* Closer together in the menu layout, so the logo, Sign in and the hamburger fit a 320px phone
+     with Sign in at its full width. */
+  .navActions {
+    gap: 0.5rem;
   }
 
   .desktopOnly,
@@ -120,15 +170,21 @@
     display: none;
   }
 
-  /* Icon only, black on white like the asides' toggles. */
+  /* Icon only, in the page's text colour like the logo, with no fill of its own, so it sits on
+     whatever page is behind it. */
   .menuButton {
     display: inline-flex;
     align-items: center;
     width: auto;
     padding: 0.2rem;
     font-size: 1.5rem;
-    color: black;
-    background-color: white;
+    color: var(--foreground);
+    background-color: transparent;
+  }
+
+  /* The links are in the menu here, so there is nothing under the top row to rule off. */
+  .ruledRow {
+    border-bottom: none;
   }
 
   .links {
@@ -141,25 +197,36 @@
     display: flex;
     flex-direction: column;
     gap: 0rem;
-    padding: 0rem;
+    /* Room under the last link before the menu's bottom line. */
+    padding: 0rem 0rem 1rem;
     position: absolute;
     top: 100%;
     left: 0rem;
     right: 0rem;
     z-index: 20;
-    background-color: white;
+    width: auto;
+    /* The page's own fill, which the landing page makes a dark glass over its spotlight. */
+    background-color: var(--menuBackground, var(--background));
+    backdrop-filter: var(--menuBackdrop, none);
     border-top: none;
-    border-bottom: 1px solid lightgray;
+    border-bottom: 1px solid var(--lineColour);
   }
 
-  /* A little space under Sign out, the menu's last item, before its bottom line. */
+  /* Sign out, the signed-in menu's last item. */
   .menuSignOut {
     display: block;
-    padding-bottom: 0.5rem;
   }
 
+  /* Left-aligned in the menu, the section links' centring included. */
+  /* A line between each item and the next, none under the last, where the menu's own line is. */
+  .links.menuOpen li:not(:last-child) {
+    border-bottom: 1px solid var(--lineColour);
+  }
+
+  /* Tall enough to tap comfortably. */
   .links.menuOpen .navLink {
     width: 100%;
-    padding: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+    text-align: left;
   }
 }

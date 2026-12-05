@@ -1,6 +1,18 @@
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  /* Dark text, the light pages' own and on any light fill whatever the page's theme. */
+  --darkText: #171717;
+  --foreground: var(--darkText);
+  /* The navbar's and footer's lines, which the landing page sets to its own. */
+  --lineColour: lightgray;
+  /* The corners of buttons, cards and boxes; the landing page squares them. */
+  --cornerRadius: 5px;
+  /* The logo's spaces either side of its bar, narrowed so "3D | WD" reads as one mark. */
+  --logoWordSpacing: -0.12em;
+  /* The accent: buttons and what is ours (the chart's fees and 3DWD totals), and the text on
+     it. The landing page sets its own, with a brighter --accentHover. */
+  --accent: rgb(117, 99, 236);
+  --accentText: white;
   /* The site's three fonts, loaded by next/font in layout.js. */
   --logoFont: var(--fontSyne), sans-serif;
   --headerFont: var(--fontSyne), sans-serif;
@@ -90,7 +102,7 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid lightgray;
+  border-bottom: 1px solid var(--lineColour);
 }
 
 footer {
@@ -98,7 +110,7 @@ footer {
   flex-direction: column;
   align-items: center;
   border-bottom: none;
-  border-top: 1px solid lightgray;
+  border-top: 1px solid var(--lineColour);
 }
 
 /* font: inherit gives buttons the page's font and size instead of the browser's smaller button
@@ -108,9 +120,9 @@ button {
   padding: 0.5rem;
   width: 140px;
   text-align: center;
-  border-radius: 5px;
-  color: white;
-  background-color: rgb(117, 99, 236);
+  border-radius: var(--cornerRadius);
+  color: var(--accentText);
+  background-color: var(--accent);
   cursor: pointer;
 }
 

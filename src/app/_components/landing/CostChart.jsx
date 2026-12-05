@@ -121,7 +121,7 @@ function BarSegment({ amount, share, className }) {
   );
 }
 
-export default function CostChart() {
+export default function CostChart({ id }) {
   const rateId = useId();
   const [rate, setRate] = useState(MIN_RATE);
 
@@ -136,13 +136,14 @@ export default function CostChart() {
   }
 
   return (
-    <figure className={styles.costChart}>
+    <figure id={id} className={styles.costChart}>
       {/* Above the chart's box rather than a caption inside it, so the table is named by the title
           and described by the note through their ids. */}
       <figcaption className={styles.chartCaption}>
-        <span id={TITLE_ID} className={styles.chartTitle}>
+        {/* A heading, so The Numbers' link focuses it and screen readers can jump to the chart. */}
+        <h3 id={TITLE_ID} tabIndex={-1} className={styles.chartTitle}>
           Total cost over five years
-        </span>
+        </h3>
         <span>
           Pick your hourly worth to see how much money you&apos;ll save with
           3DWD.
@@ -205,7 +206,16 @@ export default function CostChart() {
                   className={`${styles.chartRow} ${row.ours ? styles.ourRow : ""}`}
                 >
                   <th scope="row" className={styles.optionName}>
-                    {row.name}
+                    {/* 3DWD on its own line, over the site's name. The space before the break
+                        keeps the words apart for screen readers. */}
+                    {row.ours ? (
+                      <>
+                        3DWD <br />
+                        {row.name.replace("3DWD ", "")}
+                      </>
+                    ) : (
+                      row.name
+                    )}
                   </th>
                   {PARTS.map(({ key }) => (
                     <td key={key} className={styles.visuallyHidden}>
