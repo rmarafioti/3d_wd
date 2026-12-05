@@ -102,7 +102,7 @@ For each file, against `CLAUDE.md` → Code Style and Anti-Patterns → New styl
 - No nested ternaries in JSX; early returns over nested `if` / `else`.
 - No em dashes in user-facing strings: `npm run lint` refuses one in a string, a template or JSX text under `src/` (step 9). Read only for what lint can't see, such as a message built from a constant outside `src/`.
 
-- Styling: CSS Modules in `src/app/_styling/` imported as `styles`; classes only, never ids; camelCase class names; one rule per selector; the one phone breakpoint `@media (max-width: 667px)` at the end of the file (the one exception: the navbar's menu at `max-width: 1024px` in `navbar.module.css`); no new colours, fonts, shadows or animation beyond what the modules already use. `globals.css` holds only shared element rules plus `.fieldError` and `.dialogButtons`.
+- Styling: CSS Modules in `src/app/_styling/` imported as `styles`; classes only, never ids; camelCase class names; one rule per selector; the one phone breakpoint `@media (max-width: 667px)` at the end of the file (the one exception: the navbar's menu at `max-width: 1024px` in `navbar.module.css`); no new colours, fonts, shadows or animation beyond what the modules already use; every `:hover` rule inside `@media (hover: hover)`. `globals.css` holds only shared element rules plus `.fieldError` and `.dialogButtons`.
 
   ```
   grep -rn -E '^\s*#[A-Za-z]' src --include='*.css'                                  # id selectors

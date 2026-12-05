@@ -56,9 +56,12 @@
     background-color 0.3s ease-in-out;
 }
 
-.signButton:hover {
-  color: var(--buttonHoverText, var(--accentText));
-  background-color: var(--buttonHoverFill, var(--accent));
+/* Only with a real hover (a mouse), so a tap doesn't leave the button stuck filled. */
+@media (hover: hover) {
+  .signButton:hover {
+    color: var(--buttonHoverText, var(--accentText));
+    background-color: var(--buttonHoverFill, var(--accent));
+  }
 }
 
 .navActions {
@@ -134,20 +137,33 @@
   transition: color 0.3s ease-in-out;
 }
 
-/* The landing page has no hover background (--navLinkHover), only its dimmed text brightening. */
-.navLink:hover,
+/* The landing page has no hover background (--navLinkHover), only its dimmed text brightening.
+   Hover only with a real hover (a mouse), so a tapped link isn't left highlighted. */
 .navLink:focus-visible {
   color: var(--foreground);
   background-color: var(--navLinkHover, lightgray);
 }
 
+@media (hover: hover) {
+  .navLink:hover {
+    color: var(--foreground);
+    background-color: var(--navLinkHover, lightgray);
+  }
+}
+
 /* Create Staff Profiles once every website has its staff: greyed, with no hover. */
-.disabledLink,
-.disabledLink:hover {
+.disabledLink {
   /* darkgray is the lighter of CSS's two greys. */
   color: darkgray;
-  background-color: transparent;
   cursor: default;
+}
+
+/* After .navLink:hover, so it wins over it. */
+@media (hover: hover) {
+  .disabledLink:hover {
+    color: darkgray;
+    background-color: transparent;
+  }
 }
 
 /* Phone only: the hamburger, and Sign out inside its menu. */

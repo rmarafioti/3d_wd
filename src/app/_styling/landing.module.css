@@ -116,11 +116,14 @@
     background-color 0.3s ease-in-out;
 }
 
-/* Submit doesn't change while it is sending, when it is greyed out and can't be pressed. */
-.contactButton:hover,
-.submitButton:hover:not(:disabled) {
-  color: var(--buttonHoverText);
-  background-color: var(--buttonHoverFill);
+/* Submit doesn't change while it is sending, when it is greyed out and can't be pressed. Only
+   with a real hover (a mouse), so a tap doesn't leave a button stuck filled. */
+@media (hover: hover) {
+  .contactButton:hover,
+  .submitButton:hover:not(:disabled) {
+    color: var(--buttonHoverText);
+    background-color: var(--buttonHoverFill);
+  }
 }
 
 .cardGroup {
