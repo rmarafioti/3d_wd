@@ -39,10 +39,16 @@
   text-decoration: none;
 }
 
-/* Highlights the item under the pointer, or reached with Tab. */
-.menuItem:hover,
+/* Highlights the item reached with Tab, or under a real pointer (a mouse), so a tapped item
+   isn't left highlighted. */
 .menuItem:focus-visible {
   background-color: lightgray;
+}
+
+@media (hover: hover) {
+  .menuItem:hover {
+    background-color: lightgray;
+  }
 }
 
 /* A table row's "Actions ▸", shown in place of the ⋮ only at phone width (phoneLabel). */
