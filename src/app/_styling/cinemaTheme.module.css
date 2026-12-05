@@ -1,0 +1,114 @@
+/* The public pages' text: the body copy, a step below the headings' near-white. */
+.cinema {
+  color: var(--bodyText);
+}
+
+/* The cinema look of the public pages (the landing page and Sign in): a black with a trace of
+   burgundy in it, and near-white text. Set on the body, through the global colour variables, so
+   the navbar and footer around the page sit on it too; the dashboards keep their light page. */
+:global(body):has(.cinema) {
+  /* The browser's own parts (a select's list, autofill, scrollbars, a dialog) drawn for a dark page. */
+  color-scheme: dark;
+  --background: rgb(15, 8, 11);
+  --foreground: rgb(246, 246, 250);
+  /* The navbar's and footer's lines, a dim burgundy from the spotlight's hue. */
+  --lineColour: rgb(98, 52, 64);
+  /* The body copy, a step below the headings' near-white, so they stand apart from it. */
+  --bodyText: rgb(216, 214, 224);
+  /* Dimmed text (notes, captions, the chart's axis, the form's labels) and the navbar's links
+     until hovered: still 8.3:1 on the spotlight's brightest. */
+  --dimText: rgb(188, 186, 196);
+  --navLinkColour: var(--dimText);
+  --navLinkHover: transparent;
+  --navLinkFont: var(--headerFont);
+  --navLinkWeight: 700;
+  /* A label's font: the form's fields, the chart's legend, names and axis, and the buttons. */
+  --labelFont: var(--headerFont);
+  /* Square corners everywhere, for a hard-edged, brutalist look. */
+  --cornerRadius: 0;
+  /* The velvet spotlight's brightest, at its centre. */
+  --spotlight: rgb(52, 26, 34);
+  /* The capital headings' tighter letters. */
+  --headingTracking: -0.02em;
+  /* A raised panel, like a dark form field: the page behind it drained of most of its burgundy,
+     then lightened with white at 4%, and an even shadow on every side. */
+  --cardBackground: rgba(255, 255, 255, 0.04);
+  --cardBackdrop: saturate(30%);
+  --cardShadow: 0 0 12px rgba(0, 0, 0, 0.2);
+  /* The accent: brass, an old theatre's fittings, brightening on hover, with the page's black on
+     it (8.6:1, and 8.6:1 as text on the page). */
+  --accent: rgb(200, 166, 104);
+  --accentHover: rgb(228, 196, 136);
+  --accentText: var(--background);
+  /* The buttons, like a film's credits: brass capitals in the label font, spaced apart, in a
+     brass outline with no fill, which fills with the brighter brass on hover. The navbar's
+     Sign in reads these too. */
+  --buttonFill: transparent;
+  --buttonText: var(--accent);
+  --buttonBorder: 2px solid var(--accent);
+  --buttonFont: var(--labelFont);
+  --buttonWeight: 700;
+  --buttonSize: 0.85em;
+  --buttonCase: uppercase;
+  --buttonTracking: 0.08em;
+  --buttonHoverFill: var(--accentHover);
+  --buttonHoverText: var(--accentText);
+  /* Keyboard focus rings and selected text in the accent, in place of the browser's blue. */
+  --focusRing: 2px solid var(--accent);
+  --selectionFill: var(--accent);
+  /* Glass, for a control that floats over the copy (Back to top): a faint fill over the page
+     behind it, blurred and drained of most of its colour, so whatever it covers can't be read
+     through it. */
+  --glassBackground: rgba(255, 255, 255, 0.14);
+  --glassBackdrop: blur(8px) saturate(30%);
+  /* The phone menu: the page's black, mostly opaque and blurred, so the spotlight glows through
+     but the copy under it can't be read. */
+  --menuBackground: rgba(15, 8, 11, 0.8);
+  --menuBackdrop: blur(12px);
+}
+
+/* Keyboard focus in the accent. :where keeps this rule as light as a bare :focus-visible, so a
+   rule that takes a ring away (the page itself, a tapped field at phone width) still wins. */
+:where(:global(body):has(.cinema)) :focus-visible {
+  outline: var(--focusRing);
+  outline-offset: 2px;
+}
+
+/* Selected text: the page's black on brass. */
+:global(body):has(.cinema) ::selection {
+  color: var(--accentText);
+  background-color: var(--selectionFill);
+}
+
+/* The velvet: a spotlight centred a little below the top of the screen, fading to the base near
+   the corners. Fixed to the screen, so it stays lit as the page scrolls; a fixed layer rather
+   than background-attachment: fixed, which iPhone Safari ignores. */
+:global(body):has(.cinema)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 110% 90% at 50% 15%,
+    var(--spotlight),
+    var(--background) 85%
+  );
+}
+
+/* The brightest text: the headings, and the bold lead-ins the eye scans between. */
+.cinema h1,
+.cinema h2,
+.cinema h3,
+.cinema h4,
+.cinema strong {
+  color: var(--foreground);
+}
+
+/* The page headings in capitals, like a film's title cards, set a little tighter. The text stays
+   in sentence case, so screen readers read the words, not the letters. */
+.cinema h1,
+.cinema h2 {
+  text-transform: uppercase;
+  letter-spacing: var(--headingTracking);
+}

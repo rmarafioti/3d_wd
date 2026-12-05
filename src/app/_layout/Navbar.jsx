@@ -111,7 +111,7 @@ export default function Navbar() {
 
   return (
     <nav ref={navRef} className={styles.nav}>
-      <div className={styles.topRow}>
+      <div className={`${styles.topRow} ${hasMenu ? styles.ruledRow : ""}`}>
         <HomeLink />
         <DashboardTitle />
         <div className={styles.navActions}>
@@ -149,7 +149,7 @@ export default function Navbar() {
       {hasMenu && (
         <ul
           id="nav-links"
-          className={`${styles.links} ${menuOpen ? styles.menuOpen : ""}`}
+          className={`${styles.links} ${links ? "" : styles.sectionLinks} ${menuOpen ? styles.menuOpen : ""}`}
         >
           {links ? (
             <>

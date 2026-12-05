@@ -1,5 +1,6 @@
-// Tests for RevealSection: a section waits below the screen until it is scrolled into view, fades
-// out above once it leaves the top, and with reduced motion is never hidden.
+// Tests for RevealSection: a section waits below the screen until it is scrolled into view (unless
+// it is already in sight as the page loads), fades out above once it leaves the top, and with
+// reduced motion is never hidden.
 
 import { describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";
@@ -46,6 +47,25 @@ describe("RevealSection", () => {
 
     expect(waitedBelow).toBe(true);
     expect(section()).not.toHaveClass(styles.revealBelow);
+  });
+
+  it("stays visible when it is already peeking in at the foot of the screen as the page loads", () => {
+    const observer = stubIntersectionObserver();
+    renderSection();
+
+    act(() => observer.leaveView(window.innerHeight - 100));
+
+    expect(section()).not.toHaveClass(styles.revealBelow);
+  });
+
+  it("waits below again once scrolled back out of view after the page has loaded", () => {
+    const observer = stubIntersectionObserver();
+    renderSection();
+    act(() => observer.enterView());
+
+    act(() => observer.leaveView(window.innerHeight - 100));
+
+    expect(section()).toHaveClass(styles.revealBelow);
   });
 
   it("fades out above once it leaves the top of the screen, and back in when scrolled back", () => {

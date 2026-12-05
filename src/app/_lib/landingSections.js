@@ -6,6 +6,7 @@
 // order.
 export const SECTION_IDS = {
   whyMe: "why-me",
+  numbers: "the-numbers",
   howIWork: "how-i-work",
   pricing: "pricing",
   about: "about",
@@ -15,6 +16,7 @@ export const SECTION_IDS = {
 // The Navbar's section links, in their order.
 export const LANDING_SECTIONS = [
   { id: SECTION_IDS.whyMe, label: "Why Me" },
+  { id: SECTION_IDS.numbers, label: "The Numbers" },
   { id: SECTION_IDS.howIWork, label: "How I Work" },
   { id: SECTION_IDS.pricing, label: "Pricing" },
   { id: SECTION_IDS.about, label: "About Me" },
@@ -96,8 +98,8 @@ function scrollWindowTo(top) {
   frame = window.requestAnimationFrame(step);
 }
 
-// Focus moves to the section's heading, so Tab continues from there. preventScroll keeps the
-// focus from cutting the scroll short with a jump of its own.
+// Focus moves to the section's heading (its h2, or the cost chart's h3), so Tab continues from
+// there. preventScroll keeps the focus from cutting the scroll short with a jump of its own.
 export function scrollToSection(id) {
   const section = document.getElementById(id);
   if (!section) return;
@@ -107,7 +109,7 @@ export function scrollToSection(id) {
     parseFloat(window.getComputedStyle(section).scrollMarginTop) || 0;
   // The URL stays "/" (no hash), so a refresh returns to the top of the page.
   scrollWindowTo(Math.max(0, pageTop(section) - breathingRoom));
-  section.querySelector("h2")?.focus({ preventScroll: true });
+  section.querySelector("h2, h3")?.focus({ preventScroll: true });
 }
 
 export function scrollToTop() {

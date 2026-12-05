@@ -9,6 +9,7 @@ import LandingUrl from "./_components/landing/LandingUrl";
 import CostChart from "./_components/landing/CostChart";
 import { SECTION_IDS, MAIN_CONTENT_ID } from "./_lib/landingSections";
 
+import cinema from "./_styling/cinemaTheme.module.css";
 import styles from "./_styling/landing.module.css";
 import fade from "./_styling/pageFade.module.css";
 
@@ -37,11 +38,15 @@ export default function Home() {
     <article
       id={MAIN_CONTENT_ID}
       tabIndex={-1}
-      className={`${styles.landing} ${fade.pageFade}`}
+      className={`${cinema.cinema} ${styles.landing} ${fade.pageFade}`}
     >
       <LandingUrl />
       <RevealSection className={styles.section}>
-        <h1 tabIndex={-1}>Now showing: your business.</h1>
+        {/* The space before the break keeps the words apart for screen readers. */}
+        <h1 tabIndex={-1}>
+          Now showing <br />
+          your business.
+        </h1>
         <p>
           A website that brings in the customers you want and gives you back the
           time you spend answering messages. Designed in your own voice and
@@ -77,7 +82,7 @@ export default function Home() {
       </RevealSection>
 
       <RevealSection className={styles.section}>
-        <h2>Your website should work as hard as you do.</h2>
+        <h2>Give your website a leading role.</h2>
         <p>
           You&apos;re great at what you do, and your customers know it. But how
           do you tell everyone else?
@@ -101,7 +106,7 @@ export default function Home() {
       </RevealSection>
 
       <RevealSection id={SECTION_IDS.whyMe} className={styles.section}>
-        <h2 tabIndex={-1}>Why not just do it yourself?</h2>
+        <h2 tabIndex={-1}>Writer, director and crew? All on your own?</h2>
         <p>
           Drag-and-drop platforms and AI tools hand you the tools, not the
           answers. Every decision is still yours: which pages you need, what
@@ -119,11 +124,11 @@ export default function Home() {
           yourself, and one built with me costs less over five years, allowing
           you to focus on parts of your business that matter to you most:
         </p>
-        <CostChart />
+        <CostChart id={SECTION_IDS.numbers} />
       </RevealSection>
 
       <RevealSection className={styles.section}>
-        <h2>It starts with your business and your customers.</h2>
+        <h2>All the best sites start with a great script.</h2>
         <p>
           Before anything is designed, I learn how your business runs, what you
           want your site to do, and what your customers need to know before they
@@ -161,7 +166,7 @@ export default function Home() {
       </RevealSection>
 
       <RevealSection id={SECTION_IDS.howIWork} className={styles.section}>
-        <h2 tabIndex={-1}>A person to work with, every step of the way.</h2>
+        <h2 tabIndex={-1}>A co-director on set, from the first take.</h2>
         <p>
           Working with me, there&apos;s always a person on the other end, and
           launch isn&apos;t the end.
@@ -333,7 +338,7 @@ export default function Home() {
         <p>
           Tell me about your business and what you want your site to do.
           I&apos;ll come back with a few options at different prices, and you
-          pick what fits.
+          pick what fits. All fields are required.
         </p>
         <ContactForm />
       </RevealSection>

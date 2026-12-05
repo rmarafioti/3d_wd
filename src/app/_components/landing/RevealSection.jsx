@@ -28,13 +28,18 @@ export default function RevealSection({ id, className, children }) {
     if (prefersReducedMotion()) return;
 
     // The observer reports each section once on observe, so one off screen when the page loads
-    // (out of sight) is placed there before it is ever seen.
+    // (out of sight) is placed there before it is ever seen. One already peeking in at the foot
+    // of the screen has been seen, as the server rendered it, so it stays rather than fading out.
+    let isFirstReport = true;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+      const { top } = entry.boundingClientRect;
+      const isPeekingIn = isFirstReport && top >= 0 && top < window.innerHeight;
+      isFirstReport = false;
+      if (entry.isIntersecting || isPeekingIn) {
         setPosition("onScreen");
         return;
       }
-      setPosition(entry.boundingClientRect.top < 0 ? "above" : "below");
+      setPosition(top < 0 ? "above" : "below");
     }, OBSERVER_OPTIONS);
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
