@@ -55,24 +55,17 @@
   scroll-margin-top: 2rem;
 }
 
-/* RevealSection's places for a section off screen: below, it waits to fade up into place; above,
-   it has faded out upward. The transition above moves it between them. */
+/* RevealSection's place for a section below the screen, where it waits to fade up into place
+   through the transition above. */
 .revealBelow {
   opacity: 0;
   transform: translateY(2rem);
 }
 
-.revealAbove {
-  opacity: 0;
-  transform: translateY(-2rem);
-}
-
+/* The sub-headings ("Where are you starting from?", "No sequel needed."), in Syne Bold like the
+   section headings, at the global h3's size. */
 .subheading {
   margin-top: 1rem;
-}
-
-/* A sub-heading set in the section headers' Syne Bold ("No sequel needed.", "The reviews are in."). */
-.boldSubheading {
   font-weight: 700;
 }
 
@@ -92,38 +85,27 @@
   list-style-type: disc;
 }
 
-/* "Contact me" is a link to the form's section, drawn like the global button. */
-.contactButton {
-  display: inline-block;
-  padding: 0.5rem 1rem;
+/* About's photo beside its intro and bullets. */
+.aboutRow {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+/* Two fifths of the row, the rest for the text; height follows the photo's own shape. */
+.aboutPhoto {
+  width: 40%;
+  height: auto;
+  flex-shrink: 0;
   border-radius: var(--cornerRadius);
-  text-decoration: none;
 }
 
-/* The page's buttons, set by the button variables above. */
-.contactButton,
-.submitButton {
-  border: var(--buttonBorder);
-  color: var(--buttonText);
-  background-color: var(--buttonFill);
-  font-family: var(--buttonFont);
-  font-weight: var(--buttonWeight);
-  font-size: var(--buttonSize);
-  text-transform: var(--buttonCase);
-  letter-spacing: var(--buttonTracking);
-  transition:
-    color 0.3s ease-in-out,
-    background-color 0.3s ease-in-out;
-}
-
-/* Submit doesn't change while it is sending, when it is greyed out and can't be pressed. Only
-   with a real hover (a mouse), so a tap doesn't leave a button stuck filled. */
-@media (hover: hover) {
-  .contactButton:hover,
-  .submitButton:hover:not(:disabled) {
-    color: var(--buttonHoverText);
-    background-color: var(--buttonHoverFill);
-  }
+/* The section's spacing between the intro and its bullets, kept inside the row. */
+.aboutText {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .cardGroup {
@@ -234,9 +216,12 @@
     flex-direction: column;
   }
 
-  .contactButton {
+  .aboutRow {
+    flex-direction: column;
+  }
+
+  .aboutPhoto {
     width: 100%;
-    text-align: center;
   }
 
   /* The global phone rule pads every form; the section already gives the side gutter. */

@@ -1,9 +1,16 @@
-.header {
-  margin-bottom: 2rem;
-}
-
 /* Google's button is a page of its own in an iframe, drawn light; on the dark page the browser
    would paint a white box behind a frame whose colour scheme differs, so its wrapper stays light. */
 .googleButton {
   color-scheme: light;
+}
+
+/* "Don't have an account?" over its Contact me link, a little apart from the Google button, like
+   the landing page's sub-headings. */
+.noAccount {
+  width: 100%;
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
 }
