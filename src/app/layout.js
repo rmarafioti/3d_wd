@@ -9,6 +9,9 @@ import Navbar from "./_layout/Navbar";
 import Footer from "./_layout/Footer";
 import SkipLink from "./_components/landing/SkipLink";
 
+const SITE_TITLE = "3D Web Dev";
+const SITE_DESCRIPTION = "Websites that do real work for small businesses.";
+
 // Downloaded at build time and served from our own origin, so the CSP's font-src 'self' allows
 // them. globals.css names them --logoFont, --headerFont and --copyFont.
 // Syne is a variable font: one file holds every weight the headings and logo use.
@@ -23,9 +26,20 @@ const prompt = Prompt({
   variable: "--fontPrompt",
 });
 
+// The link preview a shared link shows; its image is opengraph-image.png beside this file, and
+// metadataBase makes its address absolute, as previews need.
 export const metadata = {
-  title: "3D Web Dev",
-  description: "Websites that do real work for small businesses.",
+  metadataBase: new URL("https://3dwebdev.com"),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    siteName: SITE_TITLE,
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {

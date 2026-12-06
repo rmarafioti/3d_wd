@@ -149,7 +149,7 @@ export default function CostChart({ id }) {
           3DWD.
         </span>
         <span id={NOTE_ID} className={styles.chartNote}>
-          Counts your time at the hourly worth you pick: about 12 hours to build
+          Counts your time at the hourly worth you pick, about 12 hours to build
           a site yourself, and one hour a week answering messages, cut to half
           an hour with a site built around your business.
         </span>

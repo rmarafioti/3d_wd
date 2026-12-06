@@ -1,6 +1,7 @@
 // Landing page: public and static for SEO, with every section of the Pitch. A Server Component with
 // no data fetching; its small client islands handle the motion, the cost chart and the contact form.
 
+import Image from "next/image";
 import ContactForm from "./_components/landing/ContactForm";
 import SectionLink from "./_components/landing/SectionLink";
 import BackToTop from "./_components/landing/BackToTop";
@@ -8,6 +9,7 @@ import RevealSection from "./_components/landing/RevealSection";
 import LandingUrl from "./_components/landing/LandingUrl";
 import CostChart from "./_components/landing/CostChart";
 import { SECTION_IDS, MAIN_CONTENT_ID } from "./_lib/landingSections";
+import richPhoto from "./_images/rich-marafioti.jpg";
 
 import cinema from "./_styling/cinemaTheme.module.css";
 import styles from "./_styling/landing.module.css";
@@ -15,7 +17,10 @@ import fade from "./_styling/pageFade.module.css";
 
 function ContactLink() {
   return (
-    <SectionLink id={SECTION_IDS.contact} className={styles.contactButton}>
+    <SectionLink
+      id={SECTION_IDS.contact}
+      className={`${cinema.button} ${cinema.buttonLink}`}
+    >
       Contact me
     </SectionLink>
   );
@@ -44,7 +49,7 @@ export default function Home() {
       <RevealSection className={styles.section}>
         {/* The space before the break keeps the words apart for screen readers. */}
         <h1 tabIndex={-1}>
-          Now showing <br />
+          Now showing, <br />
           your business.
         </h1>
         <p>
@@ -59,9 +64,9 @@ export default function Home() {
         <h2>A steady stream of new customers awaits.</h2>
         <p>
           My website rebuilds have resulted in significant growth in customer
-          reach, with some clients seeing 6x customer traffic. I have maintained
-          lasting relationships with my clients. Here&apos;s what the right
-          website can do for you:
+          reach, with some clients seeing 6x customer traffic. Over the years I
+          have maintained lasting relationships with my clients. Here&apos;s
+          what the right website can do for you:
         </p>
         <ul className={styles.points}>
           <li>
@@ -70,8 +75,8 @@ export default function Home() {
             what they want.
           </li>
           <li>
-            <strong>More engagement.</strong> People who find your site reach
-            out instead of moving on, helping build your customer base.
+            <strong>More engagement.</strong> People who find your site get in
+            touch instead of moving on, helping build your customer base.
           </li>
           <li>
             <strong>Time for the real work.</strong> Your site guides each
@@ -108,11 +113,11 @@ export default function Home() {
       <RevealSection id={SECTION_IDS.whyMe} className={styles.section}>
         <h2 tabIndex={-1}>Writer, director and crew? All on your own?</h2>
         <p>
-          Drag-and-drop platforms and AI tools hand you the tools, not the
-          answers. Every decision is still yours: which pages you need, what
-          customers should see first, how they book. And the parts that matter
-          most, like security, backups and coming up on Google search, are easy
-          to miss when you don&apos;t know to ask about them.
+          Drag-and-drop platforms and AI builders hand you the tools, not the
+          answers. Every decision is still yours, from which pages you need to
+          what customers should see first and how they book. And the parts that
+          matter most, like security, backups and coming up on Google search,
+          are easy to miss when you don&apos;t know to ask about them.
         </p>
         <p>
           When something stops working, someone has to find the problem and fix
@@ -159,8 +164,8 @@ export default function Home() {
           </li>
           <li>
             <strong>Someone to handle the details.</strong> I take care of the
-            things you shouldn&apos;t have to think about: security, backups,
-            and a site everyone can use.
+            things you shouldn&apos;t have to think about, like security,
+            backups and a site everyone can use.
           </li>
         </ul>
       </RevealSection>
@@ -186,8 +191,8 @@ export default function Home() {
             secure and easy to use.
           </li>
           <li>
-            <strong>Launch.</strong> Your site goes live, and you start posting
-            on your own.
+            <strong>Launch.</strong> Your site goes live, and you start sharing
+            updates, blog posts, photo galleries and more, all on your own.
           </li>
         </ul>
       </RevealSection>
@@ -230,7 +235,7 @@ export default function Home() {
           Payment plans available. Changes after launch start at $75 an hour.
         </p>
         <h3 className={styles.subheading}>
-          Then one yearly plan keeps it running:
+          Then one yearly plan keeps it running.
         </h3>
         <ul className={styles.cardGroup}>
           <li className={styles.card}>
@@ -249,20 +254,18 @@ export default function Home() {
               <span className={styles.price}>$640 a year</span>
             </h4>
             <p>
-              Everything in Hosting, plus four check-ins a year: we go over who
-              visits your site and how they find it, plan new features (built at
-              the hourly rate), and answer your questions, so your site keeps
-              growing with your business.
+              Everything in Hosting, plus four check-ins a year, where we go
+              over who visits your site and how they find it, plan new features
+              (built at the hourly rate), and answer your questions, so your
+              site keeps growing with your business.
             </p>
           </li>
         </ul>
         <ContactLink />
-        <h3 className={`${styles.subheading} ${styles.boldSubheading}`}>
-          No sequel needed.
-        </h3>
+        <h3 className={styles.subheading}>No sequel needed.</h3>
         <p>
           You&apos;re never locked in. Every site I build can be handed over if
-          you choose to leave: keep it running on its yearly plan, move it to
+          you choose to leave. Keep it running on its yearly plan, move it to
           another developer, or take your posts and photos with you. Your domain
           is always in your name.
         </p>
@@ -270,29 +273,41 @@ export default function Home() {
 
       <RevealSection id={SECTION_IDS.about} className={styles.section}>
         <h2 tabIndex={-1}>From experience, I know what makes the cut.</h2>
+        {/* The photo comes first, on the left, so Rich looks across at the text; above it at
+            phone width. */}
+        <div className={styles.aboutRow}>
+          <Image
+            src={richPhoto}
+            alt="Rich Marafioti"
+            className={styles.aboutPhoto}
+            unoptimized
+          />
+          <div className={styles.aboutText}>
+            <p>
+              I spent twenty years on the owner&apos;s side of a small business:
+            </p>
+            <ul className={`${styles.points} ${styles.bullets}`}>
+              <li>
+                <strong>Worked independently for ten years,</strong> with a
+                waitlist of up to four months.
+              </li>
+              <li>
+                <strong>Owned my own business for ten years,</strong> and more
+                than doubled its profits.
+              </li>
+              <li>
+                <strong>Built the systems my business ran on.</strong> Booking,
+                scheduling, client intake and waitlists.
+              </li>
+              <li>
+                <strong>Ran its marketing.</strong> A mailing list of 3,000
+                customers and a social following of close to 10,000.
+              </li>
+            </ul>
+          </div>
+        </div>
         <p>
-          I spent twenty years on the owner&apos;s side of a small business:
-        </p>
-        <ul className={`${styles.points} ${styles.bullets}`}>
-          <li>
-            <strong>Worked independently for ten years,</strong> with a waitlist
-            of up to four months.
-          </li>
-          <li>
-            <strong>Owned my own business for ten years,</strong> and more than
-            doubled its profits.
-          </li>
-          <li>
-            <strong>Built the systems my business ran on:</strong> booking,
-            scheduling, client intake and waitlists.
-          </li>
-          <li>
-            <strong>Ran its marketing:</strong> a mailing list of 3,000
-            customers and a social following of close to 10,000.
-          </li>
-        </ul>
-        <p>
-          Now I design and build websites for owners like I was: busy, hands-on,
+          Now I design and build websites for owners like I was, busy, hands-on
           and doing it all themselves. Running a business taught me how a site
           should speak to your customers. As a graduate of the Rhode Island
           School of Design, I bring an eye for aesthetics and design, and from
@@ -300,9 +315,7 @@ export default function Home() {
           tech, the engineering skills to build it.
         </p>
 
-        <h3 className={`${styles.subheading} ${styles.boldSubheading}`}>
-          The reviews are in.
-        </h3>
+        <h3 className={styles.subheading}>The reviews are in.</h3>
         <figure className={styles.quote}>
           <blockquote>
             <p>
@@ -336,9 +349,11 @@ export default function Home() {
       <RevealSection id={SECTION_IDS.contact} className={styles.section}>
         <h2 tabIndex={-1}>Let&apos;s put your story on the big screen.</h2>
         <p>
-          Tell me about your business and what you want your site to do.
-          I&apos;ll come back with a few options at different prices, and you
-          pick what fits. All fields are required.
+          Fill out the form below to tell me about your business and what you
+          want your site to do. Not sure where to start? I&apos;ll begin with a
+          free 15-minute review of your current site, or your plans for one,
+          then come back with what I&apos;d change first and a few options at
+          different prices, and you pick what fits. All fields are required.
         </p>
         <ContactForm />
       </RevealSection>

@@ -112,3 +112,43 @@
   text-transform: uppercase;
   letter-spacing: var(--headingTracking);
 }
+
+/* The public pages' buttons (Submit, and the "Contact me" links), set by the button variables
+   above. */
+.button {
+  border: var(--buttonBorder);
+  color: var(--buttonText);
+  background-color: var(--buttonFill);
+  font-family: var(--buttonFont);
+  font-weight: var(--buttonWeight);
+  font-size: var(--buttonSize);
+  text-transform: var(--buttonCase);
+  letter-spacing: var(--buttonTracking);
+  transition:
+    color 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+}
+
+/* A link drawn as a button ("Contact me"), with the global button's padding and corners. */
+.buttonLink {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: var(--cornerRadius);
+  text-decoration: none;
+}
+
+/* A disabled button (Submit while sending) doesn't change. Only with a real hover (a mouse), so a
+   tap doesn't leave a button stuck filled. */
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    color: var(--buttonHoverText);
+    background-color: var(--buttonHoverFill);
+  }
+}
+
+@media (max-width: 667px) {
+  .buttonLink {
+    width: 100%;
+    text-align: center;
+  }
+}

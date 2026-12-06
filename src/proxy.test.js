@@ -159,12 +159,16 @@ describe("proxy", () => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
   });
 
-  it.each(["/api/auth/me", "/_next/static/chunks/app.js", "/favicon.ico"])(
-    "doesn't run on %s",
-    (url) => {
-      expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
-    },
-  );
+  it.each([
+    "/api/auth/me",
+    "/_next/static/chunks/app.js",
+    "/favicon.ico",
+    "/icon.svg",
+    "/apple-icon.png",
+    "/opengraph-image.png",
+  ])("doesn't run on %s", (url) => {
+    expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
+  });
 
   it("doesn't run on a prefetch", () => {
     expect(

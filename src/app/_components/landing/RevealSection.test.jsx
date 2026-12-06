@@ -1,6 +1,6 @@
-// Tests for RevealSection: a section waits below the screen until it is scrolled into view (unless
-// it is already in sight as the page loads), fades out above once it leaves the top, and with
-// reduced motion is never hidden.
+// Tests for RevealSection: a section waits below the screen until it is first scrolled into view
+// (unless it is already in sight or above as the page loads), then stays, and with reduced
+// motion is never hidden.
 
 import { describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";
@@ -34,7 +34,6 @@ describe("RevealSection", () => {
     expect(section()).toHaveAttribute("id", "pricing");
     expect(section()).toHaveClass(styles.section);
     expect(section()).not.toHaveClass(styles.revealBelow);
-    expect(section()).not.toHaveClass(styles.revealAbove);
   });
 
   it("waits below the screen until it is scrolled into view, then shows", () => {
@@ -58,26 +57,37 @@ describe("RevealSection", () => {
     expect(section()).not.toHaveClass(styles.revealBelow);
   });
 
-  it("waits below again once scrolled back out of view after the page has loaded", () => {
+  it("shows when it is above the screen as the page loads, as on arriving at a later section", () => {
     const observer = stubIntersectionObserver();
     renderSection();
-    act(() => observer.enterView());
 
-    act(() => observer.leaveView(window.innerHeight - 100));
+    act(() => observer.leaveView(-900));
 
-    expect(section()).toHaveClass(styles.revealBelow);
+    expect(section()).not.toHaveClass(styles.revealBelow);
   });
 
-  it("fades out above once it leaves the top of the screen, and back in when scrolled back", () => {
+  it("shows when a fast scroll carries it past the middle of the screen unreported", () => {
     const observer = stubIntersectionObserver();
     renderSection();
-    act(() => observer.leaveView(-900));
-    const fadedAbove = section().classList.contains(styles.revealAbove);
+    act(() => observer.leaveView(2000));
 
+    act(() => observer.leaveView(-900));
+
+    expect(section()).not.toHaveClass(styles.revealBelow);
+  });
+
+  it("stays shown once revealed, whichever way it then leaves the screen", () => {
+    const observer = stubIntersectionObserver();
+    renderSection();
+    act(() => observer.leaveView(2000));
     act(() => observer.enterView());
 
-    expect(fadedAbove).toBe(true);
-    expect(section()).not.toHaveClass(styles.revealAbove);
+    act(() => observer.leaveView(2000));
+    const shownAfterBelow = !section().classList.contains(styles.revealBelow);
+    act(() => observer.leaveView(-900));
+
+    expect(shownAfterBelow).toBe(true);
+    expect(section()).not.toHaveClass(styles.revealBelow);
   });
 
   it("is never hidden when the device asks for reduced motion", () => {
