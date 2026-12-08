@@ -123,8 +123,8 @@
   /* 1rem above and below, so the link alone gives the row its height. */
   padding: 1rem 0.5rem;
   border-radius: 0px;
-  /* Prompt SemiBold, so the links stand out; the landing page sets them in its headings' Syne
-     Bold instead. */
+  /* The copy font's SemiBold, so the links stand out; the landing page sets them in its
+     headings' Syne Bold instead. */
   font-family: var(--navLinkFont, inherit);
   font-weight: var(--navLinkWeight, 600);
   /* The landing page dims its links until hovered; elsewhere they take the page's text colour. */

@@ -1,7 +1,7 @@
 // Root layout: loads the fonts and wraps every page in AuthProvider and NavProvider (both start
 // empty and never fetch), the landing page's skip link, Navbar and Footer.
 
-import { Syne, Prompt } from "next/font/google";
+import { Syne, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "./_context/AuthContext";
 import { NavProvider } from "./_context/NavContext";
@@ -19,11 +19,12 @@ const syne = Syne({
   subsets: ["latin"],
   variable: "--fontSyne",
 });
-// Prompt Light for copy, and SemiBold so bold text uses a real face rather than a faked bold.
-const prompt = Prompt({
-  weight: ["300", "600"],
+// Barlow Semi Condensed Regular for copy, narrower than Syne so the two contrast, and SemiBold
+// so bold text uses a real face rather than a faked bold.
+const barlow = Barlow_Semi_Condensed({
+  weight: ["400", "600"],
   subsets: ["latin"],
-  variable: "--fontPrompt",
+  variable: "--fontBarlow",
 });
 
 // The link preview a shared link shows; its image is opengraph-image.png beside this file, and
@@ -44,7 +45,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${syne.variable} ${prompt.variable}`}>
+    <html lang="en" className={`${syne.variable} ${barlow.variable}`}>
       <body>
         <AuthProvider>
           <NavProvider>

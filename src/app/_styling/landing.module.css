@@ -5,6 +5,13 @@
   padding-bottom: 2rem;
   /* The section headings' size: a step up from the browser's 1.5em, still under the hero's 2em. */
   --sectionHeadingSize: 1.75em;
+  /* The copy's size: a step above the base, since Barlow Semi Condensed reads smaller than its
+     size beside the headings' wide Syne. In rem, so a paragraph inside a list item doesn't grow
+     twice. */
+  --copySize: 1.1rem;
+  /* The copy's line length: about 73 characters at --copySize, inside the 60 to 75 that read
+     comfortably, narrower than the section so the cards and chart keep their room. */
+  --copyMeasure: 31rem;
   /* A form field's edge, a muted grey-burgundy bright enough to find: 3.4:1 on the spotlight's
      brightest, over the 3:1 a field's edge needs. */
   --fieldBorder: rgb(130, 110, 118);
@@ -34,12 +41,12 @@
   font-size: var(--sectionHeadingSize);
 }
 
-/* A readable line length, with the screen's side gutter at phone width. 45rem up to a laptop's
-   width, then 42% of the screen, capped at 54rem, so it grows a little on a larger screen with
-   no extra breakpoint. */
+/* A readable line length, with the screen's side gutter at phone width. 43.5rem up to a laptop's
+   width, then 40.6% of the screen, capped at 52.5rem, so it grows a little on a larger screen
+   with no extra breakpoint. */
 .section {
   width: 100%;
-  max-width: clamp(45rem, 42vw, 54rem);
+  max-width: clamp(43.5rem, 40.6vw, 52.5rem);
   padding: 0 1rem;
   margin-bottom: 4rem;
   display: flex;
@@ -63,13 +70,27 @@
 }
 
 /* The sub-headings ("Where are you starting from?", "No sequel needed."), in Syne Bold like the
-   section headings, at the global h3's size. */
+   section headings, a step above the copy (--copySize) so they don't read as its size. */
 .subheading {
   margin-top: 1rem;
+  font-size: 1.3em;
   font-weight: 700;
 }
 
+/* The page's copy at --copySize and --copyMeasure: every paragraph on the page, the contact
+   form's messages included. :where keeps the paragraph rule as light as a bare p, so a class
+   that sets its own size or width still wins. */
+:where(.landing) p {
+  max-width: var(--copyMeasure);
+  font-size: var(--copySize);
+}
+
+.points li {
+  font-size: var(--copySize);
+}
+
 .points {
+  max-width: var(--copyMeasure);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -115,8 +136,8 @@
 }
 
 /* The page's form fields (the contact form, the chart's hourly worth) take the cards' fill, with
-   no shadow, and keep a border, so a field's edge is easy to find. What is typed is in the copy's
-   Prompt Light, as the page reads; the browser would give the inputs and select its own font. */
+   no shadow, and keep a border, so a field's edge is easy to find. What is typed is in the copy
+   font, as the page reads; the browser would give the inputs and select its own font. */
 .landing input,
 .landing select,
 .landing textarea {
