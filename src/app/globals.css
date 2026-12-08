@@ -16,7 +16,7 @@
   /* The site's three fonts, loaded by next/font in layout.js. */
   --logoFont: var(--fontSyne), sans-serif;
   --headerFont: var(--fontSyne), sans-serif;
-  --copyFont: var(--fontPrompt), sans-serif;
+  --copyFont: var(--fontBarlow), sans-serif;
   /* The system's plain font, loaded from nowhere: the Abilities aside's "i" explanation, and a
      website's content as the site owner writes and reads it (the ability forms' fields, the
      previews and the saved pages), which the portal's fonts wouldn't match on the website. */
@@ -51,7 +51,7 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--copyFont);
-  font-weight: 300;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -157,8 +157,8 @@ label {
   font-weight: bold;
 }
 
-/* The browser's bold is "bolder", which from the copy's Light 300 is only 400, a weight Prompt
-   isn't loaded in, so it showed as Light. SemiBold 600 is the bold face layout.js loads. */
+/* The browser's bold is "bolder", which from the copy's Regular 400 is 700, a weight the copy font
+   isn't loaded in, so it would be faked. SemiBold 600 is the bold face layout.js loads. */
 b,
 strong {
   font-weight: 600;

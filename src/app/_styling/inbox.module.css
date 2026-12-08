@@ -171,7 +171,7 @@
   text-overflow: ellipsis;
 }
 
-/* Prompt SemiBold while something in it is unread. */
+/* The copy font's SemiBold while something in it is unread. */
 .unread {
   font-weight: 600;
 }

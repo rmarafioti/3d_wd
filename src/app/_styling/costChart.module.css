@@ -260,8 +260,8 @@
   padding: 0.2rem;
 }
 
-/* Smaller than the chart's title and dim, so it reads as the title's footnote. No italic: Prompt
-   has none loaded, and the browser's slanted stand-in is harder to read. */
+/* Smaller than the chart's title and dim, so it reads as the title's footnote. No italic: the copy
+   font has none loaded, and the browser's slanted stand-in is harder to read. */
 .chartNote {
   color: var(--dimText);
   font-size: 0.8em;
