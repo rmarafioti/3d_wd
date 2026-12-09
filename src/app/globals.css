@@ -3,23 +3,40 @@
   /* Dark text, the light pages' own and on any light fill whatever the page's theme. */
   --darkText: #171717;
   --foreground: var(--darkText);
-  /* The navbar's and footer's lines, which the landing page sets to its own. */
+  /* The navbar's and footer's lines, which the cinema theme (the public pages and the
+     dashboards) sets to its own. */
   --lineColour: lightgray;
+  /* The lighter line under a heading; the cinema theme sets its own. */
+  --headingLine: rgb(230, 230, 230);
+  /* A list that opens over the page (the ⋮ menus), with --darkText on it, and the item under the
+     pointer or reached with Tab. The cinema theme sets its own. */
+  --popupFill: white;
+  --popupHover: lightgray;
+  /* A light panel's fill (the Accounts and Abilities asides), with --darkText on it. The cinema
+     theme sets its own. */
+  --panelFill: white;
   /* The corners of buttons, cards and boxes; the landing page squares them. */
   --cornerRadius: 5px;
   /* The logo's spaces either side of its bar, narrowed so "3D | WD" reads as one mark. */
   --logoWordSpacing: -0.12em;
+  /* The room between a page's content and the navbar above it and the footer below it, the same
+     on every page. */
+  --pageSpace: 4rem;
   /* The accent: buttons and what is ours (the chart's fees and 3DWD totals), and the text on
      it. The landing page sets its own, with a brighter --accentHover. */
   --accent: rgb(117, 99, 236);
   --accentText: white;
+  /* An "on" state (active, published, live, unread): Pill's on tone, the Published switch's on
+     track and the mail icon's unread dot, and the text on it. The cinema theme sets its own. */
+  --onColour: rgb(15, 174, 15);
+  --onText: white;
   /* The site's three fonts, loaded by next/font in layout.js. */
   --logoFont: var(--fontSyne), sans-serif;
   --headerFont: var(--fontSyne), sans-serif;
   --copyFont: var(--fontBarlow), sans-serif;
-  /* The system's plain font, loaded from nowhere: the Abilities aside's "i" explanation, and a
-     website's content as the site owner writes and reads it (the ability forms' fields, the
-     previews and the saved pages), which the portal's fonts wouldn't match on the website. */
+  /* The system's plain font, loaded from nowhere: a website's content as the site owner reads it
+     back (the previews and the saved pages), which the portal's fonts wouldn't match on the
+     website. */
   --neutralFont: Arial, Helvetica, sans-serif;
 }
 
@@ -83,7 +100,7 @@ h6 {
 }
 
 article {
-  padding-top: 4rem;
+  padding-block: var(--pageSpace);
   min-height: 100vh;
   width: 100vw;
   display: flex;
@@ -124,6 +141,37 @@ button {
   color: var(--accentText);
   background-color: var(--accent);
   cursor: pointer;
+}
+
+/* An action button: a plain button (no class of its own, as in the dialogs), or one given the
+   actionButton class beside its own layout class (Submit, Load more, a link drawn as a button).
+   Drawn by the page's button variables where it sets them (the cinema theme's outlined brass
+   credits); elsewhere the accent fill. A control with its own class (a switch, a ⋮, the X, an
+   icon) keeps its own look. */
+button:not([class]),
+.actionButton {
+  border: var(--buttonBorder, none);
+  border-radius: var(--buttonRadius, var(--cornerRadius));
+  color: var(--buttonText, var(--accentText));
+  background-color: var(--buttonFill, var(--accent));
+  font-family: var(--buttonFont, inherit);
+  font-weight: var(--buttonWeight, inherit);
+  font-size: var(--buttonSize, inherit);
+  text-transform: var(--buttonCase, none);
+  letter-spacing: var(--buttonTracking, normal);
+  transition:
+    color 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+}
+
+/* A disabled button doesn't change. Only with a real hover (a mouse), so a tap on a touch screen
+   never leaves a button stuck filled. */
+@media (hover: hover) {
+  button:not([class]):hover:not(:disabled),
+  .actionButton:hover:not(:disabled) {
+    color: var(--buttonHoverText, var(--accentText));
+    background-color: var(--buttonHoverFill, var(--accent));
+  }
 }
 
 button:disabled {
@@ -173,19 +221,32 @@ textarea {
   height: 160px;
   /* 16px or more, so iPhone Safari doesn't zoom in when the field is tapped. */
   font-size: 1rem;
-  border: 1px solid black;
   padding: 0.5rem;
 }
 
 input,
 select {
+  /* The copy font, as a textarea's, in place of the browser's own. */
+  font-family: var(--copyFont);
   /* The browser's default is about 13px, and iPhone Safari zooms into a tapped field under 16px.
      Pinch-zoom stays on: the viewport isn't locked. */
   font-size: 1rem;
-  border: 1px solid black;
   padding: 0.5rem;
   width: 100%;
   margin-bottom: 1rem;
+}
+
+/* Every form field's look, drawn by the page's field variables where it sets them (the cinema
+   theme's faint fill and a border bright enough to find); elsewhere a black border on the
+   browser's own field colours. :where keeps it as light as possible, so a field's own class
+   still wins. A checkbox or radio button keeps the browser's look. */
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font-weight: inherit;
+  color: var(--fieldText, FieldText);
+  background-color: var(--fieldFill, Field);
+  backdrop-filter: var(--fieldBackdrop, none);
+  border: 1px solid var(--fieldBorder, black);
+  border-radius: var(--fieldRadius, 0);
 }
 
 /* A field's validation message sits directly under its field and takes over the field's
@@ -235,6 +296,10 @@ dialog {
   padding: 1.25rem;
   /* Every dialog a little smaller than the page, so its parts fit with less scrolling. */
   font-size: 0.9rem;
+  /* The page's dialog colours where it sets them (the cinema theme's, a shade lighter than the
+     page); elsewhere the browser's own. */
+  color: var(--dialogText, CanvasText);
+  background-color: var(--dialogFill, Canvas);
 }
 
 dialog h2 {

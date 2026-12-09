@@ -1,5 +1,5 @@
 // Pill: a small coloured label for a state (published / draft, active / inactive, an ability's
-// status, a placement). The caller passes its words and a tone: green, red, purple or plain.
+// status, a placement). The caller passes its words and a tone: on, red, purple or plain.
 
 import styles from "../../_styling/pill.module.css";
 

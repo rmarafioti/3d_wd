@@ -41,27 +41,6 @@
   padding: 0rem 0.5rem;
 }
 
-/* In the white of the Audit Events date field's Clear rather than the purple of an action. */
-.clearButton {
-  color: black;
-  background-color: white;
-  border: 1px solid lightgray;
-  transition:
-    color 300ms ease-in-out,
-    background-color 300ms ease-in-out,
-    border-color 300ms ease-in-out;
-}
-
-/* Fades to Submit's purple on hover, only where there is a real hover (a mouse), so a tap on a
-   touch screen doesn't leave the button stuck in its hover colours. */
-@media (hover: hover) {
-  .clearButton:hover:not(:disabled) {
-    color: white;
-    background-color: rgb(117, 99, 236);
-    border-color: rgb(117, 99, 236);
-  }
-}
-
 .linksHeader,
 .statusHeader {
   font-weight: bold;
@@ -74,14 +53,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-/* What the site owner types for their website is in the neutral font, since the portal's fonts
-   aren't the website's. */
-.stepDialog input,
-.stepDialog select,
-.stepDialog textarea {
-  font-family: var(--neutralFont);
 }
 
 /* A step's width, unless the dialog brings its own (the review view): it fits the 400px fields,
@@ -155,8 +126,9 @@
   margin-bottom: 0.5rem;
 }
 
-/* Square icon buttons, unlike the purple text buttons: the global button's width, padding and
-   colours are reset. A fixed size, so a button never shifts when it turns pressed. */
+/* Square icon buttons, unlike the action buttons: the global button's width, padding and
+   colours are reset, to a light panel's (the asides') fill and dark text, with square corners.
+   A fixed size, so a button never shifts when it turns pressed. */
 .formatButton {
   display: flex;
   align-items: center;
@@ -166,17 +138,18 @@
   height: 2.5rem;
   padding: 0rem;
   font-size: 1.25rem;
-  color: black;
-  background-color: white;
-  border: 1px solid lightgray;
+  color: var(--darkText);
+  background-color: var(--panelFill);
+  border: 1px solid var(--lineColour);
+  border-radius: 0;
 }
 
-/* Pressed while the cursor or highlighted words have that format: the purple of every other
-   button, so "on" stands out. */
+/* Pressed while the cursor or highlighted words have that format: the "on" colour (brass in the
+   cinema theme), so it stands out. */
 .formatButton[aria-pressed="true"] {
-  color: white;
-  background-color: rgb(117, 99, 236);
-  border-color: rgb(117, 99, 236);
+  color: var(--onText);
+  background-color: var(--onColour);
+  border-color: var(--onColour);
 }
 
 /* Cancel at the left, Add / Update link at the right, as in every dialog. */

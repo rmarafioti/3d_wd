@@ -5,7 +5,7 @@
 // the API calls it) can.
 export const MAIL_TONE = { update: "plain", message: "purple" };
 
-// A post's or gallery's status: "published" green, "draft" red.
+// A post's or gallery's status: "published" on, "draft" red.
 export function statusTone(status) {
-  return status === "published" ? "green" : "red";
+  return status === "published" ? "on" : "red";
 }

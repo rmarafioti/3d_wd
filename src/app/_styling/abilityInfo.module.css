@@ -1,25 +1,28 @@
-/* Icon only, black on white like the ⋮ button, not the full-width purple button. */
+/* Icon only, with no fill, in the text colour of the aside it sits in; not a full-width action
+   button. */
 .infoButton {
   display: inline-flex;
   align-items: center;
   width: auto;
   padding: 0.2rem;
-  color: black;
-  background-color: white;
+  color: inherit;
+  background-color: transparent;
 }
 
 /* Fixed to the screen, outside the aside's scrolling list, at the place AbilityInfo measures; above
    the aside (z-index 10). Normal weight, size and wrapping, though it sits inside the ability name
-   (bold, smaller and never wrapped), and in the neutral font, so the explanation reads as a plain
-   note. It never takes the pointer: over the "i",
+   (bold, smaller and never wrapped), so the explanation reads as a plain note. It never takes the pointer: over the "i",
    it would close the box on hover and reopen it, a flicker. */
 .info {
   position: fixed;
   z-index: 20;
   padding: 1rem;
-  background-color: white;
-  border: 1px solid lightgray;
-  font-family: var(--neutralFont);
+  /* The aside's light panel, whatever the page's theme, so its text stays dark on the dark page
+     too. */
+  color: var(--darkText);
+  background-color: var(--panelFill);
+  border: 1px solid var(--lineColour);
+  font-family: var(--copyFont);
   font-weight: normal;
   font-size: 1rem;
   white-space: normal;

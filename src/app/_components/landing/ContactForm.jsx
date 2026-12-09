@@ -7,7 +7,6 @@ import { useId, useState } from "react";
 import { useContact } from "../../_hooks/useContact";
 import { isBlank, isTooLong, isValidEmail } from "../../_lib/validation";
 
-import cinema from "../../_styling/cinemaTheme.module.css";
 import styles from "../../_styling/landing.module.css";
 
 // The API's keys for each choice (docs/api.md → Contact form), with the sentence the form shows.
@@ -209,7 +208,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={submitting}
-        className={`${cinema.button} ${styles.submitButton}`}
+        className={`actionButton ${styles.submitButton}`}
       >
         {submitting ? "Sending…" : "Submit"}
       </button>

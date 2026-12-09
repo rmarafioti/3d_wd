@@ -5,7 +5,8 @@
   width: 40rem;
   max-width: 100%;
   margin: 0rem auto;
-  padding: 4rem 1rem 1rem 1rem;
+  /* Off the screen's sides; the global article keeps the room above and below. */
+  padding-inline: 1rem;
   text-align: left;
 }
 
@@ -26,7 +27,7 @@
   gap: 1rem;
   padding-bottom: 1rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgb(230, 230, 230);
+  border-bottom: 1px solid var(--headingLine);
 }
 
 /* The row's padding sets the space above its line, so the heading's own margin doesn't add to it.
@@ -119,9 +120,12 @@
 }
 
 /* Delete, in the red of Pill's red tone and the Published switch's off track, since it removes
-   mail from the mailbox. */
+   mail from the mailbox: the action button's outline and text in red, filling red on hover. */
 .deleteButton {
-  background-color: red;
+  --buttonText: red;
+  --buttonBorder: 2px solid red;
+  --buttonHoverFill: red;
+  --buttonHoverText: white;
 }
 
 /* A mailbox row: its checkbox, the item taking the row, and the admin's update's ⋮, each beside the
@@ -212,6 +216,8 @@
   gap: 0.5rem;
   padding: 0.2rem 0.75rem 0.2rem 0.5rem;
   border-radius: 25px;
+  /* Dark on the light fills whatever the page's theme. */
+  color: var(--darkText);
 }
 
 .sentAuthor {

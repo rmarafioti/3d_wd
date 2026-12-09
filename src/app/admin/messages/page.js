@@ -131,8 +131,8 @@ export default function AdminMessagesPage() {
           <span className={styles.muted}>
             {formatMailTime(thread.lastMessageAt)}
           </span>
-          {/* Unread is the exception, so only it is marked: in the mail badge's green, at the right. */}
-          {thread.unread && <Pill label="unread" tone="green" />}
+          {/* Unread is the exception, so only it is marked: in the mail badge's on colour, at the right. */}
+          {thread.unread && <Pill label="unread" tone="on" />}
         </div>
       </div>
     );

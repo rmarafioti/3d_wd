@@ -174,7 +174,7 @@ export default function GalleryPage() {
                   type="button"
                   disabled={deletePending}
                   onClick={() => setEditingRequest(true)}
-                  className={styles.editRequestButton}
+                  className={`actionButton ${styles.editRequestButton}`}
                 >
                   Edit placement
                 </button>

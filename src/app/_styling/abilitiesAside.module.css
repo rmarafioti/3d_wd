@@ -7,7 +7,7 @@
 .websiteHeader {
   padding-block: 0.5rem;
   font-size: 1rem;
-  border-bottom: 1px solid rgb(230, 230, 230);
+  border-bottom: 1px solid var(--headingLine);
 }
 
 .abilityList {
@@ -19,7 +19,7 @@
 .ability {
   /* Top and bottom only: .fullWidth sets the sides. */
   padding-block: 0.5rem;
-  border-bottom: 1px solid lightgray;
+  border-bottom: 1px solid var(--lineColour);
 }
 
 /* The ability's name, pill and ⋮ side by side. Positioned, so the ⋮ list opens from the row: its
@@ -89,5 +89,5 @@
   justify-content: center;
   width: 3rem;
   min-height: 3rem;
-  border-left: 1px solid lightgray;
+  border-left: 1px solid var(--lineColour);
 }

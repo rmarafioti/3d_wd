@@ -110,7 +110,7 @@ export default function AuditEventsPage() {
               title="Previous month"
               onClick={() => stepTo(olderMonth)}
               disabled={!olderMonth}
-              className={styles.monthButton}
+              className={`actionButton ${styles.monthButton}`}
             >
               <GoChevronLeft aria-hidden="true" />
             </button>
@@ -121,7 +121,7 @@ export default function AuditEventsPage() {
               title="Next month"
               onClick={() => stepTo(newerMonth)}
               disabled={!newerMonth}
-              className={styles.monthButton}
+              className={`actionButton ${styles.monthButton}`}
             >
               <GoChevronRight aria-hidden="true" />
             </button>
@@ -142,7 +142,7 @@ export default function AuditEventsPage() {
             <button
               type="button"
               onClick={() => setDate("")}
-              className={styles.clearButton}
+              className={`actionButton ${styles.clearButton}`}
             >
               Clear
             </button>

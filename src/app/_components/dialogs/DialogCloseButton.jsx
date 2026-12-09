@@ -16,7 +16,7 @@ export default function DialogCloseButton({ dialogRef, onClick }) {
       // By default it closes through the dialog itself, so the X and Esc both fire its close event
       // and reach the same onClose. onClick is for a dialog that may ask "Are you sure…?" first.
       onClick={onClick ?? (() => dialogRef.current.close())}
-      className={styles.closeButton}
+      className={`actionButton ${styles.closeButton}`}
     >
       <IoClose aria-hidden="true" />
     </button>

@@ -60,7 +60,7 @@ export default function DeleteSelectedButton({
         type="button"
         onClick={handleClick}
         disabled={items.length === 0 || deleting}
-        className={`${styles.topButton} ${styles.deleteButton}`}
+        className={`actionButton ${styles.topButton} ${styles.deleteButton}`}
       >
         {deleting ? "Deleting…" : "Delete"}
       </button>

@@ -36,14 +36,14 @@ export const FRAMES = {
 export const ABILITY_PILL_TONES = {
   added: "plain",
   "add ?": "plain",
-  live: "green",
+  live: "on",
   off: "red",
   "turn on ?": "red",
 };
 
-// A placement pill's tone: purple while requested, green once the administrator has set it live.
+// A placement pill's tone: purple while requested, on once the administrator has set it live.
 export function placementTone(placement) {
-  return placement === "live" ? "green" : "purple";
+  return placement === "live" ? "on" : "purple";
 }
 
 // The website's ability of that kind, or undefined while it hasn't been added (or was removed).

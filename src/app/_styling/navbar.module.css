@@ -30,9 +30,8 @@
   border-bottom: 1px solid var(--lineColour);
 }
 
-/* inline-block so the "Sign in" link's padded box is as tall as the "Sign out" button's. Drawn
-   by the page's button variables where it sets them (the landing page's outlined credits);
-   elsewhere the accent fill, unchanged on hover. */
+/* Sign in and Sign out, drawn by the global actionButton class. inline-block so the "Sign in"
+   link's padded box is as tall as the "Sign out" button's. */
 .signButton {
   display: inline-block;
   padding: 0.5rem;
@@ -41,27 +40,16 @@
   white-space: nowrap;
   text-align: center;
   text-decoration: none;
-  border: var(--buttonBorder, none);
-  border-radius: var(--cornerRadius);
-  color: var(--buttonText, var(--accentText));
-  background-color: var(--buttonFill, var(--accent));
-  font-family: var(--buttonFont, inherit);
-  font-weight: var(--buttonWeight, inherit);
-  font-size: var(--buttonSize, inherit);
-  text-transform: var(--buttonCase, none);
-  letter-spacing: var(--buttonTracking, normal);
   cursor: pointer;
-  transition:
-    color 0.3s ease-in-out,
-    background-color 0.3s ease-in-out;
 }
 
-/* Only with a real hover (a mouse), so a tap doesn't leave the button stuck filled. */
-@media (hover: hover) {
-  .signButton:hover {
-    color: var(--buttonHoverText, var(--accentText));
-    background-color: var(--buttonHoverFill, var(--accent));
-  }
+/* The dashboard's name ("Admin Dashboard"), in the headings' font and capitals, in the navbar
+   links' colour before they are hovered, so it sits a step back. */
+.dashboardTitle {
+  font-family: var(--headerFont);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--navLinkColour, currentColor);
 }
 
 .navActions {
@@ -93,17 +81,29 @@
   text-align: center;
 }
 
-/* The mail and trash icons, black and thin-lined like the menu's hamburger. Positioned for the
-   mail icon's unread dot over its top right corner. */
+/* The mail and trash icons, thin-lined, in the navbar links' colour, brightening like them on
+   hover or focus. Positioned for the mail icon's unread dot over its top right corner. */
 .iconLink {
   position: relative;
   display: inline-flex;
   align-items: center;
   font-size: 2rem;
-  color: black;
+  color: var(--navLinkColour, var(--foreground));
+  transition: color 0.3s ease-in-out;
 }
 
-/* A plain dot while anything is unread, no count, in the green of the "published" pill. */
+.iconLink:focus-visible {
+  color: var(--foreground);
+}
+
+/* Only with a real hover (a mouse), so a tapped icon isn't left bright. */
+@media (hover: hover) {
+  .iconLink:hover {
+    color: var(--foreground);
+  }
+}
+
+/* A plain dot while anything is unread, no count, in the "on" colour of the "published" pill. */
 .badge {
   position: absolute;
   top: 0rem;
@@ -111,7 +111,7 @@
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 50%;
-  background-color: rgb(15, 174, 15);
+  background-color: var(--onColour);
 }
 
 /* Text links, highlighted light gray like the ⋮ menus' items under the pointer or reached with

@@ -1,12 +1,12 @@
-/* Icon only, black on white like the Accounts aside toggle, not the full-width purple button.
-   Inline, so the cell it sits in can centre it. */
+/* Icon only, with no fill, in the text colour of whatever it sits on (the page, or an aside's
+   light panel), like the Accounts aside toggle. Inline, so the cell it sits in can centre it. */
 .menuButton {
   display: inline-flex;
   align-items: center;
   width: auto;
   padding: 0.2rem;
-  color: black;
-  background-color: white;
+  color: inherit;
+  background-color: transparent;
 }
 
 /* Positioned against the nearest positioned ancestor (the post table's actions cell, or a post
@@ -21,8 +21,8 @@
   display: flex;
   flex-direction: column;
   min-width: 8rem;
-  background-color: white;
-  border: 1px solid lightgray;
+  background-color: var(--popupFill);
+  border: 1px solid var(--lineColour);
   list-style: none;
 }
 
@@ -32,8 +32,8 @@
   display: block;
   width: 100%;
   padding: 0.5rem 1rem;
-  color: black;
-  background-color: white;
+  color: var(--darkText);
+  background-color: var(--popupFill);
   border-radius: 0px;
   text-align: left;
   text-decoration: none;
@@ -42,12 +42,12 @@
 /* Highlights the item reached with Tab, or under a real pointer (a mouse), so a tapped item
    isn't left highlighted. */
 .menuItem:focus-visible {
-  background-color: lightgray;
+  background-color: var(--popupHover);
 }
 
 @media (hover: hover) {
   .menuItem:hover {
-    background-color: lightgray;
+    background-color: var(--popupHover);
   }
 }
 

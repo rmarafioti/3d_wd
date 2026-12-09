@@ -1,13 +1,17 @@
 /* Top right, with the dialog's heading beside it, and sticky so it stays in the corner while a
    long dialog scrolls. The Create / Edit Post dialog instead puts it in a header row that never
-   scrolls (postPreview.module.css), where the float and sticky have no effect. Resets the global
-   button's 140px width and padding, and gives the icon its own colours. Always the same square,
+   scrolls (postPreview.module.css), where the float and sticky have no effect. Drawn as an action
+   button (the actionButton class), with the global button's 140px width and padding reset and
+   the icon at its own size. Always the same square,
    the icon centred in it: a fixed size that never shrinks or stretches in a flex header, and no
    line height of its own for the font to grow. */
 .closeButton {
   float: right;
   position: sticky;
   top: 0;
+  /* Above the content scrolling under it: a form field's fill (its backdrop-filter) is a layer of
+     its own that would otherwise paint over the X. */
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,6 +22,7 @@
   padding: 0rem;
   font-size: 1.5rem;
   line-height: 1;
-  color: white;
-  background-color: black;
+  /* Filled with the dialog's own colour until hovered, so content scrolling under it never shows
+     through its outline. */
+  --buttonFill: var(--dialogFill, Canvas);
 }

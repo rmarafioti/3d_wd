@@ -7,7 +7,7 @@ import styles from "../../_styling/toggle.module.css";
 
 // label names it for what "on" means ("Published"), not the setting ("Status"). offLabel / onLabel
 // are words either side, hidden from screen readers since the switch announces its own state.
-// statusColors fills the track with Pill's green (on) and red (off), for a switch that sets a
+// statusColors fills the track with Pill's on and red tones, for a switch that sets a
 // status shown in a pill.
 export default function Toggle({
   label,

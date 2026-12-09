@@ -1,7 +1,8 @@
 /* Centred like the Create an Account page (the article's own layout), with a gutter at the sides
    so the table's box never touches the screen edge on a phone. */
+/* Off the screen's sides; the global article keeps the room above and below. */
 .auditEvents {
-  padding: 4rem 1rem 1rem 1rem;
+  padding-inline: 1rem;
 }
 
 /* As wide as the table (never wider than the screen), centred by the article, so the rows above
@@ -80,8 +81,8 @@
   margin-bottom: 0;
 }
 
-/* Square icon buttons like the post editor's format buttons: the global button's width, padding
-   and colours are reset. */
+/* Square icon buttons drawn as action buttons (the actionButton class), with the global button's
+   width and padding reset and the icon at its own size. */
 .monthButton {
   display: flex;
   align-items: center;
@@ -90,17 +91,10 @@
   height: 2.5rem;
   padding: 0rem;
   font-size: 1.25rem;
-  color: black;
-  background-color: white;
-  border: 1px solid lightgray;
 }
 
-/* Clear, in the month buttons' look (as tall, white with a light gray border), at the global
-   button's width. */
+/* Clear, as tall as the month buttons, at the global button's width. */
 .clearButton {
   height: 2.5rem;
   padding: 0rem 0.5rem;
-  color: black;
-  background-color: white;
-  border: 1px solid lightgray;
 }

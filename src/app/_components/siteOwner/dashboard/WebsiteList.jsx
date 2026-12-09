@@ -79,7 +79,7 @@ export default function WebsiteList({
                   type="button"
                   disabled={staffFull}
                   onClick={() => onAddStaffMember(website)}
-                  className={styles.addButton}
+                  className={`actionButton ${styles.addButton}`}
                 >
                   Add a staff member
                 </button>
