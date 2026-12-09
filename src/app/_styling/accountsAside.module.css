@@ -13,12 +13,18 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 0rem 0.5rem 0rem 0.5rem;
+  /* A light panel, open or closed, whatever the page's theme: its text levels all set to the dark
+     text, so its headings and labels stay dark on the dark page too. */
+  --foreground: var(--darkText);
+  --bodyText: var(--darkText);
+  color: var(--darkText);
+  background-color: var(--panelFill);
 }
 
 /* Closed: only the tab (the toggle button) shows, at its own width. */
 .closed {
-  border-left: 1px solid lightgray;
-  border-bottom: 1px solid lightgray;
+  border-left: 1px solid var(--lineColour);
+  border-bottom: 1px solid var(--lineColour);
 }
 
 /* Open: runs the height of the viewport; the toggle stays at the top and the list scrolls. */
@@ -30,8 +36,7 @@
   height: 100vh;
   /* The visible height on a phone, so the last row isn't under the browser's bottom bar. */
   height: 100dvh;
-  background-color: white;
-  border-left: 1px solid lightgray;
+  border-left: 1px solid var(--lineColour);
 }
 
 /* For a block with a line under it: undoes the aside's 0.5rem side padding (.aside) so the line
@@ -65,8 +70,9 @@
 .toggle {
   display: flex;
   align-items: center;
-  color: black;
-  background-color: white;
+  /* The aside's own text on its fill. */
+  color: inherit;
+  background-color: transparent;
   font-size: 1.125rem;
   border-radius: 0px;
   padding: 1rem 1rem 1rem 0rem;
@@ -80,7 +86,7 @@
   margin-inline: -0.5rem;
   padding-left: 0.5rem;
   width: calc(100% + 1rem);
-  border-bottom: 1px solid lightgray;
+  border-bottom: 1px solid var(--lineColour);
 }
 
 /* At phone width the closed tab shows only its icon; open, the text returns as on desktop. */

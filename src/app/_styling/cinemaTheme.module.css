@@ -3,16 +3,25 @@
   color: var(--bodyText);
 }
 
-/* The cinema look of the public pages (the landing page and Sign in): a black with a trace of
-   burgundy in it, and near-white text. Set on the body, through the global colour variables, so
-   the navbar and footer around the page sit on it too; the dashboards keep their light page. */
-:global(body):has(.cinema) {
+/* The signed-in dashboards' text, the public pages' body copy, on the dark page. */
+.cinemaShell {
+  color: var(--bodyText);
+}
+
+/* The cinema look's shell, shared by the public pages (.cinema) and the signed-in dashboards
+   (.cinemaShell): a black with a trace of burgundy in it under the spotlight, near-white text,
+   and the navbar and footer around the page. Set on the body, through the global colour
+   variables, so the navbar and footer sit on it too. The dashboards' own parts (their buttons'
+   purple accent, rounded corners) keep their light-page values until they are restyled. */
+:global(body):has(.cinema, .cinemaShell) {
   /* The browser's own parts (a select's list, autofill, scrollbars, a dialog) drawn for a dark page. */
   color-scheme: dark;
   --background: rgb(15, 8, 11);
   --foreground: rgb(246, 246, 250);
   /* The navbar's and footer's lines, a dim burgundy from the spotlight's hue. */
   --lineColour: rgb(98, 52, 64);
+  /* The line under a heading, the same dim burgundy as every other line. */
+  --headingLine: var(--lineColour);
   /* The body copy, a step below the headings' near-white, so they stand apart from it. */
   --bodyText: rgb(216, 214, 224);
   /* Dimmed text (notes, captions, the chart's axis, the form's labels) and the navbar's links
@@ -22,49 +31,85 @@
   --navLinkHover: transparent;
   --navLinkFont: var(--headerFont);
   --navLinkWeight: 700;
-  /* A label's font: the form's fields, the chart's legend, names and axis, and the buttons. */
-  --labelFont: var(--headerFont);
-  /* Square corners everywhere, for a hard-edged, brutalist look. */
-  --cornerRadius: 0;
   /* The velvet spotlight's brightest, at its centre. */
   --spotlight: rgb(52, 26, 34);
-  /* The capital headings' tighter letters. */
-  --headingTracking: -0.02em;
+  /* The theme's accent: brass, an old theatre's fittings, brightening on hover, with the page's
+     black on it (8.6:1, and 8.6:1 as text on the page). The public pages make it their --accent. */
+  --cinemaAccent: rgb(200, 166, 104);
+  --cinemaAccentHover: rgb(228, 196, 136);
+  /* The buttons (globals.css, a plain button or an actionButton), like a film's credits: brass
+     capitals in the headings' font, spaced apart, in a square brass outline with no fill, which
+     fills with the brighter brass on hover. */
+  --buttonFill: transparent;
+  --buttonText: var(--cinemaAccent);
+  --buttonBorder: 2px solid var(--cinemaAccent);
+  --buttonRadius: 0;
+  --buttonFont: var(--headerFont);
+  --buttonWeight: 700;
+  --buttonSize: 0.85em;
+  --buttonCase: uppercase;
+  --buttonTracking: 0.08em;
+  --buttonHoverFill: var(--cinemaAccentHover);
+  --buttonHoverText: var(--background);
+  /* The phone menu: the page's black, mostly opaque and blurred, so the spotlight glows through
+     but the copy under it can't be read. */
+  --menuBackground: rgba(15, 8, 11, 0.8);
+  --menuBackdrop: blur(12px);
   /* A raised panel, like a dark form field: the page behind it drained of most of its burgundy,
      then lightened with white at 4%, and an even shadow on every side. */
   --cardBackground: rgba(255, 255, 255, 0.04);
   --cardBackdrop: saturate(30%);
   --cardShadow: 0 0 12px rgba(0, 0, 0, 0.2);
-  /* The accent: brass, an old theatre's fittings, brightening on hover, with the page's black on
-     it (8.6:1, and 8.6:1 as text on the page). */
-  --accent: rgb(200, 166, 104);
-  --accentHover: rgb(228, 196, 136);
+  /* Every form field (globals.css): the cards' fill with no shadow, the brightest text, square,
+     and an edge in a muted grey-burgundy bright enough to find: 3.4:1 on the spotlight's
+     brightest, over the 3:1 a field's edge needs. */
+  --fieldText: var(--foreground);
+  --fieldFill: var(--cardBackground);
+  --fieldBackdrop: var(--cardBackdrop);
+  --fieldBorder: rgb(130, 110, 118);
+  --fieldRadius: 0;
+  /* A dialog: a shade lighter than the page, so it stands off the dimmed page behind it, with the
+     page's own text levels (taken here, on the body, so a light panel's dark text never reaches a
+     dialog opened inside it). */
+  --dialogFill: rgb(48, 33, 39);
+  --dialogText: var(--bodyText);
+  --dialogBrightText: var(--foreground);
+  /* A list that opens over the page (the ⋮ menus): the headings' off-white, its item under the
+     pointer or reached with Tab in brass. */
+  --popupFill: var(--foreground);
+  --popupHover: var(--cinemaAccent);
+  /* A light panel (the asides): a soft sand, the lightest of the landing page's chart colours. */
+  --panelFill: rgb(214, 206, 194);
+  /* An "on" state (active, published, live, unread) in brass, with the page's black on it. */
+  --onColour: var(--cinemaAccent);
+  --onText: var(--background);
+}
+
+/* The public pages' own values, on top of the shell above. */
+:global(body):has(.cinema) {
+  /* A label's font: the form's fields, the chart's legend, names and axis. */
+  --labelFont: var(--headerFont);
+  /* Square corners everywhere, for a hard-edged, brutalist look. */
+  --cornerRadius: 0;
+  /* The capital headings' tighter letters. */
+  --headingTracking: -0.02em;
+  --accent: var(--cinemaAccent);
+  --accentHover: var(--cinemaAccentHover);
   --accentText: var(--background);
-  /* The buttons, like a film's credits: brass capitals in the label font, spaced apart, in a
-     brass outline with no fill, which fills with the brighter brass on hover. The navbar's
-     Sign in reads these too. */
-  --buttonFill: transparent;
-  --buttonText: var(--accent);
-  --buttonBorder: 2px solid var(--accent);
-  --buttonFont: var(--labelFont);
-  --buttonWeight: 700;
-  --buttonSize: 0.85em;
-  --buttonCase: uppercase;
-  --buttonTracking: 0.08em;
-  --buttonHoverFill: var(--accentHover);
-  --buttonHoverText: var(--accentText);
-  /* Keyboard focus rings and selected text in the accent, in place of the browser's blue. */
+  /* Keyboard focus rings in the accent, in place of the browser's blue. */
   --focusRing: 2px solid var(--accent);
-  --selectionFill: var(--accent);
   /* Glass, for a control that floats over the copy (Back to top): a faint fill over the page
      behind it, blurred and drained of most of its colour, so whatever it covers can't be read
      through it. */
   --glassBackground: rgba(255, 255, 255, 0.14);
   --glassBackdrop: blur(8px) saturate(30%);
-  /* The phone menu: the page's black, mostly opaque and blurred, so the spotlight glows through
-     but the copy under it can't be read. */
-  --menuBackground: rgba(15, 8, 11, 0.8);
-  --menuBackdrop: blur(12px);
+}
+
+/* A dialog opened inside a light panel (an aside) takes back the page's text levels, so its
+   headings and labels stay bright on the dialog's dark fill. */
+:global(body):has(.cinema, .cinemaShell) dialog {
+  --foreground: var(--dialogBrightText);
+  --bodyText: var(--dialogText);
 }
 
 /* Keyboard focus in the accent. :where keeps this rule as light as a bare :focus-visible, so a
@@ -74,16 +119,16 @@
   outline-offset: 2px;
 }
 
-/* Selected text: the page's black on brass. */
-:global(body):has(.cinema) ::selection {
-  color: var(--accentText);
-  background-color: var(--selectionFill);
+/* Selected text: the page's black on brass, on the public pages and the dashboards. */
+:global(body):has(.cinema, .cinemaShell) ::selection {
+  color: var(--background);
+  background-color: var(--cinemaAccent);
 }
 
 /* The velvet: a spotlight centred a little below the top of the screen, fading to the base near
    the corners. Fixed to the screen, so it stays lit as the page scrolls; a fixed layer rather
    than background-attachment: fixed, which iPhone Safari ignores. */
-:global(body):has(.cinema)::before {
+:global(body):has(.cinema, .cinemaShell)::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -96,12 +141,21 @@
   );
 }
 
-/* The brightest text: the headings, and the bold lead-ins the eye scans between. */
+/* The brightest text: the headings, and the bold lead-ins the eye scans between; on the
+   dashboards also a form's labels, which lead into their fields. Everything else is the body
+   copy's colour, and only the navbar's links are dim. */
 .cinema h1,
 .cinema h2,
 .cinema h3,
 .cinema h4,
-.cinema strong {
+.cinema strong,
+.cinemaShell h1,
+.cinemaShell h2,
+.cinemaShell h3,
+.cinemaShell h4,
+.cinemaShell strong,
+.cinemaShell b,
+.cinemaShell label {
   color: var(--foreground);
 }
 
@@ -113,37 +167,12 @@
   letter-spacing: var(--headingTracking);
 }
 
-/* The public pages' buttons (Submit, and the "Contact me" links), set by the button variables
-   above. */
-.button {
-  border: var(--buttonBorder);
-  color: var(--buttonText);
-  background-color: var(--buttonFill);
-  font-family: var(--buttonFont);
-  font-weight: var(--buttonWeight);
-  font-size: var(--buttonSize);
-  text-transform: var(--buttonCase);
-  letter-spacing: var(--buttonTracking);
-  transition:
-    color 0.3s ease-in-out,
-    background-color 0.3s ease-in-out;
-}
-
-/* A link drawn as a button ("Contact me"), with the global button's padding and corners. */
+/* A link drawn as a button ("Contact me", with the global actionButton class), with a button's
+   padding. */
 .buttonLink {
   display: inline-block;
   padding: 0.5rem 1rem;
-  border-radius: var(--cornerRadius);
   text-decoration: none;
-}
-
-/* A disabled button (Submit while sending) doesn't change. Only with a real hover (a mouse), so a
-   tap doesn't leave a button stuck filled. */
-@media (hover: hover) {
-  .button:hover:not(:disabled) {
-    color: var(--buttonHoverText);
-    background-color: var(--buttonHoverFill);
-  }
 }
 
 @media (max-width: 667px) {

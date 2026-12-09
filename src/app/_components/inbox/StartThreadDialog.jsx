@@ -85,7 +85,7 @@ export default function StartThreadDialog({
         <button
           type="submit"
           disabled={!isValid || submitting}
-          className={styles.submitButton}
+          className={`actionButton ${styles.submitButton}`}
         >
           Send
         </button>

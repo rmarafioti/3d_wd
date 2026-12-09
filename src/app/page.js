@@ -19,7 +19,7 @@ function ContactLink() {
   return (
     <SectionLink
       id={SECTION_IDS.contact}
-      className={`${cinema.button} ${cinema.buttonLink}`}
+      className={`actionButton ${cinema.buttonLink}`}
     >
       Contact me
     </SectionLink>

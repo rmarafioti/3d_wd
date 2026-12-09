@@ -289,7 +289,7 @@ export default function AccountList({
               <span className={styles.summaryName}>{website.websiteName}</span>
               <Pill
                 label={website.active ? "active" : "inactive"}
-                tone={website.active ? "green" : "red"}
+                tone={website.active ? "on" : "red"}
               />
             </summary>
             <div className={styles.accountDetails}>
@@ -312,7 +312,7 @@ export default function AccountList({
                     </span>
                     <Pill
                       label={account.active ? "active" : "inactive"}
-                      tone={account.active ? "green" : "red"}
+                      tone={account.active ? "on" : "red"}
                     />
                     <span className={abilityStyles.menu}>
                       <ActionsMenu

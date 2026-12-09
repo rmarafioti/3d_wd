@@ -129,7 +129,7 @@ export default function CreateAccountForm({
         <button
           type="submit"
           disabled={!isValid || submitting}
-          className={styles.submitButton}
+          className={`actionButton ${styles.submitButton}`}
         >
           Submit
         </button>

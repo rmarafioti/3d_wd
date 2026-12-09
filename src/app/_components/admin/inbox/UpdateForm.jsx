@@ -83,7 +83,7 @@ export default function UpdateForm({
       <button
         type="submit"
         disabled={!isValid || isUnchanged || submitting}
-        className={styles.submitButton}
+        className={`actionButton ${styles.submitButton}`}
       >
         {submitLabel}
       </button>

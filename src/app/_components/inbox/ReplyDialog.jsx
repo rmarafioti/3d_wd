@@ -71,7 +71,7 @@ export default function ReplyDialog({
         <button
           type="submit"
           disabled={Boolean(messageError) || sending}
-          className={styles.submitButton}
+          className={`actionButton ${styles.submitButton}`}
         >
           {sending ? "Sending…" : "Send reply"}
         </button>

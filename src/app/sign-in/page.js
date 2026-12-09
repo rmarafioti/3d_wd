@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }) {
           <p>Don&apos;t have an account?</p>
           <a
             href={`/#${SECTION_IDS.contact}`}
-            className={`${cinema.button} ${cinema.buttonLink}`}
+            className={`actionButton ${cinema.buttonLink}`}
           >
             Contact me
           </a>

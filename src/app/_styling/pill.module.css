@@ -1,15 +1,28 @@
 /* One size and never bold, whatever heading or row it sits in, so every pill matches. */
 .pill {
+  display: inline-block;
   padding: 0.2rem 0.5rem;
   border-radius: 25px;
   font-size: 0.8rem;
   font-weight: normal;
 }
 
+/* The copy font leaves more room above its letters than below, so a word sits low in the pill.
+   Trimmed to the lowercase letters (x-height to baseline), the padding centres the word itself,
+   at the pill's same height. A browser without text-box keeps the padding above. */
+@supports (text-box: trim-both ex alphabetic) {
+  .pill {
+    padding-block: 0.48rem;
+    text-box: trim-both ex alphabetic;
+  }
+}
+
 /* Colours, not states: each caller picks the tone for its words. */
-.green {
-  background-color: rgb(15, 174, 15);
-  color: white;
+/* An "on" state (active, published, live, unread), in the on colour (globals.css), brass in
+   the cinema theme. */
+.on {
+  background-color: var(--onColour);
+  color: var(--onText);
 }
 
 .red {

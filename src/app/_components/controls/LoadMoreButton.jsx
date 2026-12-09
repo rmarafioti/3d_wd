@@ -13,7 +13,7 @@ export default function LoadMoreButton({ list }) {
           type="button"
           onClick={list.loadMore}
           disabled={list.loadingMore}
-          className={styles.loadMore}
+          className={`actionButton ${styles.loadMore}`}
         >
           {list.loadingMore ? "Loading…" : "Load more"}
         </button>

@@ -49,7 +49,7 @@ export default function PublishDateField({
             type="button"
             onClick={onClear}
             disabled={!canClear || busy}
-            className={styles.clearButton}
+            className="actionButton"
           >
             Clear
           </button>

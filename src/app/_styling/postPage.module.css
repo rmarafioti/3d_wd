@@ -138,10 +138,8 @@ its height follows its stored proportions. */
 
 /* Sized to its text, so "Edit placement" stays on one line; every other button keeps the global
    140px. */
-/* It sits in a dd, so the copy font is set again: a button inherits its font. */
 .editRequestButton {
   width: auto;
-  font-family: var(--copyFont);
 }
 
 @media (max-width: 667px) {

@@ -67,7 +67,7 @@ export default function RecentlyDeleted({ role, showWebsite, onRestored }) {
           type="button"
           onClick={restoreSelected}
           disabled={selection.selectedItems.length === 0 || restoring}
-          className={styles.restoreButton}
+          className={`actionButton ${styles.restoreButton}`}
         >
           {restoring ? "Restoring…" : "Restore"}
         </button>

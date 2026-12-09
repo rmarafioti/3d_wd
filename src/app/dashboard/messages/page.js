@@ -83,8 +83,8 @@ export default function SiteOwnerMessagesPage() {
           {name}
         </span>
         <span className={styles.muted}>{formatMailTime(item.date)}</span>
-        {/* Unread is the exception, so only it is marked: in the mail badge's green, at the right. */}
-        {unread && <Pill label="unread" tone="green" />}
+        {/* Unread is the exception, so only it is marked: in the mail badge's on colour, at the right. */}
+        {unread && <Pill label="unread" tone="on" />}
       </>
     );
   }
@@ -140,7 +140,7 @@ export default function SiteOwnerMessagesPage() {
         <button
           type="button"
           onClick={() => setStarting(true)}
-          className={styles.topButton}
+          className={`actionButton ${styles.topButton}`}
         >
           Message Admin
         </button>

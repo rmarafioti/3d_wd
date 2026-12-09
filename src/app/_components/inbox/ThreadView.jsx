@@ -88,7 +88,7 @@ export default function ThreadView({ role, id }) {
       <button
         type="button"
         onClick={() => setDialog("reply")}
-        className={styles.replyButton}
+        className={`actionButton ${styles.replyButton}`}
       >
         Reply
       </button>

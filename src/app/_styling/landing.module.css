@@ -12,15 +12,13 @@
   /* The copy's line length: about 73 characters at --copySize, inside the 60 to 75 that read
      comfortably, narrower than the section so the cards and chart keep their room. */
   --copyMeasure: 31rem;
-  /* A form field's edge, a muted grey-burgundy bright enough to find: 3.4:1 on the spotlight's
-     brightest, over the 3:1 a field's edge needs. */
-  --fieldBorder: rgb(130, 110, 118);
   /* The lighter weight of the chart's many small labels. */
   --chartLabelWeight: 400;
   /* The chart's two parts beside the brass fees: DIY Build in taupe (7.4:1 under its dark
      price) and Customer Communication in a soft sand, warm neutrals so the brass leads. */
   --chartBuild: rgb(168, 156, 146);
-  --chartMessages: rgb(214, 206, 194);
+  /* The theme's light panel fill (cinemaTheme.module.css), so the asides match the chart. */
+  --chartMessages: var(--panelFill);
   /* The chart's option names, sized to keep each to two lines under its bar: 0.9em on a wide
      chart, shrinking with the chart's width (cqi) to 0.7em on a narrow one. Beside its bar at
      phone width, where it has the room, a steady 0.9em. */
@@ -133,21 +131,6 @@
   width: 100%;
   display: flex;
   gap: 1rem;
-}
-
-/* The page's form fields (the contact form, the chart's hourly worth) take the cards' fill, with
-   no shadow, and keep a border, so a field's edge is easy to find. What is typed is in the copy
-   font, as the page reads; the browser would give the inputs and select its own font. */
-.landing input,
-.landing select,
-.landing textarea {
-  font-family: var(--copyFont);
-  font-weight: inherit;
-  color: var(--foreground);
-  background-color: var(--cardBackground);
-  backdrop-filter: var(--cardBackdrop);
-  border-color: var(--fieldBorder);
-  border-radius: var(--cornerRadius);
 }
 
 /* Lifted off the page by a faint, near-neutral fill and an even shadow, with no border. */

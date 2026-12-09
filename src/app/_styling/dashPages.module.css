@@ -12,7 +12,7 @@
 /* Each website in the Accounts aside is set apart by a line under it. */
 .account {
   margin-top: 1rem;
-  border-bottom: 1px solid lightgray;
+  border-bottom: 1px solid var(--lineColour);
 }
 
 /* The account list and everything nested in it span the panel's width, so the panel (which
@@ -40,7 +40,7 @@
 .abilitiesHeader,
 .abilityDetails[open] > .abilityHeader {
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgb(230, 230, 230);
+  border-bottom: 1px solid var(--headingLine);
 }
 
 /* Every disclosure's summary in the account list (a website, an ability, a gallery): a
