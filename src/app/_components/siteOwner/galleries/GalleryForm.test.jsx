@@ -244,6 +244,8 @@ describe("GalleryForm crops", () => {
     await user.click(button("Crop for mobile", imageDialog));
     const cropDialog = dialog("Crop for mobile");
     expect(within(cropDialog).getByLabelText("4:5")).toBeChecked();
+    // The cropper renders once its image has loaded, which can come after the dialog opens.
+    await waitFor(() => expect(cropper.aspects).toContain(4 / 5));
     await user.click(within(cropDialog).getByLabelText("9:16"));
 
     expect(cropper.aspects[0]).toBe(4 / 5);

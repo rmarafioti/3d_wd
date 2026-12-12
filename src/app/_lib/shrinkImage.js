@@ -1,5 +1,5 @@
-// shrinkImage: re-encodes a picked photo in the browser before it is uploaded, so a phone's 3 to
-// 8 MB original goes up well under 1 MB, without its metadata (docs/api.md → Endpoints, Notes).
+// shrinkImage: re-encodes a picked image as a JPEG in the browser before upload (a PNG with
+// transparency stays PNG), so it goes up well under 1 MB, without its metadata (docs/api.md → Notes).
 
 // Cloudinary keeps nothing larger anyway (the signed c_limit,w_2500,h_2500).
 const MAX_SIDE = 2500;
@@ -8,6 +8,21 @@ const JPEG_QUALITY = 0.85;
 // The canvas's toBlob as a promise; null when the browser can't encode the image.
 function encode(canvas, type) {
   return new Promise((resolve) => canvas.toBlob(resolve, type, JPEG_QUALITY));
+}
+
+// Whether any pixel is see-through. Reads the whole canvas, since a few transparent pixels at an
+// edge would blend away at a smaller size; a canvas that can't be read counts as transparent, so
+// the PNG stays as it was.
+function hasTransparency(context, width, height) {
+  try {
+    const { data } = context.getImageData(0, 0, width, height);
+    for (let alpha = 3; alpha < data.length; alpha += 4) {
+      if (data[alpha] < 255) return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 // file: a File already checked by ImageField (jpg, png or webp, at most 10 MB). Returns the
@@ -30,16 +45,19 @@ export async function shrinkImage(file) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
-    canvas
-      .getContext("2d")
-      .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const context = canvas.getContext("2d");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
-    // A PNG stays PNG, so a logo keeps its transparency; jpg and webp become JPEG.
-    const isPng = file.type === "image/png";
-    const blob = await encode(canvas, isPng ? "image/png" : "image/jpeg");
+    // A PNG with transparency stays PNG, so a logo keeps it; everything else becomes JPEG, since
+    // an opaque PNG photo or artwork is several MB, and every crop Cloudinary cuts from it is too.
+    const keepsPng =
+      file.type === "image/png" &&
+      hasTransparency(context, canvas.width, canvas.height);
+    const blob = await encode(canvas, keepsPng ? "image/png" : "image/jpeg");
     if (!blob) return file;
 
-    const name = file.name.replace(/\.[^.]*$/, "") + (isPng ? ".png" : ".jpg");
+    const name =
+      file.name.replace(/\.[^.]*$/, "") + (keepsPng ? ".png" : ".jpg");
     return new File([blob], name, { type: blob.type });
   } catch {
     return file;

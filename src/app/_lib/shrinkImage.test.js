@@ -1,5 +1,5 @@
-// Tests for shrinkImage: fitting 2500 px with its orientation kept, PNG or JPEG output, and the
-// picked file when the browser can't shrink it.
+// Tests for shrinkImage: fitting 2500 px with its orientation kept, JPEG output unless a PNG has
+// transparency, and the picked file when the browser can't shrink it.
 
 import { describe, expect, it } from "vitest";
 import { imageFile, stubImageShrinking } from "../../test/helpers";
@@ -56,8 +56,27 @@ describe("shrinkImage", () => {
     expect(shrunk.type).toBe("image/jpeg");
   });
 
-  it("keeps a PNG as a PNG, so its transparency stays", async () => {
-    stubImageShrinking({ width: 1200, height: 800 });
+  it("re-encodes an opaque PNG as a JPEG at 0.85 quality", async () => {
+    const { encodes } = stubImageShrinking({ width: 1200, height: 800 });
+
+    const shrunk = await shrinkImage(imageFile("tattoo.png", "image/png"));
+
+    expect(encodes[0]).toMatchObject({ type: "image/jpeg", quality: 0.85 });
+    expect(shrunk.name).toBe("tattoo.jpg");
+    expect(shrunk.type).toBe("image/jpeg");
+  });
+
+  it("keeps a PNG with transparency as a PNG, so its transparency stays", async () => {
+    stubImageShrinking({ width: 1200, height: 800, pixels: "transparent" });
+
+    const shrunk = await shrinkImage(imageFile("logo.png", "image/png"));
+
+    expect(shrunk.name).toBe("logo.png");
+    expect(shrunk.type).toBe("image/png");
+  });
+
+  it("keeps a PNG as a PNG when its pixels can't be read", async () => {
+    stubImageShrinking({ width: 1200, height: 800, pixels: "unreadable" });
 
     const shrunk = await shrinkImage(imageFile("logo.png", "image/png"));
 

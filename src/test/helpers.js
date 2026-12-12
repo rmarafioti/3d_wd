@@ -214,9 +214,15 @@ export function stubImageLoading() {
 // jsdom has no createImageBitmap and no canvas drawing, so shrinkImage falls back to the picked
 // file unless this stands in for them. Every picked file decodes as a `width` × `height` photo
 // (or fails to, with `fail: true`), and the canvas encodes it as a small Blob of the type asked
-// for. Returns { decodes, encodes }: each decode as { file, options }, each encode as
-// { width, height, type, quality }.
-export function stubImageShrinking({ width, height, fail = false }) {
+// for. Its pixels read as fully opaque, unless `pixels` is "transparent" (one pixel see-through)
+// or "unreadable" (getImageData throws). Returns { decodes, encodes }: each decode as
+// { file, options }, each encode as { width, height, type, quality }.
+export function stubImageShrinking({
+  width,
+  height,
+  fail = false,
+  pixels = "opaque",
+}) {
   const decodes = [];
   const encodes = [];
   vi.stubGlobal(
@@ -229,6 +235,12 @@ export function stubImageShrinking({ width, height, fail = false }) {
   );
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     drawImage: vi.fn(),
+    getImageData: vi.fn(() => {
+      if (pixels === "unreadable") throw new DOMException("Insecure.");
+      const data = new Uint8ClampedArray(16).fill(255);
+      if (pixels === "transparent") data[7] = 128;
+      return { data };
+    }),
   });
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
     function (callback, type, quality) {

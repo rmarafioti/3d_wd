@@ -356,7 +356,7 @@ root
 
 \*underscore all folders that are excluded from routing. Every tested file has its `*.test.js(x)` next to it (see Unit Tests).
 
-## Current progress (as of 2026-12-08)
+## Current progress (as of 2026-12-12)
 
 - **Now:**
   - **Live since 2026-10-28:** the frontend at `https://3dwebdev.com` (Vercel Pro) and the API at `https://api.3dwebdev.com` (Render). Stevie The Dog is the first client website. Features 1 to 20, issue #71 (placement apart from status) and the landing page's contact form (issue #101) are live, with the public pages' cinema look; the latest release `release-2026-12-05`.
@@ -387,11 +387,11 @@ root
 
 The last five merged pieces of work, newest first (how they are kept: Workflow Checklist → Step rhythm).
 
+- **2026-12-12** `fix/first-visit-crops` (issue #130, with backend issue #145): a picked image now goes up as a JPEG at 0.85 quality whatever its format, except a PNG with transparency, which stays PNG, since an opaque PNG stayed several MB and made every Cloudinary crop of it slow enough to break a client site's first visit (the backend now makes every crop at save); the gallery crop test that failed now and then waits for the cropper.
 - **2026-12-08** `feat/signed-in-cinema-shell` (no issue, frontend only): the dashboards take the landing page's dark look a piece at a time, starting with the page, text, navbar, footer, every action button (a plain button or the global `actionButton` class), every form field (the copy font and the landing page's field look), the asides' sand panel, the ⋮ menus, dialogs a shade lighter with an action-button X, the format buttons, brass "on" pills (the `green` tone renamed `on`) and one page spacing, each value a theme variable the public pages and dashboards share (`cinemaShell`), so new features pick it up without their own CSS.
 - **2026-12-07** `feat/barlow-body-font` (no issue, frontend only): a designer's audit asked for more contrast between the heading and body type, so the copy font is Barlow Semi Condensed Regular 400 (SemiBold 600 for bold) in place of Prompt Light, across the whole app; on the landing page the copy is a step larger (`--copySize`), its paragraphs and lists capped at about 73 characters a line (`--copyMeasure`), the sub-headings at 1.3em and the section 30px narrower.
 - **2026-12-06** `feat/landing-page-polish` (issue #124, frontend only): the landing page's copy edits (no mid-sentence colons, "Now showing, your business.", a free 15-minute review offered above the contact form), sections that fade in once and stay, every sub-heading in Syne Bold, "Don't have an account?" with a Contact me button on `/sign-in` (the button look now the cinema theme's `button` class), a favicon and link preview image in the brand colours with Open Graph metadata, and Rich's photo beside About's bullets.
 - **2026-12-05** `fix/mobile-hover` (no issue, frontend only): a tap on a touch screen no longer leaves a button, link or menu item stuck in its hover look: every `:hover` rule sits inside `@media (hover: hover)`, now a written styling rule; the progress notes catch up with the master doc's Pitch tab and `release-2026-12-05`.
-- **2026-12-05** `feat/landing-page-edits` (no issue, frontend only): the landing page and the sign-in page take a dark, cinematic look set with Rich in the browser (a shared `cinemaTheme.module.css`; the dashboards keep the light look for now) (a burgundy black under a fixed spotlight, near-white text at three levels, capital section headings, square corners, brass as the one accent with outlined brass buttons, lifted cards and chart, glass Back to top and phone menu), every value a CSS variable on its body rule in `landing.module.css`; four headings are rewritten as film puns, the chart gets its own section link (The Numbers), the navbar's menu opens at 1024px, and a section already peeking in as the page loads no longer flashes out.
 
 ## Features
 
