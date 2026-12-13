@@ -175,10 +175,12 @@ export default function PostPage() {
 
         <div className={styles.timeStampSection}>
           <p>
-            <b>Created:</b> {new Date(post.createdAt).toLocaleString()}
+            <span className={styles.key}>Created:</span>{" "}
+            {new Date(post.createdAt).toLocaleString()}
           </p>
           <p>
-            <b>Last updated:</b> {new Date(post.updatedAt).toLocaleString()}
+            <span className={styles.key}>Last updated:</span>{" "}
+            {new Date(post.updatedAt).toLocaleString()}
           </p>
         </div>
 

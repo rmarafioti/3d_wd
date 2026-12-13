@@ -33,25 +33,43 @@
   margin-bottom: 1rem;
 }
 
-dl .value,
-.bodySection,
-.timeStampSection {
-  margin-bottom: 1rem;
-}
-
 .bodySection {
   width: 600px;
 }
 
-/* The saved content (each dd value, the gallery grid's captions included, and the post's
-   paragraphs) in the neutral font, as in the form and the preview; the labels stay the portal's. */
-.postPage dd,
-.bodyParagraph {
-  font-family: var(--neutralFont);
+/* One text rule for the page's content, labels and values alike: the copy font, one size and one
+   line height. The status row, the
+   publish date and the buttons keep the portal's look. */
+.postPage > p,
+.postPage > h1,
+.postPage dl,
+.bodySection,
+.imagesSection,
+.timeStampSection {
+  font-family: var(--copyFont);
+  font-size: 1rem;
+  line-height: var(--contentLineHeight);
 }
 
-/* Space under each paragraph, as under each image, so it doesn't sit against the next element. */
-.bodyParagraph {
+/* The page's name and its section labels at the same size as the rest, bold like every label,
+   in place of the global heading font and sizes. SemiBold, the copy font's loaded bold. */
+.postPage h1,
+.postPage h2 {
+  font-family: var(--copyFont);
+  font-size: 1em;
+  font-weight: 600;
+}
+
+/* One spacing: a label sits just over its value, and 1rem separates one item from the next. */
+.postPage dt,
+.postPage h2 {
+  margin-bottom: 0.2rem;
+}
+
+.postPage > p,
+.postPage dd,
+.bodyParagraph,
+.timeStampSection p {
   margin-bottom: 1rem;
 }
 
@@ -76,13 +94,11 @@ its height follows its stored proportions. */
 /* "*This can't be edited." on the "Web address:" label's line, as a note rather than the label. */
 .slugNote {
   color: grey;
-  font-size: 1rem;
   font-weight: normal;
 }
 
 .key {
-  font-size: 1.25rem;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 /* The gallery page's images take the page's full width, so two fit side by side. */
@@ -96,20 +112,24 @@ its height follows its stored proportions. */
 .imageGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 2rem;
+  gap: 1rem;
 }
 
-/* The gallery page's "Images" heading, with room before the first image. */
-.imagesHeader {
-  margin-bottom: 2rem;
-}
-
-/* One gallery image: its row of pictures, then its caption and alt text, with a light grey line
-   between images. */
+/* One gallery image as a card, as the landing page's (its fill, backdrop and shadow from the
+   theme), holding its row of pictures, then its caption and alt text, a step smaller than the
+   page's text so the pictures lead. */
 .galleryImage {
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid lightgray;
+  padding: 1rem;
+  border-radius: var(--cornerRadius);
+  background-color: var(--cardBackground);
+  backdrop-filter: var(--cardBackdrop);
+  box-shadow: var(--cardShadow);
+  font-size: 0.9em;
+}
+
+/* The card's own padding spaces its last line from its edge. */
+.galleryImage dd:last-child {
+  margin-bottom: 0;
 }
 
 /* The main image, its thumbnail crop and its mobile crop side by side, each a labelled column, so
@@ -122,10 +142,11 @@ its height follows its stored proportions. */
   margin-bottom: 0.5rem;
 }
 
+/* A crop's label just over its picture, as every label sits over its value. */
 .imageColumn {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.2rem;
 }
 
 /* Smaller than a post's photo, since its crops sit beside it and two images share a row; its

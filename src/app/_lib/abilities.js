@@ -41,9 +41,9 @@ export const ABILITY_PILL_TONES = {
   "turn on ?": "red",
 };
 
-// A placement pill's tone: purple while requested, on once the administrator has set it live.
+// A placement pill's tone: brass while requested, on once the administrator has set it live.
 export function placementTone(placement) {
-  return placement === "live" ? "on" : "purple";
+  return placement === "live" ? "on" : "brass";
 }
 
 // The website's ability of that kind, or undefined while it hasn't been added (or was removed).

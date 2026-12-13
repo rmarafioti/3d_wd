@@ -188,16 +188,18 @@ export default function StaffProfilePage() {
           <GalleryImageGrid heading="Portfolio:" images={profile.portfolio} />
         ) : (
           <p>
-            <b>Portfolio:</b> None
+            <span className={styles.key}>Portfolio:</span> None
           </p>
         )}
 
         <div className={styles.timeStampSection}>
           <p>
-            <b>Created:</b> {new Date(profile.createdAt).toLocaleString()}
+            <span className={styles.key}>Created:</span>{" "}
+            {new Date(profile.createdAt).toLocaleString()}
           </p>
           <p>
-            <b>Last updated:</b> {new Date(profile.updatedAt).toLocaleString()}
+            <span className={styles.key}>Last updated:</span>{" "}
+            {new Date(profile.updatedAt).toLocaleString()}
           </p>
         </div>
 
