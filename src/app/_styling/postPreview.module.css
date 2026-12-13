@@ -41,15 +41,24 @@
   margin-bottom: 1rem;
 }
 
-/* The content in the neutral font, as in the form's fields, since the portal's fonts aren't the
-   website's; the heading too, which the global heading rule would give Syne. */
-.preview,
+/* The content in the copy font at one size and line height, as on the saved pages; the heading
+   too, bold at the same size, in place of the global heading font and size. */
+.preview {
+  font-family: var(--copyFont);
+  font-size: 1rem;
+  line-height: var(--contentLineHeight);
+}
+
+/* SemiBold, the copy font's loaded bold (globals.css, b and strong). */
 .preview h3 {
-  font-family: var(--neutralFont);
+  font-family: var(--copyFont);
+  font-size: 1em;
+  font-weight: 600;
 }
 
 .preview h3,
-.preview p {
+.preview p,
+.preview ul {
   margin-bottom: 1rem;
 }
 

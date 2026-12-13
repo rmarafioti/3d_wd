@@ -192,10 +192,12 @@ export default function GalleryPage() {
 
         <div className={styles.timeStampSection}>
           <p>
-            <b>Created:</b> {new Date(gallery.createdAt).toLocaleString()}
+            <span className={styles.key}>Created:</span>{" "}
+            {new Date(gallery.createdAt).toLocaleString()}
           </p>
           <p>
-            <b>Last updated:</b> {new Date(gallery.updatedAt).toLocaleString()}
+            <span className={styles.key}>Last updated:</span>{" "}
+            {new Date(gallery.updatedAt).toLocaleString()}
           </p>
         </div>
 

@@ -187,7 +187,7 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                         placement is in its dropdown. */}
                     {kind !== "galleries" &&
                       ability.placement === "requested" && (
-                        <Pill label="requested" tone="purple" />
+                        <Pill label="requested" tone="brass" />
                       )}
                     {canSetLive(kind, ability) && (
                       // A click on the switch would also open or close the disclosure it

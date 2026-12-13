@@ -90,9 +90,13 @@
   gap: 0.2rem;
 }
 
+/* The zoom slider in the theme's brass, in place of the browser's blue, with none of a text
+   field's padding. */
 .zoom {
   width: 100%;
   margin-bottom: 1rem;
+  padding: 0;
+  accent-color: var(--cinemaAccent);
 }
 
 /* The preview's images side by side, as many to a row as fit, wrapping onto the next row. */

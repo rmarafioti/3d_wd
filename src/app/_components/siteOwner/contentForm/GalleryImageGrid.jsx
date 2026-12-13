@@ -30,7 +30,7 @@ function Crop({ label, image, crop }) {
 export default function GalleryImageGrid({ heading, images }) {
   return (
     <div className={styles.imagesSection}>
-      <h2 className={`${styles.key} ${styles.imagesHeader}`}>{heading}</h2>
+      <h2 className={styles.key}>{heading}</h2>
       {/* Two images per row on desktop, so a long gallery doesn't need much scrolling. */}
       <div className={styles.imageGrid}>
         {images.map((image) => (

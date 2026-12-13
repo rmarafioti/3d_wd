@@ -1,5 +1,5 @@
-// FieldLabel: a field's label, optional help note and character count, with the count always right
-// above the field at its right edge.
+// FieldLabel: a field's label with its character count at the far end of the same line, and an
+// optional help note under them, so the label, note and field read as one group.
 
 import styles from "../../_styling/postForm.module.css";
 
@@ -8,15 +8,13 @@ export default function FieldLabel({ htmlFor, label, note, count }) {
     <>
       <div className={styles.labelRow}>
         <label htmlFor={htmlFor}>{label}</label>
-        {!note && count}
+        {count}
       </div>
       {note && (
         <p className={styles.message}>
           <i>*{note}</i>
         </p>
       )}
-      {/* Under the note, on a line of its own, so the note keeps its full width. */}
-      {note && count && <div className={styles.countRow}>{count}</div>}
     </>
   );
 }

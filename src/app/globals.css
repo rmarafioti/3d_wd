@@ -34,10 +34,9 @@
   --logoFont: var(--fontSyne), sans-serif;
   --headerFont: var(--fontSyne), sans-serif;
   --copyFont: var(--fontBarlow), sans-serif;
-  /* The system's plain font, loaded from nowhere: a website's content as the site owner reads it
-     back (the previews and the saved pages), which the portal's fonts wouldn't match on the
-     website. */
-  --neutralFont: Arial, Helvetica, sans-serif;
+  /* The content views' one line height (the saved pages and the previews), so every line of a
+     post, gallery or staff profile is spaced alike. */
+  --contentLineHeight: 1.5;
 }
 
 * {
@@ -239,8 +238,12 @@ select {
 /* Every form field's look, drawn by the page's field variables where it sets them (the cinema
    theme's faint fill and a border bright enough to find); elsewhere a black border on the
    browser's own field colours. :where keeps it as light as possible, so a field's own class
-   still wins. A checkbox or radio button keeps the browser's look. */
-:where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+   still wins. A checkbox, radio button or slider keeps the browser's look. */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea
+) {
   font-weight: inherit;
   color: var(--fieldText, FieldText);
   background-color: var(--fieldFill, Field);

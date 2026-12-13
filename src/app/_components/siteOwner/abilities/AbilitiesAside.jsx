@@ -187,7 +187,7 @@ export default function AbilitiesAside({ websites, onChange }) {
                               table row. */}
                           {entry.kind !== "galleries" &&
                             ability?.placement === "requested" && (
-                              <Pill label="requested" tone="purple" />
+                              <Pill label="requested" tone="brass" />
                             )}
                         </span>
                       </span>

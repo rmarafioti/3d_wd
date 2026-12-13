@@ -11,8 +11,8 @@
 /* The cinema look's shell, shared by the public pages (.cinema) and the signed-in dashboards
    (.cinemaShell): a black with a trace of burgundy in it under the spotlight, near-white text,
    and the navbar and footer around the page. Set on the body, through the global colour
-   variables, so the navbar and footer sit on it too. The dashboards' own parts (their buttons'
-   purple accent, rounded corners) keep their light-page values until they are restyled. */
+   variables, so the navbar and footer sit on it too. The dashboards' own rounded corners keep
+   their light-page value until they are restyled. */
 :global(body):has(.cinema, .cinemaShell) {
   /* The browser's own parts (a select's list, autofill, scrollbars, a dialog) drawn for a dark page. */
   color-scheme: dark;
@@ -80,8 +80,9 @@
   --popupHover: var(--cinemaAccent);
   /* A light panel (the asides): a soft sand, the lightest of the landing page's chart colours. */
   --panelFill: rgb(214, 206, 194);
-  /* An "on" state (active, published, live, unread) in brass, with the page's black on it. */
-  --onColour: var(--cinemaAccent);
+  /* An "on" state (active, published, live, unread) in the bright gold, so it stands apart from
+     a brass pill (requested), with the page's black on it. */
+  --onColour: var(--cinemaAccentHover);
   --onText: var(--background);
 }
 

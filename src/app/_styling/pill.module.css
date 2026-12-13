@@ -18,8 +18,8 @@
 }
 
 /* Colours, not states: each caller picks the tone for its words. */
-/* An "on" state (active, published, live, unread), in the on colour (globals.css), brass in
-   the cinema theme. */
+/* An "on" state (active, published, live, unread), in the on colour (globals.css), bright gold
+   in the cinema theme. */
 .on {
   background-color: var(--onColour);
   color: var(--onText);
@@ -30,9 +30,11 @@
   color: white;
 }
 
-.purple {
-  background-color: rgb(117, 99, 236);
-  color: white;
+/* A state waiting on someone (requested, a message), in the theme's brass, a shade under the
+   on colour's gold. */
+.brass {
+  background-color: var(--cinemaAccent);
+  color: var(--background);
 }
 
 .plain {
