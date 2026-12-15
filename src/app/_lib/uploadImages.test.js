@@ -1,11 +1,16 @@
 // Tests for _lib/uploadImages.js: the retries and their pauses, no retry on a 4xx, at most 3
-// uploads at once, the uploads kept when another fails, and the Sentry report of a failure.
+// uploads at once, the uploads kept and the failed ones named, and the Sentry report of a failure.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Sentry from "@sentry/browser";
 import { uploadPicked } from "./uploadImages";
 import { initSentry } from "./sentry";
-import { deferred, imageFile, mockFetch } from "../../test/helpers";
+import {
+  IMAGE_BYTES,
+  deferred,
+  imageFile,
+  mockFetch,
+} from "../../test/helpers";
 
 // What the images are for: a post on website w1.
 const POST = { websiteId: "w1", kind: "post" };
@@ -34,10 +39,14 @@ function stored(name) {
   };
 }
 
-// A form's picked images, one per name, each with its object URL as src. jsdom can't shrink a
-// file, so each goes up as picked, under its own name.
+// A form's picked images, one per file name, each with its object URL as src and named by its
+// place ("image 2"). jsdom can't shrink a file, so each goes up as picked, under its own name.
 function picked(...names) {
-  return names.map((name) => ({ src: `blob:${name}`, file: imageFile(name) }));
+  return names.map((name, index) => ({
+    src: `blob:${name}`,
+    file: imageFile(name),
+    name: `image ${index + 1}`,
+  }));
 }
 
 // The sign endpoint and Cloudinary, which answers each file by its name: answers[name] is a
@@ -108,11 +117,11 @@ describe("uploadPicked", () => {
     expect(uploads).toHaveLength(1);
     expect(storedBySrc.size).toBe(0);
     expect(error.message).toBe(
-      "Your images couldn't be uploaded, please try again.",
+      "Couldn't upload image 1. Press Submit to try again. If it keeps failing, delete it or choose another file.",
     );
   });
 
-  it("gives up on a photo after 3 tries and keeps the others, saying how many failed", async () => {
+  it("gives up on a photo after 3 tries and keeps the others, naming the one that failed", async () => {
     const uploads = mockUploads({
       "a.jpg": stored("a.jpg"),
       "b.jpg": { networkError: true },
@@ -132,25 +141,40 @@ describe("uploadPicked", () => {
     ).toHaveLength(3);
     expect([...storedBySrc.keys()]).toEqual(["blob:a.jpg", "blob:c.jpg"]);
     expect(error.message).toBe(
-      "1 of your 3 images couldn't be uploaded. Press Submit to try it again.",
+      "Couldn't upload image 2. Press Submit to try again. If it keeps failing, delete it or choose another file.",
     );
   });
 
-  it("says them when more than one photo failed", async () => {
+  it("names every photo that failed, in order", async () => {
     mockUploads({
-      "a.jpg": stored("a.jpg"),
-      "b.jpg": REFUSED,
+      "a.jpg": REFUSED,
+      "b.jpg": stored("b.jpg"),
       "c.jpg": REFUSED,
+      "d.jpg": REFUSED,
     });
 
     const { error } = await uploadPicked(
       POST,
-      picked("a.jpg", "b.jpg", "c.jpg"),
+      picked("a.jpg", "b.jpg", "c.jpg", "d.jpg"),
       vi.fn(),
     );
 
     expect(error.message).toBe(
-      "2 of your 3 images couldn't be uploaded. Press Submit to try them again.",
+      "Couldn't upload image 1, image 3 and image 4. Press Submit to try again. If they keep failing, delete them or choose other files.",
+    );
+  });
+
+  it("names none when every one of several photos failed", async () => {
+    mockUploads({ "a.jpg": REFUSED, "b.jpg": REFUSED });
+
+    const { error } = await uploadPicked(
+      POST,
+      picked("a.jpg", "b.jpg"),
+      vi.fn(),
+    );
+
+    expect(error.message).toBe(
+      "Your images couldn't be uploaded, please try again.",
     );
   });
 
@@ -181,8 +205,8 @@ describe("uploadPicked", () => {
     expect(onProgress).toHaveBeenLastCalledWith("Uploading photos (5 of 5)…");
   });
 
-  it("reports a failure to Sentry with only its counts and reasons", async () => {
-    // Sentry's flush waits on a real timer.
+  // Sentry's flush waits on a real timer; the events are kept instead of sent.
+  function recordSentryEvents() {
     vi.useRealTimers();
     vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", DSN);
     const events = [];
@@ -197,23 +221,68 @@ describe("uploadPicked", () => {
         flush: async () => true,
       }),
     });
-    mockUploads({ "a.jpg": stored("a.jpg"), "b.jpg": REFUSED });
+    return events;
+  }
 
-    await uploadPicked(POST, picked("a.jpg", "b.jpg"), vi.fn());
+  it("reports why each photo failed, its place, real format and size, never its name or the upload", async () => {
+    const events = recordSentryEvents();
+    mockUploads({
+      "a.jpg": stored("a.jpg"),
+      "b.jpg": REFUSED,
+      "c.jpg": { status: 420, body: {} },
+    });
+    const images = picked("a.jpg", "b.jpg", "c.jpg");
+    images[1].file = imageFile("b.jpg", "image/jpeg", 2.5 * 1024 * 1024);
+    images[2].file = imageFile("c.jpg", "image/jpeg", 61871, IMAGE_BYTES.heic);
+
+    await uploadPicked(POST, images, vi.fn());
     await Sentry.flush();
 
     expect(events).toHaveLength(1);
     const [event] = events;
     expect(event.exception.values[0].value).toBe("Image upload failed");
     expect(event.tags).toEqual({
-      uploadFailed: 1,
-      uploadTotal: 2,
-      uploadFailure: "status 400",
+      uploadFailed: 2,
+      uploadTotal: 3,
+      uploadFailure:
+        "status 400: Image file format gif not allowed, status 420",
+      uploadFailedImages: "2 of 3, 3 of 3",
+      uploadFormat: "jpeg as picked, heic as picked",
+      uploadSize: "2.5 MB, 0.1 MB",
     });
     const sent = JSON.stringify(event);
     expect(sent).not.toContain("b.jpg");
+    expect(sent).not.toContain("image 2");
     expect(sent).not.toContain("api.cloudinary.com");
     expect(sent).not.toContain("0a1b2c");
+  });
+
+  it("reports whether the browser was offline when a photo got no response", async () => {
+    const events = recordSentryEvents();
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    mockUploads({ "a.jpg": { networkError: true } });
+
+    // The retries' pauses on fake time, Sentry's flush back on real time.
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const pending = uploadPicked(POST, picked("a.jpg"), vi.fn());
+    await vi.advanceTimersByTimeAsync(4000);
+    await pending;
+    vi.useRealTimers();
+    await Sentry.flush();
+
+    expect(events[0].tags.uploadFailure).toBe("network (offline)");
+  });
+
+  it("cuts Cloudinary's message to 100 characters", async () => {
+    const events = recordSentryEvents();
+    mockUploads({
+      "a.jpg": { status: 400, body: { error: { message: "x".repeat(300) } } },
+    });
+
+    await uploadPicked(POST, picked("a.jpg"), vi.fn());
+    await Sentry.flush();
+
+    expect(events[0].tags.uploadFailure).toBe(`status 400: ${"x".repeat(100)}`);
   });
 
   it("signs for the images' kind, and a gallery's name only for a gallery", async () => {

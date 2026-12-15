@@ -46,6 +46,7 @@ import {
   GALLERY_PUBLISH_DATE_NOTE,
   MAX_GALLERY_IMAGES,
   OPTIONAL_GALLERY_FIELDS,
+  imageNames,
 } from "../../../_lib/galleryFields";
 import { publishAtPayload, publishAtToDate } from "../../../_lib/publishAt";
 
@@ -373,9 +374,12 @@ export default function GalleryForm({
     const newImages = images.filter((image) => image.file);
     if (newImages.length === 0) return images;
 
+    // Each named as screen readers name its toolbar row ("image 2"), so an upload error can say
+    // which failed.
+    const names = imageNames(images);
     const { storedBySrc, error } = await uploadPicked(
       { websiteId, kind: "gallery", galleryName: values.galleryName.trim() },
-      newImages,
+      images.map((image, index) => ({ ...image, name: names[index] })),
       setProgress,
     );
 

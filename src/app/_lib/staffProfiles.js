@@ -84,9 +84,18 @@ export function toProfilePayload(member) {
   };
 }
 
-// Every picked file a member holds, its photo's and its portfolio's, for uploadPicked.
-export function memberUploads(member) {
-  return [member.photo, ...member.portfolio].filter((image) => image?.file);
+// Every picked file a member holds, its photo's and its portfolio's, for uploadPicked, each named
+// for an upload error ("photo", "portfolio image 3"), after the member's name when one form saves
+// several members ("Ana, portfolio image 3").
+export function memberUploads(member, memberName) {
+  const prefix = memberName ? `${memberName}, ` : "";
+  return [
+    member.photo && { ...member.photo, name: `${prefix}photo` },
+    ...member.portfolio.map((image, index) => ({
+      ...image,
+      name: `${prefix}portfolio image ${index + 1}`,
+    })),
+  ].filter((image) => image?.file);
 }
 
 // Every picked file's object URL a member holds, so a form can let go of them.

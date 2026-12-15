@@ -7,6 +7,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ImageField from "./ImageField";
 import {
+  IMAGE_BYTES,
   imageFile,
   stubImageLoading,
   stubObjectUrls,
@@ -66,6 +67,25 @@ describe("ImageField", () => {
     expect(screen.getByText(message)).toBeInTheDocument();
     expect(loads).toHaveLength(0);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("refuses a file named as a jpg that holds another format, before showing it", async () => {
+    const loads = stubImageLoading();
+    const { revokeObjectURL } = stubObjectUrls();
+    const { user } = setup({ initialValue: EMPTY_IMAGE });
+
+    await user.upload(
+      screen.getByLabelText("Image"),
+      imageFile("drawing.jpeg", "image/jpeg", 61871, IMAGE_BYTES.heic),
+    );
+
+    expect(
+      await screen.findByText(
+        "This file isn't really a jpg, png or webp. Save it as a JPEG and try again.",
+      ),
+    ).toBeInTheDocument();
+    expect(loads).toHaveLength(0);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:test/1");
   });
 
   it("shows a picked file from memory once it loads", async () => {

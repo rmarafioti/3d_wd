@@ -374,7 +374,7 @@ describe("GalleryForm submit", () => {
     await user.click(button("Submit"));
     expect(
       await screen.findByText(
-        "1 of your 2 images couldn't be uploaded. Press Submit to try it again.",
+        "Couldn't upload image 2. Press Submit to try again. If it keeps failing, delete it or choose another file.",
       ),
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();

@@ -2,12 +2,14 @@
 // message word for word, and the Paragraph formatting → Rejected examples row for row.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { IMAGE_BYTES, imageFile } from "../../test/helpers";
 import {
   isBlank,
   isHttpsUrl,
   isTooLong,
   isValidDate,
   isValidEmail,
+  imageContentError,
   imageFileError,
   takenGalleryNames,
   validateGallery,
@@ -183,6 +185,39 @@ describe("imageFileError", () => {
     expect(imageFileError({ type: "image/png", size: 10 * MB })).toBeNull();
     expect(imageFileError({ type: "image/png", size: 10 * MB + 1 })).toBe(
       "Images must be 10 MB or smaller.",
+    );
+  });
+});
+
+describe("imageContentError", () => {
+  it.each(["image/jpeg", "image/png", "image/webp"])(
+    "accepts a file that really is %s",
+    async (type) => {
+      expect(await imageContentError(imageFile("photo", type))).toBeNull();
+    },
+  );
+
+  it("refuses an iPhone HEIC named .jpeg", async () => {
+    const file = imageFile(
+      "drawing.jpeg",
+      "image/jpeg",
+      1024,
+      IMAGE_BYTES.heic,
+    );
+
+    expect(await imageContentError(file)).toBe(
+      "This file isn't really a jpg, png or webp. Save it as a JPEG and try again.",
+    );
+  });
+
+  it("refuses a file whose bytes can't be read", async () => {
+    const file = imageFile("cloud.jpg");
+    file.slice = () => ({
+      arrayBuffer: () => Promise.reject(new Error("NotReadableError")),
+    });
+
+    expect(await imageContentError(file)).toBe(
+      "This file can't be read as an image.",
     );
   });
 });
