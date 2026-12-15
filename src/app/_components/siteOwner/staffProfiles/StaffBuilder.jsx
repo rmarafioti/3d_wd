@@ -148,7 +148,9 @@ export default function StaffBuilder({
   // crops scaled, into the form too, before any upload error is thrown, so a retry uploads only
   // the rest.
   async function uploadNewFiles() {
-    const picked = members.flatMap(memberUploads);
+    const picked = members.flatMap((member) =>
+      memberUploads(member, member.name.trim()),
+    );
     if (picked.length === 0) return members;
     const { storedBySrc, error } = await uploadPicked(
       { websiteId, kind: "staffProfile" },

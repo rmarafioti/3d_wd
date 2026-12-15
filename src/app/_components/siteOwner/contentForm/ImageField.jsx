@@ -8,6 +8,8 @@ import Image from "next/image";
 import CharacterCount from "../../fields/CharacterCount";
 import FieldLabel from "../../fields/FieldLabel";
 import {
+  UNREADABLE_IMAGE_MESSAGE,
+  imageContentError,
   imageFileError,
   isBlank,
   validateImage,
@@ -16,7 +18,6 @@ import { releaseObjectUrl } from "../../../_lib/objectUrls";
 
 import styles from "../../../_styling/postForm.module.css";
 
-const UNREADABLE_MESSAGE = "This file can't be read as an image.";
 const ALT_TEXT_NOTE = "Alt text is required to insert the image.";
 
 // Picks one image's server messages out of error.fields by its path prefix:
@@ -38,7 +39,7 @@ export default function ImageField({ value, onPatch, serverErrors }) {
   const loadingUrl = useRef(null);
   const errors = validateImage(value);
 
-  function handleFileChange(event) {
+  async function handleFileChange(event) {
     const input = event.target;
     const file = input.files[0];
     if (!file) return;
@@ -55,6 +56,17 @@ export default function ImageField({ value, onPatch, serverErrors }) {
     const url = URL.createObjectURL(file);
     loadingUrl.current = url;
 
+    // A browser may draw a file it can't upload (Safari shows a HEIC named ".jpeg"), so the
+    // file's bytes are checked before it is shown.
+    const contentError = await imageContentError(file);
+    if (loadingUrl.current !== url) return;
+    if (contentError) {
+      loadingUrl.current = null;
+      releaseObjectUrl(url);
+      setFileError(contentError);
+      return;
+    }
+
     const image = new window.Image();
     image.onload = () => {
       if (loadingUrl.current !== url) return;
@@ -70,7 +82,7 @@ export default function ImageField({ value, onPatch, serverErrors }) {
       if (loadingUrl.current !== url) return;
       loadingUrl.current = null;
       releaseObjectUrl(url);
-      setFileError(UNREADABLE_MESSAGE);
+      setFileError(UNREADABLE_IMAGE_MESSAGE);
     };
     image.src = url;
   }

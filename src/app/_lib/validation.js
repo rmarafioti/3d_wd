@@ -2,6 +2,7 @@
 // Every check trims first, so a field holding only spaces counts as empty.
 
 import { findLinks } from "./postFormatting";
+import { readImageFormat } from "./imageFormat";
 import { toPublishAt } from "./publishAt";
 import { POST_FIELDS } from "./postFields";
 import { toPostSlug } from "./postSlug";
@@ -14,6 +15,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // to accept only these formats, and the frontend checks the size before uploading.
 const IMAGE_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_FILE_BYTES = 10 * 1024 * 1024;
+// Exported so ImageField shows the same words when the browser can't draw a picked file.
+export const UNREADABLE_IMAGE_MESSAGE = "This file can't be read as an image.";
+const DISGUISED_IMAGE_MESSAGE =
+  "This file isn't really a jpg, png or webp. Save it as a JPEG and try again.";
 // Paragraph link messages, word for word from docs/api.md → Paragraph formatting.
 const LINK_URL_MESSAGE = "Each link must be a valid URL starting with https://";
 const LINK_TEXT_REQUIRED_MESSAGE = "Each link needs link text.";
@@ -81,6 +86,19 @@ export function imageFileError(file) {
   if (file.size > MAX_IMAGE_FILE_BYTES)
     return "Images must be 10 MB or smaller.";
   return null;
+}
+
+// The formats a picked file's bytes may hold: the same three as IMAGE_FILE_TYPES.
+const IMAGE_FORMATS = ["jpeg", "png", "webp"];
+
+// The check imageFileError can't make: a file's type comes from its name, so an iPhone's HEIC
+// saved as ".jpeg" passes it, then fails at Submit. Reads the file's first bytes; a file that
+// can't be read at all (a photo still in the cloud) is refused too. Resolves to a message, or
+// null for a real jpg, png or webp.
+export async function imageContentError(file) {
+  const format = await readImageFormat(file);
+  if (format === "unreadable") return UNREADABLE_IMAGE_MESSAGE;
+  return IMAGE_FORMATS.includes(format) ? null : DISGUISED_IMAGE_MESSAGE;
 }
 
 // Validates one image element (the Add / Edit image dialog's Insert). Returns

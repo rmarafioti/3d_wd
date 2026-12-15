@@ -423,9 +423,12 @@ export default function PostForm({
     const newImages = body.filter((element) => element.file);
     if (newImages.length === 0) return body;
 
+    // Each named as screen readers name its toolbar row ("image 2"), so an upload error can say
+    // which failed.
+    const names = elementNames(body);
     const { storedBySrc, error } = await uploadPicked(
       { websiteId, kind: "post" },
-      newImages,
+      body.map((element, index) => ({ ...element, name: names[index] })),
       setProgress,
     );
 

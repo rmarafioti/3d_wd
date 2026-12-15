@@ -227,3 +227,12 @@
 .receivedAuthor {
   background-color: lightblue;
 }
+
+@media (max-width: 667px) {
+  /* A row's pill, title, read count and date don't fit on one phone line, and spilled under the ⋮
+     beside it: they wrap onto a second line instead, inside the row's own width. */
+  .itemRow {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}

@@ -267,9 +267,26 @@ export function stubObjectUrls() {
   return { revokeObjectURL };
 }
 
-// A picked file of the given type and size in bytes (the bytes themselves are never read).
-export function imageFile(name, type = "image/jpeg", size = 1024) {
-  const file = new File(["x"], name, { type });
+// The first bytes of each format, for files whose bytes are read (validation's imageContentError).
+export const IMAGE_BYTES = {
+  "image/jpeg": [0xff, 0xd8, 0xff, 0xe0],
+  "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  "image/webp": [..."RIFF\0\0\0\0WEBP"].map((char) => char.charCodeAt(0)),
+  // An iPhone's HEIC: an "ftyp" box naming the "heic" brand.
+  heic: [0, 0, 0, 0x18, ..."ftypheic"].map((byte) =>
+    typeof byte === "string" ? byte.charCodeAt(0) : byte,
+  ),
+};
+
+// A picked file of the given type and size in bytes. It starts with its type's real bytes, or
+// the `bytes` given (a file named as one format holding another).
+export function imageFile(
+  name,
+  type = "image/jpeg",
+  size = 1024,
+  bytes = IMAGE_BYTES[type] ?? [0],
+) {
+  const file = new File([new Uint8Array(bytes)], name, { type });
   Object.defineProperty(file, "size", { value: size });
   return file;
 }

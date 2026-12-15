@@ -7,6 +7,8 @@ import { ApiError } from "./apiFetch";
 // Default integrations left out: breadcrumbs, which would hold console output and clicked or typed
 // elements, and the session pings sent on every page load.
 const LEFT_OUT_INTEGRATIONS = ["Breadcrumbs", "BrowserSession"];
+// Sentry keeps a tag value only up to 200 characters.
+const MAX_TAG_LENGTH = 200;
 
 // The last layer before an event leaves: drops an ApiError, keeps the page's path without its
 // query string, and drops anything a user sent or the SDK gathered around the error. An ApiError
@@ -60,16 +62,28 @@ export function reportError(error) {
   if (Sentry.isInitialized()) Sentry.captureException(error);
 }
 
-// Reports a Submit whose image uploads failed after their retries: how many of how many, and why
-// (e.g. "network", "status 503"). Never the file, its name or the upload URL and fields. The one
-// fixed message groups every upload failure as one Sentry issue.
-export function reportUploadFailure({ failed, total, reasons }) {
+// Reports a Submit whose image uploads failed after their retries: how many of how many, why
+// ("network (offline)", "status 400: Invalid image file", Cloudinary's message cut short), and
+// each failed file's place in the batch, real format and size. Never the file, its name or the
+// upload URL and fields. The one fixed message groups every upload failure as one Sentry issue.
+export function reportUploadFailure({
+  failed,
+  total,
+  reasons,
+  positions,
+  formats,
+  sizes,
+}) {
   if (!Sentry.isInitialized()) return;
+  const list = (values) => values.join(", ").slice(0, MAX_TAG_LENGTH);
   Sentry.captureException(new Error("Image upload failed"), {
     tags: {
       uploadFailed: failed,
       uploadTotal: total,
-      uploadFailure: reasons.join(", "),
+      uploadFailure: list(reasons),
+      uploadFailedImages: list(positions),
+      uploadFormat: list(formats),
+      uploadSize: list(sizes),
     },
   });
 }
