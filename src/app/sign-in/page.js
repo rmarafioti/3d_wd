@@ -9,6 +9,9 @@ import landing from "../_styling/landing.module.css";
 import styles from "../_styling/signIn.module.css";
 import fade from "../_styling/pageFade.module.css";
 
+// Not for search: kept out of results, though crawlers may read it (robots.js).
+export const metadata = { robots: { index: false } };
+
 export default async function SignInPage({ searchParams }) {
   const params = await searchParams;
 

@@ -40,11 +40,12 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    // Every page, but not the API, Next's static files and images, the site's icons and link
-    // preview image, or prefetches (a prefetch fetches no document, so it needs no policy).
+    // Every page, but not the API, Next's static files and images, the site's icons, link
+    // preview image, robots.txt and sitemap, or prefetches (a prefetch fetches no document, so it
+    // needs no policy).
     {
       source:
-        "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|opengraph-image).*)",
+        "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|opengraph-image|robots.txt|sitemap.xml).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

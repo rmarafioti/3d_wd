@@ -122,6 +122,19 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // The one raw HTML: the landing page's JSON-LD, data written in that file, never user content.
+    // Every other syntax rule still holds there.
+    files: ["src/app/_components/landing/StructuredData.jsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...NO_SYNTAX.filter(
+          ({ selector }) => !selector.includes("dangerouslySetInnerHTML"),
+        ),
+      ],
+    },
+  },
+  {
     files: ["src/app/_lib/sentry.js"],
     rules: { "no-restricted-imports": "off" },
   },
