@@ -70,7 +70,7 @@ export default function CredentialRevealModal({
           {copied ? "Copied" : "Copy all"}
         </button>
 
-        <button type="button" onClick={handleClose} className="actionButton">
+        <button type="button" onClick={handleClose}>
           Close
         </button>
       </div>

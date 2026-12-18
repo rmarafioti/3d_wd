@@ -96,6 +96,18 @@ export function shapeOf(crop) {
   );
 }
 
+// The first mobile crop in the images' order, which sets their shape, or null before there is one.
+function firstMobileCrop(images) {
+  return images.find((image) => image.mobileCrop)?.mobileCrop ?? null;
+}
+
+// The images' mobile shape: the MOBILE_SHAPES entry of their first mobile crop, or null before
+// there is one.
+export function mobileShapeOf(images) {
+  const crop = firstMobileCrop(images);
+  return crop ? shapeOf(crop) : null;
+}
+
 // What the gallery's other images (all but the one keyed excludeKey) ask of one image's crops:
 // a thumbnail crop when any of them has one, a mobile crop when any of them has one, and then the
 // first of their mobile crops as the shape to match (mobileReference) and its MOBILE_SHAPES entry
@@ -103,13 +115,12 @@ export function shapeOf(crop) {
 // crop.
 export function cropRules(images, excludeKey) {
   const others = images.filter((image) => image.key !== excludeKey);
-  const mobileReference =
-    others.find((image) => image.mobileCrop)?.mobileCrop ?? null;
+  const mobileReference = firstMobileCrop(others);
   return {
     thumbnailRequired: others.some((image) => image.thumbnailCrop),
     mobileRequired: Boolean(mobileReference),
     mobileReference,
-    mobileShape: mobileReference ? shapeOf(mobileReference) : null,
+    mobileShape: mobileShapeOf(others),
   };
 }
 
@@ -133,8 +144,7 @@ export function imageCropIssues(image, rules) {
 // the one marked.
 export function cropIssues(images) {
   const hasThumbnail = images.some((image) => image.thumbnailCrop);
-  const firstMobile =
-    images.find((image) => image.mobileCrop)?.mobileCrop ?? null;
+  const firstMobile = firstMobileCrop(images);
   const messages = new Set();
   const rows = {};
   for (const image of images) {

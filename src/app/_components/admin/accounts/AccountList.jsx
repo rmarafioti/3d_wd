@@ -24,8 +24,8 @@ function yesNo(value) {
 }
 
 // The site owner's request note, shown as "Placement note" right under the Placement pill it
-// explains: where on their website something goes, once sent, the posts' (their ability's) or one
-// gallery's. Line breaks kept. A term and its value, so it goes inside a <dl>.
+// explains: where on their website something goes, once sent, the posts' or staff profiles' (their
+// ability's) or one gallery's. Line breaks kept. A term and its value, so it goes inside a <dl>.
 function RequestNote({ note }) {
   if (!note) return null;
   return (
@@ -209,7 +209,7 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                     dropdown. Staff Profiles also show the shape every photo is cropped to. */}
                 {kind !== "galleries" &&
                   (ability.requestNote || ability.frame) && (
-                    <dl className={styles.postsNote}>
+                    <dl className={styles.abilityNote}>
                       {ability.frame && (
                         <div className={styles.itemRow}>
                           <dt className={styles.key}>Photo shape:</dt>
@@ -229,9 +229,7 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                   />
                 )}
                 {kind === "staffProfiles" && (
-                  <StaffProfileItems
-                    staffProfiles={website.staffProfiles ?? []}
-                  />
+                  <StaffProfileItems staffProfiles={website.staffProfiles} />
                 )}
               </details>
             </li>
@@ -243,9 +241,10 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
 }
 
 // The API lists accounts, each with its websites, but a website can have more than one site owner,
-// so the list is by website: each website once, with the accounts linked to it, sorted by name.
-// Its abilities, posts and galleries are the website's, the same on every account that has it, so
-// the first account's copy is used. An account with no website isn't listed: it doesn't count yet.
+// so the list is by website: each website once, with the accounts linked to it, sorted by name. Its
+// abilities, posts, galleries and staff profiles are the website's, the same on every account that
+// has it, so the first account's copy is used. An account with no website isn't listed: it doesn't
+// count yet.
 function websitesWithOwners(accounts) {
   const byId = new Map();
   for (const account of accounts) {

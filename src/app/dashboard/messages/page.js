@@ -7,7 +7,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GoTriangleRight } from "react-icons/go";
-import { useMailbox, mailboxItemKey } from "../../_hooks/useMailbox";
+import {
+  useMailbox,
+  mailboxItemKey,
+  mailItemName,
+} from "../../_hooks/useMailbox";
+import { MESSAGES_BY_ROLE } from "../../_lib/roles";
 import { useSelection } from "../../_hooks/useSelection";
 import { formatMailTime } from "../../_lib/mailTime";
 import { useInboxActions } from "../../_hooks/useInboxActions";
@@ -63,12 +68,12 @@ export default function SiteOwnerMessagesPage() {
 
   function handleStarted(thread) {
     setStarting(false);
-    router.push(`/dashboard/messages/${thread.id}`);
+    router.push(`${MESSAGES_BY_ROLE.site_owner}/${thread.id}`);
   }
 
   function itemHeading(item) {
     const unread = isUnread(item);
-    const name = item.type === "update" ? item.title : item.subject;
+    const name = mailItemName(item);
     return (
       <>
         <Pill label={item.type} tone={MAIL_TONE[item.type]} />
@@ -103,7 +108,7 @@ export default function SiteOwnerMessagesPage() {
               <span className={styles.selectCell}>
                 <input
                   type="checkbox"
-                  aria-label={`Select ${item.type === "update" ? item.title : item.subject}`}
+                  aria-label={`Select ${mailItemName(item)}`}
                   checked={selection.isSelected(item)}
                   onChange={() => selection.toggle(item)}
                 />
@@ -121,7 +126,7 @@ export default function SiteOwnerMessagesPage() {
                 </details>
               ) : (
                 <Link
-                  href={`/dashboard/messages/${item.id}`}
+                  href={`${MESSAGES_BY_ROLE.site_owner}/${item.id}`}
                   className={`${styles.itemRow} ${styles.controlRowItem}`}
                 >
                   {itemHeading(item)}

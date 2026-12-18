@@ -24,7 +24,9 @@ const ACCOUNT = {
   role: "site_owner",
   active: true,
   createdAt: "2026-10-01T00:00:00.000Z",
-  websites: [{ ...STEVIE, abilities: [], posts: [], galleries: [] }],
+  websites: [
+    { ...STEVIE, abilities: [], posts: [], galleries: [], staffProfiles: [] },
+  ],
 };
 
 function renderAside() {
@@ -261,7 +263,15 @@ describe("AccountsAside", () => {
     };
     const withAbility = (ability) => ({
       ...ACCOUNT,
-      websites: [{ ...STEVIE, abilities: [ability], posts: [], galleries: [] }],
+      websites: [
+        {
+          ...STEVIE,
+          abilities: [ability],
+          posts: [],
+          galleries: [],
+          staffProfiles: [],
+        },
+      ],
     });
 
     // Opens the aside and the website's disclosure, then switches the ability live.
@@ -370,6 +380,7 @@ describe("AccountsAside", () => {
           abilities: [LIVE_GALLERIES],
           posts: [],
           galleries: [gallery],
+          staffProfiles: [],
         },
       ],
     });

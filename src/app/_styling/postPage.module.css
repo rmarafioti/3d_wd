@@ -1,5 +1,5 @@
-/* The post and gallery pages. A long unspaced word, URL, slug or caption wraps rather than running
-   past the screen's edge. */
+/* The post, gallery and staff profile pages. A long unspaced word, URL, slug or caption wraps
+   rather than running past the screen's edge. */
 .postPage {
   display: flex;
   flex-direction: column;
@@ -101,7 +101,8 @@ its height follows its stored proportions. */
   font-weight: 600;
 }
 
-/* The gallery page's images take the page's full width, so two fit side by side. */
+/* The gallery page's images, and a staff profile's portfolio, take the page's full width, so two
+   fit side by side. */
 .imagesSection {
   width: 100%;
   margin-bottom: 1rem;

@@ -11,8 +11,8 @@
   margin-bottom: 0.5rem;
 }
 
-/* "Posts" and "Galleries", each over its table, with space from the table above. */
-/* Room above each section (Posts, Galleries, Staff Profiles), so one doesn't crowd the last. */
+/* "Posts", "Galleries" and "Staff Profiles", each over its table, with room above so one section
+   doesn't crowd the last. */
 .tableHeader {
   margin: 2rem 0rem 0.5rem 0rem;
 }
@@ -39,7 +39,7 @@
   margin-top: 0.5rem;
 }
 
-/* The posts' placement, under "Posts" and above their table. */
+/* The posts' or staff profiles' placement, under their heading and above their table. */
 .placementRow {
   display: flex;
   align-items: center;
@@ -113,16 +113,6 @@
   overflow-wrap: anywhere;
 }
 
-/* For screen readers only: the menu column's heading. */
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* At phone width the table is the screen's width less a 1rem gutter each side; the other columns
    keep their contents' widths and the names wrap in the space left. */
 @media (max-width: 667px) {
@@ -130,13 +120,9 @@
     width: calc(100vw - 2rem);
   }
 
-  .table {
-    width: 100%;
-  }
-
-  /* The post and gallery tables turn on their side: a block per row, its column names down the
-     left (each cell's data-label) and its values on the right, so neither is wider than the
-     screen. The header row's names are the left-hand keys, so it is hidden. */
+  /* The post, gallery and staff profile tables turn on their side: a block per row, its column
+     names down the left (each cell's data-label) and its values on the right, so neither is wider
+     than the screen. The header row's names are the left-hand keys, so it is hidden. */
   .stackedTable thead {
     display: none;
   }

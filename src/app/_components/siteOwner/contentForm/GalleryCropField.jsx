@@ -43,7 +43,8 @@ export default function GalleryCropField({
   serverErrors,
 }) {
   // The CROPS entry whose dialog is open, or null. It is the only state here: each crop goes back to
-  // GalleryForm's working copy through onPatch, so the image's Cancel still drops it.
+  // the form's working copy (a gallery's or a portfolio's) through onPatch, so the image's Cancel
+  // still drops it.
   const [cropping, setCropping] = useState(null);
   const hasImage = !isBlank(image.src);
 

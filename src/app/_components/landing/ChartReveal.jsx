@@ -4,13 +4,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "../../_lib/landingSections";
+import {
+  OBSERVER_OPTIONS,
+  prefersReducedMotion,
+} from "../../_lib/landingSections";
 
 import styles from "../../_styling/costChart.module.css";
-
-// The chart counts as in view once it reaches the middle 40% of the screen, as a section does, so
-// the bars grow where the visitor is looking.
-const OBSERVER_OPTIONS = { rootMargin: "-30% 0px -30% 0px" };
 
 export default function ChartReveal({ className, children }) {
   const boxRef = useRef(null);

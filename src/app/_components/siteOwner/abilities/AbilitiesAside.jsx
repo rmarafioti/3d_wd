@@ -9,6 +9,7 @@ import { useAbilities } from "../../../_hooks/useAbilities";
 import {
   ABILITY_KINDS,
   ABILITY_PILL_TONES,
+  abilityLabel,
   abilityPillLabel,
   abilityRequestCopy,
   findAbility,
@@ -40,11 +41,8 @@ function restoreByDate() {
 
 // Remove's confirmation: what goes with the ability, and until when adding it back restores it.
 function removeMessage(kind) {
-  const [items, label] =
-    kind === "staffProfiles"
-      ? ["staff profiles", "Staff Profiles"]
-      : ["galleries", "Photo Galleries"];
-  return `Your ${items} will be hidden now and deleted for good after ${RESTORE_DAYS} days. Add ${label} again before ${restoreByDate()} to get them back.`;
+  const items = kind === "staffProfiles" ? "staff profiles" : "galleries";
+  return `Your ${items} will be hidden now and deleted for good after ${RESTORE_DAYS} days. Add ${abilityLabel(kind)} again before ${restoreByDate()} to get them back.`;
 }
 
 export default function AbilitiesAside({ websites, onChange }) {

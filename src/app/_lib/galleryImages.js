@@ -1,5 +1,5 @@
 // galleryImages: a list of gallery-shaped images (a gallery's images, a staff profile's portfolio)
-// in the form: its form values, its payload, a move, the upload swap and a new mobile shape.
+// in the form: its form values, its payload, the upload swap and a new mobile shape.
 
 import { optional } from "./validation";
 import { reshapeCrop, scaleCrop } from "./crops";
@@ -45,14 +45,6 @@ export function toImagePayload(image) {
     thumbnailCrop: image.thumbnailCrop ?? null,
     mobileCrop: image.mobileCrop ?? null,
   };
-}
-
-// The list with the item at index moved by offset (-1 up, 1 down).
-export function moveItem(list, index, offset) {
-  const next = [...list];
-  const [item] = next.splice(index, 1);
-  next.splice(index + offset, 0, item);
-  return next;
 }
 
 // An image after Submit's upload (storedBySrc: uploadPicked's map from a picked file's src to its

@@ -25,12 +25,12 @@ Don't run it to fix something, in the middle of other work, or on a branch with 
 
 ## 2. Arguments
 
-| Argument | Mode        | Files reviewed in steps 1–5 and 8                                                                                            |
-| -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `full`   | full        | every file in the Scope                                                                                                      |
-| `<sha>`  | incremental | the Scope files changed in `<sha>..origin/main`                                                                              |
-| `diff`   | diff        | the Scope files changed in `origin/main...HEAD`, plus uncommitted                                                            |
-| none     | —           | ask Rich for the end commit of the last frontend row in the Code Sweep Tracker sheet (or `full`), then stop until he answers |
+| Argument | Mode        | Files reviewed in steps 1–5 and 8                                                                                                                                      |
+| -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `full`   | full        | every file in the Scope                                                                                                                                                |
+| `<sha>`  | incremental | the Scope files changed in `<sha>..origin/main`                                                                                                                        |
+| `diff`   | diff        | the Scope files changed in `origin/main...HEAD`, plus uncommitted                                                                                                      |
+| none     | —           | ask Rich for the end commit of the last frontend row whose Reviewed is a commit range (`a..b`) in the Code Sweep Tracker sheet (or `full`), then stop until he answers |
 
 The first sweep ever is `full`. Steps 6, 7 and 9 always cover the whole repo, whatever the mode: they are cheap, and they catch the drift between files that a diff can't show. In every mode, a changed file also brings in what it duplicates or makes dead elsewhere (a removed export's last caller, a copied helper's original, a CSS class whose last user was removed).
 
@@ -102,7 +102,7 @@ For each file, against `CLAUDE.md` → Code Style and Anti-Patterns → New styl
 - No nested ternaries in JSX; early returns over nested `if` / `else`.
 - No em dashes in user-facing strings: `npm run lint` refuses one in a string, a template or JSX text under `src/` (step 9). Read only for what lint can't see, such as a message built from a constant outside `src/`.
 
-- Styling: CSS Modules in `src/app/_styling/` imported as `styles`; classes only, never ids; camelCase class names; one rule per selector; the one phone breakpoint `@media (max-width: 667px)` at the end of the file (the one exception: the navbar's menu at `max-width: 1024px` in `navbar.module.css`); no new colours, fonts, shadows or animation beyond what the modules already use; every `:hover` rule inside `@media (hover: hover)`. `globals.css` holds only shared element rules plus `.actionButton`, `.fieldError` and `.dialogButtons`.
+- Styling: CSS Modules in `src/app/_styling/` imported as `styles`; classes only, never ids; camelCase class names; one rule per selector; the one phone breakpoint `@media (max-width: 667px)` at the end of the file (the one exception: the navbar's menu at `max-width: 1024px` in `navbar.module.css`); no new colours, fonts, shadows or animation beyond what the modules already use; every `:hover` rule inside `@media (hover: hover)`. `globals.css` holds only shared element rules plus `.actionButton`, `.fieldError`, `.dialogButtons` and `.visuallyHidden`.
 
   ```
   grep -rn -E '^\s*#[A-Za-z]' src --include='*.css'                                  # id selectors
@@ -131,6 +131,8 @@ Finding: a file that breaks a written rule, or two files doing the same thing tw
   for m in src/app/_styling/*.module.css; do b=$(basename $m); grep -oE '^\.[A-Za-z][A-Za-z0-9]*' $m | sed 's/^\.//' | sort -u | while read c; do grep -rl "$b" src --include='*.js' --include='*.jsx' | xargs grep -qE "[sS]tyles\.$c([^A-Za-z0-9_]|\$)" || echo "$b: $c"; done; done
   ```
 
+  A class picked by a variable (`Pill`'s `styles[tone]`) shows in this list though it is used: check those by hand.
+
 - Env vars: the names read in code against `.env.example` (`NODE_ENV` is Next's own and expected). A name in `.env.example` nothing reads, or one read but missing from it, is a finding.
 
   ```
@@ -157,7 +159,7 @@ Every comment in a reviewed file, against the code next to it, and each JS / JSX
 
 - **Architecture tree:** every path in `CLAUDE.md` → Project Architecture exists (`git ls-files`), with a true description. The tree lists folders and the files a rule is attached to, not every component or hook.
 - **Hooks:** each hook's header comment says truly what it fetches and which mutations it exposes, and the shared hook rules in `CLAUDE.md` → Patterns and Preferences are true of `src/app/_hooks/`.
-- **Flows:** the components, hooks and requests `docs/flows.md` names for each flow are the ones the code uses, and its user-facing strings appear word for word in the code. Check the messages in `src/app/_lib/validation.js`, `postFields.js` and `galleryFields.js`, and each message the UI hard-codes (the timeout, the upload failure, the empty states), against `docs/flows.md` and `docs/api.md`.
+- **Flows:** the components, hooks and requests `docs/flows.md` names for each flow are the ones the code uses, and its user-facing strings appear word for word in the code. Check the messages in `src/app/_lib/validation.js`, `postFields.js`, `galleryFields.js` and `staffProfileFields.js`, and each message the UI hard-codes (the timeout, the upload failure, the empty states), against `docs/flows.md` and `docs/api.md`.
 - **Scripts:** each script in `package.json` is named in `README.md`, `CLAUDE.md` or `docs/`.
 - **Env:** `.env.example`, the env table in `README.md` and `docs/deploy.md` §3 name the same variables.
 - **Progress:** `CLAUDE.md` → Current progress (Now, Next, Pending notes) is true of `main`, and lists no more than five entries (older ones are in `docs/history.md`, which isn't reviewed line by line).
@@ -169,11 +171,11 @@ Every comment in a reviewed file, against the code next to it, and each JS / JSX
   git -C ../3d_wd_backend show origin/main:docs/process.md | diff - docs/process.md
   ```
 
-  and `docs/api.md`'s `## API Contract` section against the same section of the backend's `docs/endpoints.md` at `origin/main`, each cut from its `## API Contract` heading to the next `## ` heading (the backend's file goes on with other sections; `<scratchpad>` is the session's scratchpad directory):
+  and `docs/api.md`'s `## API Contract` section against the same section of the backend's `docs/endpoints.md` at `origin/main`, each cut to the lines between its `## API Contract` heading and the next `## ` heading or the end of the file, both headings left out so the two sides match (the backend's file goes on with other sections; no `$` followed by a digit, which the skill's arguments would replace; `<scratchpad>` is the session's scratchpad directory):
 
   ```
-  git -C ../3d_wd_backend show origin/main:docs/endpoints.md | awk '/^## /{f=($0=="## API Contract")} f' > <scratchpad>/contract-backend.md
-  awk '/^## /{f=($0=="## API Contract")} f' docs/api.md | diff -B <scratchpad>/contract-backend.md -   # -B: the blank line before the backend's next heading
+  git -C ../3d_wd_backend show origin/main:docs/endpoints.md | sed -n '/^## API Contract$/,/^## /{/^## /!p;}' > <scratchpad>/contract-backend.md
+  sed -n '/^## API Contract$/,/^## /{/^## /!p;}' docs/api.md | diff -B <scratchpad>/contract-backend.md -   # -B: the blank line before the backend's next heading
   ```
 
   A difference is reported as a **doc** finding for the backend's Documentation Sync (`npm run check:sync` there), never fixed here first. No sibling folder: say so and go on.
@@ -193,7 +195,7 @@ One check per rule from `CLAUDE.md` (Role Ownership Check Rule, Anti-Patterns, P
 - Every data hook returns `{ data, loading, error }` plus its mutations; list hooks expose `refetch()`.
 - Paragraph markup is read only through `_lib/postFormatting.js`.
 - Dependencies: `package.json` adds no UI library beyond `react-icons` and `react-easy-crop`.
-- Destructive actions (Delete Post, Delete Gallery, cancelling a form with something to lose) go through `ConfirmDialog`; status switches don't, and `Toggle` never flips before the request succeeds.
+- Destructive actions (Delete Post, Delete Gallery, Delete Staff Profile, cancelling a form with something to lose) go through `ConfirmDialog`; status switches don't, and `Toggle` never flips before the request succeeds.
 
 Finding: each break, as a **bug**.
 
@@ -246,7 +248,7 @@ Findings are a list, most important first. A finding's type is **bug** (behaviou
 3. **Risky files** (`diff` mode): when the branch changes any of the files below, list each change to walk through with Rich, whatever the findings. The walkthrough is the last step before commit, once every cross-repo handoff is built and tested through the real frontend, so it covers the final code (items Rich already ok'd stand unless they change again). It happens in the session, one item at a time: the changed code; what it did before and does now, in plain words; what goes wrong if it's wrong; and which test covers it, or that none does. Rich's "ok" on each item is the sign-off, and nothing is committed until every item has one. The list is fixed:
    - **Auth and session handling:** `src/proxy.js`, `src/app/_lib/contentSecurityPolicy.js`, `src/app/_lib/apiFetch.js`, `src/app/_components/auth/`, `src/app/_context/AuthContext.jsx`, `src/app/_layout/DashboardLayout.jsx`, `src/app/_layout/AdminLayout.jsx`, and the `dashboard/` and `admin/` `layout.js`.
    - **API calls:** `src/app/_lib/apiFetch.js`, `src/app/_hooks/` and `src/app/_lib/uploadImages.js`.
-   - **Anything that renders client content:** `src/app/_lib/postFormatting.js`, `src/app/_components/formatting/`, and the post and gallery pages and previews.
+   - **Anything that renders client content:** `src/app/_lib/postFormatting.js`, `src/app/_components/formatting/`, and the post, gallery and staff profile pages and previews.
 4. **The tracker rows**, for `full`, `<sha>` and `diff` alike (a `diff` review's are held back and given to Rich after the merge, before `/clear`, so every outcome is final), as two tab-separated code blocks for the Code Sweep Tracker sheet's two tabs. **Sweeps** (Repo, Date, Reviewed, Results), one row per review:
 
 ```

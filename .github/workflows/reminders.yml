@@ -95,7 +95,7 @@ jobs:
               exit 0
             fi
             title="Code sweep, $(date -u +%Y-%m-%d)"
-            command='/code-sweep <the end commit of the last frontend row in the Code Sweep Tracker>'
+            command='/code-sweep <the end commit of the last frontend row whose Reviewed is a commit range (a..b) in the Code Sweep Tracker>'
           fi
           sed "s|{{COMMAND}}|$command|" .github/reminders/code-sweep.md > body.md
           .github/reminders/open.sh code-sweep "$title" body.md

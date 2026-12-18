@@ -3,6 +3,7 @@
 
 import { apiFetch } from "./apiFetch";
 import { readImageFormat } from "./imageFormat";
+import { releaseObjectUrl } from "./objectUrls";
 import { reportUploadFailure } from "./sentry";
 import { shrinkImage } from "./shrinkImage";
 
@@ -181,9 +182,10 @@ async function uploadImages(target, files, onProgress) {
 // file the File the site owner picked, and name what the form calls it ("image 3"), for the error.
 // Uploads the picked ones and returns { storedBySrc, error }: a Map from the object URL of each one
 // that uploaded to its stored { src, width, height }, and the UploadError naming the ones that
-// failed, or null. With nothing picked it signs nothing and reports
-// nothing. The form swaps the stored ones in itself, before showing the error, so a retry uploads
-// only the rest and the form can keep anything else on the image (a gallery scales its crops).
+// failed, or null. With nothing picked it signs nothing and reports nothing. Each uploaded image's
+// object URL is let go of; a failed one keeps its own for the retry. The form swaps the stored ones
+// in itself, before showing the error, so a retry uploads only the rest and the form can keep
+// anything else on the image (a gallery scales its crops).
 // target: what the images are for (see uploadImages).
 export async function uploadPicked(target, images, onProgress) {
   const picked = images.filter((image) => image.file);
@@ -195,7 +197,9 @@ export async function uploadPicked(target, images, onProgress) {
   );
   const storedBySrc = new Map();
   picked.forEach((image, index) => {
-    if (stored[index]) storedBySrc.set(image.src, stored[index]);
+    if (!stored[index]) return;
+    storedBySrc.set(image.src, stored[index]);
+    releaseObjectUrl(image.src);
   });
   const error =
     failedIndexes.length === 0

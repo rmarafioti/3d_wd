@@ -1,5 +1,5 @@
-// ContactForm: the landing page's contact form, the one client island on the static page: its
-// fields and checks, the messages under Submit, and the send (POST /api/contact).
+// ContactForm: the landing page's contact form, a client island on the static page: its fields and
+// checks, the messages under Submit, and the send (POST /api/contact), the page's one request.
 
 "use client";
 
@@ -197,7 +197,7 @@ export default function ContactForm() {
       <input
         type="text"
         name="contactCode"
-        className={styles.honeypot}
+        className="visuallyHidden"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"

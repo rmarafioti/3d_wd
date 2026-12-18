@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { useDeletedActions } from "../../_hooks/useDeletedActions";
+import { mailItemName } from "../../_hooks/useMailbox";
 import { failedMessage } from "../../_lib/bulkResults";
 import ConfirmDialog from "../dialogs/ConfirmDialog";
 
@@ -15,7 +16,7 @@ function toDeletedItem(item) {
   return {
     type: item.type === "message" ? "thread" : "update",
     id: item.id,
-    name: item.type === "message" ? item.subject : item.title,
+    name: mailItemName(item),
   };
 }
 

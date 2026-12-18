@@ -7,6 +7,7 @@ import { useState } from "react";
 import TextField from "../../inbox/TextField";
 import FormattedField from "../../formatting/FormattedField";
 import { validateUpdate } from "../../../_lib/validation";
+import { MAX_SUBJECT, MAX_UPDATE_BODY } from "../../../_lib/inboxFields";
 
 import styles from "../../../_styling/inbox.module.css";
 
@@ -67,7 +68,7 @@ export default function UpdateForm({
     <form onSubmit={handleSubmit} noValidate className={styles.form}>
       <TextField
         label="Title"
-        max={120}
+        max={MAX_SUBJECT}
         value={values.title}
         onChange={(value) => change("title", value)}
         onBlur={() => setTitleTouched(true)}
@@ -75,7 +76,7 @@ export default function UpdateForm({
       />
       <FormattedField
         label="Body"
-        max={10000}
+        max={MAX_UPDATE_BODY}
         value={values.body}
         onChange={(value) => change("body", value)}
         serverError={fieldErrors.body}

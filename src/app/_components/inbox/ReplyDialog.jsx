@@ -7,7 +7,8 @@ import { useId, useState } from "react";
 import { useModalDialog } from "../../_hooks/useModalDialog";
 import DialogCloseButton from "../dialogs/DialogCloseButton";
 import FormattedField from "../formatting/FormattedField";
-import { formattedTextError } from "../../_lib/validation";
+import { validateReply } from "../../_lib/validation";
+import { MAX_MESSAGE } from "../../_lib/inboxFields";
 
 import styles from "../../_styling/inbox.module.css";
 
@@ -29,7 +30,7 @@ export default function ReplyDialog({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
 
-  const messageError = formattedTextError(message, "Message", 5000);
+  const messageError = validateReply({ message }).message;
   const isFull = error?.status === THREAD_FULL_STATUS;
 
   async function handleSubmit(event) {
@@ -63,7 +64,7 @@ export default function ReplyDialog({
       <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <FormattedField
           label="Message"
-          max={5000}
+          max={MAX_MESSAGE}
           value={message}
           onChange={setMessage}
           serverError={error?.fields?.message}

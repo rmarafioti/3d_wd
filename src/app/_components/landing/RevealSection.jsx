@@ -4,13 +4,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "../../_lib/landingSections";
+import {
+  OBSERVER_OPTIONS,
+  prefersReducedMotion,
+} from "../../_lib/landingSections";
 
 import styles from "../../_styling/landing.module.css";
-
-// A section counts as in view once it reaches the middle 40% of the screen, so it fades in once
-// it is well in sight rather than at the screen's very edge.
-const OBSERVER_OPTIONS = { rootMargin: "-30% 0px -30% 0px" };
 
 export default function RevealSection({ id, className, children }) {
   const sectionRef = useRef(null);

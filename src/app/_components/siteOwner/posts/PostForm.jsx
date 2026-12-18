@@ -17,7 +17,10 @@ import { releaseObjectUrl } from "../../../_lib/objectUrls";
 import CharacterCount from "../../fields/CharacterCount";
 import FieldLabel from "../../fields/FieldLabel";
 import ConfirmDialog from "../../dialogs/ConfirmDialog";
-import StatusSection from "../contentForm/StatusSection";
+import WebsiteSelect from "../contentForm/WebsiteSelect";
+import StatusSection, {
+  PublishDateSection,
+} from "../contentForm/StatusSection";
 import MessageDialog from "../../dialogs/MessageDialog";
 import SubmitProgressDialog from "../contentForm/SubmitProgressDialog";
 import PublishDateField from "../contentForm/PublishDateField";
@@ -30,6 +33,7 @@ import {
   validatePublishAt,
 } from "../../../_lib/validation";
 import { uploadPicked } from "../../../_lib/uploadImages";
+import { moveItem } from "../../../_lib/lists";
 import { withoutFieldErrors } from "../../../_lib/serverErrors";
 import {
   elementNames,
@@ -383,12 +387,10 @@ export default function PostForm({
 
   // offset is -1 (up) or 1 (down); the toolbar only offers a move the element can make.
   function moveElement(index, offset) {
-    updatePost((current) => {
-      const next = [...current.body];
-      const [element] = next.splice(index, 1);
-      next.splice(index + offset, 0, element);
-      return { ...current, body: next };
-    });
+    updatePost((current) => ({
+      ...current,
+      body: moveItem(current.body, index, offset),
+    }));
     clearItemErrors();
   }
 
@@ -438,9 +440,6 @@ export default function PostForm({
       const { file: _file, ...rest } = element;
       return { ...rest, ...image };
     }
-    newImages
-      .filter((element) => storedBySrc.has(element.src))
-      .forEach(releaseImage);
     setValues((current) => ({ ...current, body: current.body.map(swap) }));
     if (error) throw error;
     return body.map(swap);
@@ -490,26 +489,14 @@ export default function PostForm({
         onCancel={requestCancel}
       >
         {websites.length > 1 && (
-          <section className={styles.websiteSection}>
-            <label htmlFor="post-website">Website</label>
-            <select
-              id="post-website"
-              value={websiteId}
-              onChange={(e) => setWebsiteId(e.target.value)}
-              onBlur={() => touch("websiteId")}
-              className={styles.websiteDropdown}
-            >
-              <option value="">Choose a website</option>
-              {websites.map((website) => (
-                <option key={website.id} value={website.id}>
-                  {website.websiteName}
-                </option>
-              ))}
-            </select>
-            {messageFor("websiteId") && (
-              <p className="fieldError">{messageFor("websiteId")}</p>
-            )}
-          </section>
+          <WebsiteSelect
+            id="post-website"
+            websites={websites}
+            value={websiteId}
+            onChange={setWebsiteId}
+            onBlur={() => touch("websiteId")}
+            message={messageFor("websiteId")}
+          />
         )}
         <PostField
           field="postName"
@@ -605,10 +592,7 @@ export default function PostForm({
               </StatusSection>
             )}
             {!isCreate && isDraft && (
-              <div className={styles.statusSection}>
-                <p className={styles.statusHeader}>Publish date</p>
-                {renderPublishDate()}
-              </div>
+              <PublishDateSection>{renderPublishDate()}</PublishDateSection>
             )}
             <button
               type="button"

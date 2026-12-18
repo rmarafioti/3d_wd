@@ -121,13 +121,20 @@ describe("StaffBuilder", () => {
     ]);
   });
 
-  it("lists the members read only, and stops adding at 5", async () => {
+  it("lists a member read only, with no ⋮ menu", async () => {
     const { user } = renderBuilder();
+
     await addMember(user, "M1");
 
+    expect(staffRows()).toEqual(["M1"]);
     expect(
       screen.queryByRole("button", { name: "Actions for M1" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("stops adding at 5 members, saying more can be added once the staff is saved", async () => {
+    const { user } = renderBuilder();
+    await addMember(user, "M1");
 
     for (const n of [2, 3, 4, 5]) {
       await user.click(button("+ Add member"));
@@ -167,6 +174,7 @@ describe("StaffBuilder", () => {
     const { user, onClose } = renderBuilder();
 
     await user.click(button("Cancel"));
+
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -182,16 +190,25 @@ describe("StaffBuilder", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("asks before leaving a later new member with anything entered, and leaves an empty one at once", async () => {
+  it("leaves an empty later new member at once, keeping the staff as it was", async () => {
     const { user } = renderBuilder();
     await addMember(user, "Jess");
-
     await user.click(button("+ Add member"));
-    await user.click(button("Cancel"));
-    expect(staffRows()).toEqual(["Jess"]);
 
+    await user.click(button("Cancel"));
+
+    expect(
+      screen.queryByRole("button", { name: "Yes, cancel" }),
+    ).not.toBeInTheDocument();
+    expect(staffRows()).toEqual(["Jess"]);
+  });
+
+  it("asks before leaving a later new member with a name entered, and leaves it once confirmed", async () => {
+    const { user } = renderBuilder();
+    await addMember(user, "Jess");
     await user.click(button("+ Add member"));
     await user.type(screen.getByLabelText("Name"), "Sam");
+
     await user.click(button("Cancel"));
     await user.click(button("Yes, cancel"));
 

@@ -35,6 +35,7 @@ const WEBSITE = {
   active: false,
   abilities: [POSTS_ABILITY, GALLERIES_ABILITY],
   posts: [{ id: "p1", postName: "Walk day", status: "draft" }],
+  staffProfiles: [],
   galleries: [
     {
       id: "g1",
@@ -148,16 +149,23 @@ describe("AccountList", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("lists a website shared by two site owners once, with both owners under it", () => {
-    const second = {
-      ...ACCOUNT,
-      id: "a2",
-      name: "Sam Owner",
-      email: "sam@example.com",
-    };
-    renderList([ACCOUNT, second]);
+  // A second site owner of the same website.
+  const SECOND_OWNER = {
+    ...ACCOUNT,
+    id: "a2",
+    name: "Sam Owner",
+    email: "sam@example.com",
+  };
+
+  it("lists a website shared by two site owners once", () => {
+    renderList([ACCOUNT, SECOND_OWNER]);
 
     expect(screen.getAllByText("Stevie The Dog")).toHaveLength(1);
+  });
+
+  it("shows both site owners under a website they share", () => {
+    renderList([ACCOUNT, SECOND_OWNER]);
+
     expect(screen.getByText("Richard Marafioti")).toBeInTheDocument();
     expect(screen.getByText("Sam Owner")).toBeInTheDocument();
   });
@@ -267,7 +275,10 @@ describe("AccountList", () => {
 
   it('shows "No posts yet." and "No galleries yet." for an ability without items', () => {
     renderList([
-      { ...ACCOUNT, websites: [{ ...WEBSITE, posts: [], galleries: [] }] },
+      {
+        ...ACCOUNT,
+        websites: [{ ...WEBSITE, posts: [], galleries: [], staffProfiles: [] }],
+      },
     ]);
 
     expect(screen.getByText("No posts yet.")).toBeInTheDocument();

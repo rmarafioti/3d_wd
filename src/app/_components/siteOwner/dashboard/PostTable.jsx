@@ -32,7 +32,7 @@ export default function PostTable({ posts, onStatusChange, onDelete }) {
           </th>
           {/* Named for screen readers; the ⋮ buttons need no visible heading. */}
           <th scope="col" className={styles.actionsColumn}>
-            <span className={styles.visuallyHidden}>Actions</span>
+            <span className="visuallyHidden">Actions</span>
           </th>
         </tr>
       </thead>

@@ -1,5 +1,5 @@
-/* The review view's toolbar (PostToolbar, GalleryToolbar): a list of the post's or gallery's
-   parts, then the status and Submit. The toolbar itself has no padding, so each row's line runs its
+/* The review view's toolbar (PostToolbar, GalleryToolbar, StaffProfileToolbar): a list of the
+   post's, gallery's or staff member's parts, then the status and Submit. The toolbar itself has no padding, so each row's line runs its
    full width; the rows, the heading, the messages and the footer each pad their own content 1rem
    in from either side. */
 .toolbar {
@@ -60,18 +60,18 @@
   border-left: 1px solid lightgray;
 }
 
-/* A row's backend message, and the body's, inset like the rows' content. */
 /* The note after a saved post's web address, on its row's line. */
 .readOnlyNote {
   color: grey;
 }
 
+/* A row's backend message, and the body's, inset like the rows' content. */
 .row > :global(.fieldError),
 .toolbar > :global(.fieldError) {
   padding: 0rem 1rem;
 }
 
-/* PostForm's status and Submit, inset like the rows; Submit spans the footer's width. */
+/* The form's status and Submit, inset like the rows; Submit spans the footer's width. */
 .footer {
   width: 100%;
   padding: 0rem 1rem;
@@ -81,8 +81,6 @@
   width: 100%;
 }
 
-/* A long name is cut off with an ellipsis rather than pushing the ⋮ out of the row. Block, not
-   flex: an ellipsis only applies to text in a block. */
 /* A row with a pill: its words, then the pill at the right against the ⋮ cell, on one line while
    both fit, the pill wrapping under the words only when they don't. */
 .rowStack {
@@ -97,6 +95,8 @@
   margin: 0rem 0.5rem 0rem auto;
 }
 
+/* A long name is cut off with an ellipsis rather than pushing the ⋮ out of the row. Block, not
+   flex: an ellipsis only applies to text in a block. */
 .rowLabel {
   align-self: center;
   min-width: 0;

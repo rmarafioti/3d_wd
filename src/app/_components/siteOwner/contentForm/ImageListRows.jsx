@@ -13,11 +13,6 @@ import { imageNames } from "../../../_lib/galleryFields";
 
 import styles from "../../../_styling/postToolbar.module.css";
 
-// field: the list's name in the backend's messages ("images", "portfolio"); cropIssues: the list's
-// crop issues (cropIssues in _lib/crops.js); keepOne: whether the only image can't be deleted (a
-// gallery needs one). onAddImage, when given (a staff profile's portfolio), makes the heading the
-// list's first row, like the toolbar's other rows: its pill and ⋮ offer Add until the list holds
-// maxImages, and the list's messages show under it.
 // The pill on a list's adding row: "add ?" while empty, then "add another {item}" (image, link),
 // and none at the limit.
 export function addPill(count, max, item) {
@@ -25,6 +20,11 @@ export function addPill(count, max, item) {
   return count === 0 ? "add ?" : `add another ${item}`;
 }
 
+// field: the list's name in the backend's messages ("images", "portfolio"); cropIssues: the list's
+// crop issues (cropIssues in _lib/crops.js); keepOne: whether the only image can't be deleted (a
+// gallery needs one). onAddImage, when given (a staff profile's portfolio), makes the heading the
+// list's first row, like the toolbar's other rows: its pill and ⋮ offer Add until the list holds
+// maxImages, and the list's messages show under it.
 export default function ImageListRows({
   heading,
   field,

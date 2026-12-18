@@ -11,20 +11,15 @@ import CropPreview from "../contentForm/CropPreview";
 import { serverErrorsFor } from "../contentForm/ImageField";
 import { isBlank } from "../../../_lib/validation";
 import {
-  EMAIL_TEXT_DEFAULT,
   MAX_LINKS,
   MAX_PORTFOLIO_IMAGES,
   OPTIONAL_STAFF_PROFILE_FIELDS,
   STAFF_PROFILE_FIELDS,
+  emailLinkText,
 } from "../../../_lib/staffProfileFields";
 
 import styles from "../../../_styling/postToolbar.module.css";
 import profileStyles from "../../../_styling/staffProfile.module.css";
-
-// The words an email link shows: the site owner's, or the default while blank.
-function linkText(emailText) {
-  return isBlank(emailText) ? EMAIL_TEXT_DEFAULT : emailText.trim();
-}
 
 export default function StaffProfileToolbar({
   member,
@@ -141,7 +136,7 @@ export default function StaffProfileToolbar({
               {isEmpty ? <b>{label}</b> : member[field].trim()}
               {/* The email's link shows these words on the website. */}
               {field === "email" && !isEmpty && (
-                <> ({linkText(member.emailText)})</>
+                <> ({emailLinkText(member.emailText)})</>
               )}
             </ToolbarRow>
           );
@@ -189,7 +184,7 @@ export default function StaffProfileToolbar({
         onEditMobileShape={onEditMobileShape}
       />
 
-      {/* What the form adds: Insert (Create Staff Profiles), or Status and Submit. */}
+      {/* What the form adds: Add staff member (Create Staff Profiles), or Status and Submit. */}
       <div className={styles.footer}>{children}</div>
     </section>
   );

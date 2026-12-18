@@ -4,6 +4,11 @@
 // The words an email link shows when its link text is blank (docs/api.md → Notes, emailText).
 export const EMAIL_TEXT_DEFAULT = "Contact me";
 
+// The words an email link shows: its own text, trimmed, or EMAIL_TEXT_DEFAULT when blank.
+export function emailLinkText(emailText) {
+  return (emailText ?? "").trim() || EMAIL_TEXT_DEFAULT;
+}
+
 // The limits match docs/api.md → Validation rules, written only here: validation.js reads them.
 export const STAFF_PROFILE_FIELDS = {
   name: {

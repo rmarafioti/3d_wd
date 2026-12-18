@@ -91,7 +91,7 @@ export function pendingRequest(websites) {
     if (abilityPending(website, "posts", website.posts)) {
       return { website, ability: findAbility(website, "posts") };
     }
-    if (abilityPending(website, "staffProfiles", website.staffProfiles ?? [])) {
+    if (abilityPending(website, "staffProfiles", website.staffProfiles)) {
       return { website, ability: findAbility(website, "staffProfiles") };
     }
     const gallery = website.galleries.find(
@@ -102,28 +102,22 @@ export function pendingRequest(websites) {
   return null;
 }
 
-// The request dialog's heading and message for a website's posts, shared by the first form (the
+// The request dialog's heading and message for content that goes in one place on a website
+// (noun: "posts", "staff profiles").
+function nounRequestCopy(website, noun) {
+  return {
+    heading: `Where should your ${noun} go?`,
+    message: `Tell us where on ${website.websiteName} you'd like them to appear. We'll send you a mockup to approve before they go live.`,
+  };
+}
+
+// The request copy for an ability's form (posts or staff profiles), shared by the first form (the
 // dashboard) and its edit (the Abilities aside), so both read the same.
-function postsRequestCopy(website) {
-  return {
-    heading: "Where should your posts go?",
-    message: `Tell us where on ${website.websiteName} you'd like them to appear. We'll send you a mockup to approve before they go live.`,
-  };
-}
-
-// The same for a website's staff profiles, which go in one place on the website, like posts.
-function staffProfilesRequestCopy(website) {
-  return {
-    heading: "Where should your staff profiles go?",
-    message: `Tell us where on ${website.websiteName} you'd like them to appear. We'll send you a mockup to approve before they go live.`,
-  };
-}
-
-// The request copy for an ability's form (posts or staff profiles).
 export function abilityRequestCopy(website, kind) {
-  return kind === "staffProfiles"
-    ? staffProfilesRequestCopy(website)
-    : postsRequestCopy(website);
+  return nounRequestCopy(
+    website,
+    kind === "staffProfiles" ? "staff profiles" : "posts",
+  );
 }
 
 // The same for one gallery, which has its own place on the website: the first form (the

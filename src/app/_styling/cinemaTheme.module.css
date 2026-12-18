@@ -1,9 +1,6 @@
-/* The public pages' text: the body copy, a step below the headings' near-white. */
-.cinema {
-  color: var(--bodyText);
-}
-
-/* The signed-in dashboards' text, the public pages' body copy, on the dark page. */
+/* The public pages' and the signed-in dashboards' text: the body copy, a step below the headings'
+   near-white, on the dark page. */
+.cinema,
 .cinemaShell {
   color: var(--bodyText);
 }
@@ -95,7 +92,6 @@
   /* The capital headings' tighter letters. */
   --headingTracking: -0.02em;
   --accent: var(--cinemaAccent);
-  --accentHover: var(--cinemaAccentHover);
   --accentText: var(--background);
   /* Keyboard focus rings in the accent, in place of the browser's blue. */
   --focusRing: 2px solid var(--accent);

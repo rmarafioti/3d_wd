@@ -22,9 +22,9 @@ import { findAbility } from "../../../_lib/abilities";
 import { SLUG_READ_ONLY_NOTE } from "../../../_lib/postFields";
 import { staffProfileToFormValues } from "../../../_lib/staffProfiles";
 import {
-  EMAIL_TEXT_DEFAULT,
   STAFF_PROFILE_PUBLISH_DATE_NOTE,
   deleteStaffProfileMessage,
+  emailLinkText,
 } from "../../../_lib/staffProfileFields";
 import { statusTone } from "../../../_lib/pillTones";
 
@@ -163,7 +163,7 @@ export default function StaffProfilePage() {
           {/* With the words its link shows on the website. */}
           <dd>
             {profile.email
-              ? `${profile.email} (${profile.emailText ?? EMAIL_TEXT_DEFAULT})`
+              ? `${profile.email} (${emailLinkText(profile.emailText)})`
               : "None"}
           </dd>
           <dt className={styles.key}>Links:</dt>

@@ -1,5 +1,5 @@
-// ImageField: one image's file picker (jpg, png or webp, at most 10 MB) and alt text, in the post
-// and gallery image dialogs. A picked file stays in the browser, shown from an object URL.
+// ImageField: one image's file picker (jpg, png or webp, at most 10 MB) and alt text, in the post,
+// gallery and portfolio image dialogs. A picked file stays in the browser, as an object URL.
 
 "use client";
 
@@ -15,6 +15,7 @@ import {
   validateImage,
 } from "../../../_lib/validation";
 import { releaseObjectUrl } from "../../../_lib/objectUrls";
+import { MAX_ALT_TEXT } from "../../../_lib/postFields";
 
 import styles from "../../../_styling/postForm.module.css";
 
@@ -51,7 +52,7 @@ export default function ImageField({ value, onPatch, serverErrors }) {
     if (error) return;
 
     // Only an object URL this field loaded is let go of here. The image it replaces may still be the
-    // post's or gallery's (the dialog can be cancelled), so the form lets go of that one.
+    // post's, gallery's or staff member's (the dialog can be cancelled), so the form lets go of it.
     releaseObjectUrl(loadingUrl.current);
     const url = URL.createObjectURL(file);
     loadingUrl.current = url;
@@ -95,6 +96,10 @@ export default function ImageField({ value, onPatch, serverErrors }) {
     altTextTouched && errors.altText && !showAltTextNote
       ? errors.altText
       : serverErrors.altText;
+  // The count, and the message while one shows, so screen readers hear both with the field.
+  const altTextDescribedBy = altTextMessage
+    ? `${id}-altTextCount ${id}-altTextError`
+    : `${id}-altTextCount`;
 
   return (
     <>
@@ -131,21 +136,25 @@ export default function ImageField({ value, onPatch, serverErrors }) {
           <CharacterCount
             id={`${id}-altTextCount`}
             value={value.altText}
-            max={200}
+            max={MAX_ALT_TEXT}
           />
         }
       />
       <input
         id={`${id}-altText`}
         type="text"
-        maxLength={200}
-        aria-describedby={`${id}-altTextCount`}
+        maxLength={MAX_ALT_TEXT}
+        aria-describedby={altTextDescribedBy}
         value={value.altText}
         onChange={(e) => onPatch({ altText: e.target.value })}
         onBlur={() => setAltTextTouched(true)}
         className={styles.input}
       />
-      {altTextMessage && <p className="fieldError">{altTextMessage}</p>}
+      {altTextMessage && (
+        <p id={`${id}-altTextError`} className="fieldError">
+          {altTextMessage}
+        </p>
+      )}
     </>
   );
 }

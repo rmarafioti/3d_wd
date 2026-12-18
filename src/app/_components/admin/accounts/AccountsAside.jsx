@@ -9,6 +9,7 @@ import { GoTriangleDown, GoTriangleRight } from "react-icons/go";
 import { useAdminData } from "../../../_hooks/useAdminData";
 import { useInboxActions } from "../../../_hooks/useInboxActions";
 import { abilityLabel } from "../../../_lib/abilities";
+import { MESSAGES_BY_ROLE } from "../../../_lib/roles";
 import AccountList from "./AccountList";
 import LinkWebsiteDialog from "./LinkWebsiteDialog";
 import CredentialRevealModal from "./CredentialRevealModal";
@@ -50,7 +51,7 @@ export default function AccountsAside() {
   // The new thread's page shows it, so no success dialog.
   function handleThreadStarted(thread) {
     setMessagingAccount(null);
-    router.push(`/admin/messages/${thread.id}`);
+    router.push(`${MESSAGES_BY_ROLE.admin}/${thread.id}`);
   }
 
   function handleRevealClose() {

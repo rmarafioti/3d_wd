@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   centredCrop,
   cropIssues,
+  mobileShapeOf,
   reshapeCrop,
   sameShape,
   scaleCrop,
@@ -73,13 +74,34 @@ describe("sameShape", () => {
     expect(
       sameShape({ width: 750, height: 938 }, { width: 4, height: 5 }),
     ).toBe(true);
-    expect(shapeOf({ width: 750, height: 938 }).label).toBe("4:5");
   });
 
   it("tells two shapes apart", () => {
     expect(sameShape({ width: 3, height: 4 }, { width: 4, height: 5 })).toBe(
       false,
     );
+  });
+});
+
+describe("shapeOf", () => {
+  it("names the shape a crop rounded to whole pixels was cropped in", () => {
+    expect(shapeOf({ width: 750, height: 938 }).label).toBe("4:5");
+  });
+});
+
+describe("mobileShapeOf", () => {
+  it("is the shape of the first mobile crop in the images' order", () => {
+    const images = [
+      { key: "a" },
+      { key: "b", mobileCrop: { x: 0, y: 0, width: 270, height: 480 } },
+      { key: "c", mobileCrop: { x: 0, y: 0, width: 400, height: 500 } },
+    ];
+
+    expect(mobileShapeOf(images).label).toBe("9:16");
+  });
+
+  it("is null before any image has a mobile crop", () => {
+    expect(mobileShapeOf([{ key: "a" }])).toBeNull();
   });
 });
 

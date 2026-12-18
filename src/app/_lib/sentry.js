@@ -75,7 +75,9 @@ export function reportUploadFailure({
   sizes,
 }) {
   if (!Sentry.isInitialized()) return;
-  const list = (values) => values.join(", ").slice(0, MAX_TAG_LENGTH);
+  function list(values) {
+    return values.join(", ").slice(0, MAX_TAG_LENGTH);
+  }
   Sentry.captureException(new Error("Image upload failed"), {
     tags: {
       uploadFailed: failed,

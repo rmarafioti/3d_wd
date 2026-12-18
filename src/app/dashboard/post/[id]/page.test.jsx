@@ -152,6 +152,21 @@ describe("Post page", () => {
     ).toHaveAttribute("href", "/dashboard");
   });
 
+  it("shows the API's message when the page's load fails", async () => {
+    mockFetch({
+      "GET /api/siteOwner/posts/p1": {
+        status: 500,
+        body: { error: { message: "Something went wrong, please try again." } },
+      },
+    });
+
+    render(<PostPage />);
+
+    expect(
+      await screen.findByText("Something went wrong, please try again."),
+    ).toBeInTheDocument();
+  });
+
   it("moves the post to draft straight away when the Published switch is turned off: no confirmation, no dialog, and the pill follows", async () => {
     const { user, calls } = await setup({
       "PATCH /api/siteOwner/posts/p1/status": {

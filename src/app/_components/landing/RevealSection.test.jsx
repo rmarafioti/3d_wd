@@ -1,6 +1,5 @@
-// Tests for RevealSection: a section waits below the screen until it is first scrolled into view
-// (unless it is already in sight or above as the page loads), then stays, and with reduced
-// motion is never hidden.
+// Tests for RevealSection: a section waits below the screen until first scrolled into view (unless
+// in sight or above as the page loads), then stays; with reduced motion it is never hidden.
 
 import { describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";

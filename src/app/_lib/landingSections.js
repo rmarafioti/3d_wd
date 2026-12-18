@@ -1,6 +1,5 @@
-// The landing page's linked sections, read by the page (their ids) and the Navbar (their labels),
-// and the scrolls its links and Back to top make: an eased scroll, or instant when reduced motion
-// is asked.
+// The landing page's linked sections (ids for the page, labels for the Navbar), when a part counts
+// as in view, and the eased scroll its links and Back to top make, instant under reduced motion.
 
 // Each linked section's id, by name, so the page sets each on its own section whatever the links'
 // order.
@@ -25,6 +24,10 @@ export const LANDING_SECTIONS = [
 
 // The skip link's target: the page's main content, past both navbar rows.
 export const MAIN_CONTENT_ID = "main-content";
+
+// A section or the cost chart counts as in view once it reaches the middle 40% of the screen, so it
+// fades or grows in where the visitor is looking rather than at the screen's very edge.
+export const OBSERVER_OPTIONS = { rootMargin: "-30% 0px -30% 0px" };
 
 // The scroll's length grows with its distance, so a short hop isn't sluggish and a long one
 // isn't a blur. Slower than the browser's own smooth scroll, whose length can't be set.

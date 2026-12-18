@@ -1,5 +1,5 @@
-// Recently Deleted page (site owner): posts, galleries and mail deleted in the last 30 days, each
-// with Restore. A Client Component on purpose, since per-user data is only ever fetched client-side.
+// Recently Deleted page (site owner): posts, galleries, staff profiles and mail deleted in the last
+// 30 days, with Restore. A Client Component, since per-user data is only ever fetched client-side.
 
 "use client";
 

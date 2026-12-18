@@ -7,7 +7,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "./page";
 import { SiteOwnerDataProvider } from "../_context/SiteOwnerDataContext";
-import { mockFetch, pressEscape } from "../../test/helpers";
+import { deferred, mockFetch, pressEscape } from "../../test/helpers";
 import { formatDay, toPublishAt } from "../_lib/publishAt";
 
 const router = { replace: vi.fn() };
@@ -58,6 +58,7 @@ const WEBSITE = {
   active: true,
   abilities: [POSTS_ABILITY, GALLERIES_ABILITY],
   posts: [],
+  staffProfiles: [],
   galleries: [],
 };
 const GALLERY = {
@@ -686,6 +687,118 @@ describe("Dashboard page", () => {
       await waitFor(() =>
         expect(calls.find((call) => call.method === "PATCH").body).toEqual({
           status: "draft",
+        }),
+      );
+    });
+
+    it("deletes a member from its ⋮ menu once confirmed, and the list refetches without it", async () => {
+      const { calls } = mockFetch({
+        "GET /api/siteOwner/websites": [
+          { body: { data: [STAFFED] } },
+          {
+            body: {
+              data: [{ ...STAFFED, staffProfiles: [profile("s2", "Sam")] }],
+            },
+          },
+        ],
+        "DELETE /api/siteOwner/staffProfiles/s1": { status: 204 },
+      });
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(
+        await screen.findByRole("button", { name: "Actions for Jess" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+
+      await user.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: "Delete Staff Profile",
+        }),
+      );
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("link", { name: "Jess" }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(
+        calls
+          .filter((call) => call.method === "DELETE")
+          .map((call) => call.path),
+      ).toEqual(["/api/siteOwner/staffProfiles/s1"]);
+      expect(
+        calls.filter((call) => call.path === "/api/siteOwner/websites"),
+      ).toHaveLength(2);
+    });
+
+    it("ignores a second move while the first move's order is still saving", async () => {
+      const held = deferred();
+      const { calls } = mockFetch({
+        "GET /api/siteOwner/websites": { body: { data: [STAFFED] } },
+        "PATCH /api/siteOwner/staffProfiles/order": () => held.promise,
+      });
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(
+        await screen.findByRole("button", { name: "Actions for Jess" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Move Jess down" }));
+
+      await user.click(screen.getByRole("button", { name: "Actions for Sam" }));
+      await user.click(screen.getByRole("button", { name: "Move Sam up" }));
+
+      expect(calls.filter((call) => call.method === "PATCH")).toHaveLength(1);
+      held.resolve({ body: { data: [] } });
+    });
+
+    // Opens "Add a staff member" from the website's Staff Profiles section and names the member.
+    async function addMember() {
+      const { calls } = mockFetch({
+        "GET /api/siteOwner/websites": { body: { data: [STAFFED] } },
+        "POST /api/siteOwner/staffProfiles": {
+          status: 201,
+          body: { data: { ...profile("s3", "Alex"), websiteId: "w1" } },
+        },
+      });
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(
+        await screen.findByRole("button", { name: "Add a staff member" }),
+      );
+      const nameDialog = screen.getByRole("dialog", {
+        name: "Add a staff member",
+      });
+      await user.type(within(nameDialog).getByLabelText("Name"), "Alex");
+      await user.click(
+        within(nameDialog).getByRole("button", { name: "Next" }),
+      );
+      return { user, calls };
+    }
+
+    it("opens Add a staff member with the website's photo frame", async () => {
+      const { user } = await addMember();
+
+      await user.click(
+        screen.getByRole("button", { name: "Actions for main photo" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Add" }));
+
+      expect(
+        screen.getByRole("dialog", { name: "Add a main photo" }),
+      ).toHaveTextContent(
+        "Your website shows every staff photo in one shape: square.",
+      );
+    });
+
+    it("adds the new member to the website whose Add a staff member was clicked", async () => {
+      const { user, calls } = await addMember();
+
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+
+      await waitFor(() =>
+        expect(calls.find((call) => call.method === "POST")).toMatchObject({
+          path: "/api/siteOwner/staffProfiles",
+          body: { websiteId: "w1", name: "Alex" },
         }),
       );
     });

@@ -16,6 +16,22 @@ import {
 
 import styles from "../../../_styling/galleryForm.module.css";
 
+// A gallery crop's shape and words: the thumbnail's square, or the mobile crop in its shape.
+function galleryCropCopy(kind, shape) {
+  if (kind === "thumbnail") {
+    return {
+      aspect: THUMBNAIL_ASPECT,
+      title: "Crop for thumbnail",
+      note: "Drag and zoom to choose the square your website shows as this image's thumbnail.",
+    };
+  }
+  return {
+    aspect: shape.aspect,
+    title: "Crop for mobile",
+    note: "Drag and zoom to choose the part of this image your website shows on phones.",
+  };
+}
+
 // frame: { aspect, title, note } for a crop in one fixed shape (a staff profile's photo), which
 // offers no Shape choices; without it, kind ("thumbnail" or "mobile") says which gallery crop.
 export default function CropDialog({
@@ -53,12 +69,7 @@ export default function CropDialog({
     return () => cancelAnimationFrame(frameId);
   }, []);
 
-  let aspect = isThumbnail ? THUMBNAIL_ASPECT : shape.aspect;
-  let title = isThumbnail ? "Crop for thumbnail" : "Crop for mobile";
-  let note = isThumbnail
-    ? "Drag and zoom to choose the square your website shows as this image's thumbnail."
-    : "Drag and zoom to choose the part of this image your website shows on phones.";
-  if (frame) ({ aspect, title, note } = frame);
+  const { aspect, title, note } = frame ?? galleryCropCopy(kind, shape);
   // scaleCrop keeps a square exactly square, and any other shape at least as tall as it is wide.
   const scaleKind = aspect === THUMBNAIL_ASPECT ? "thumbnail" : "mobile";
   const size = { width: image.width, height: image.height };

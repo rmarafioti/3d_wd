@@ -15,6 +15,9 @@
   /* A light panel's fill (the Accounts and Abilities asides), with --darkText on it. The cinema
      theme sets its own. */
   --panelFill: white;
+  /* A link that can't be followed yet (the Navbar's Create Staff Profiles once every website has
+     its staff): darkgray, the lighter of CSS's two greys. */
+  --disabledText: darkgray;
   /* The corners of buttons, cards and boxes; the landing page squares them. */
   --cornerRadius: 5px;
   /* The logo's spaces either side of its bar, narrowed so "3D | WD" reads as one mark. */
@@ -23,7 +26,7 @@
      on every page. */
   --pageSpace: 4rem;
   /* The accent: buttons and what is ours (the chart's fees and 3DWD totals), and the text on
-     it. The landing page sets its own, with a brighter --accentHover. */
+     it. The landing page sets its own. */
   --accent: rgb(117, 99, 236);
   --accentText: white;
   /* An "on" state (active, published, live, unread): Pill's on tone, the Published switch's on
@@ -106,10 +109,6 @@ article {
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-
-header {
-  font-size: 1.625rem;
 }
 
 nav,
@@ -266,6 +265,19 @@ select {
   justify-content: space-between;
   gap: 1rem;
   margin-top: 1rem;
+}
+
+/* Out of sight but still in the page: read by screen readers (a table's hidden headers) or filled
+   by bots (the contact form's honeypot). Not display: none, which both skip. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* A checkbox or radio button keeps the browser's own size, without the input rule's full width,

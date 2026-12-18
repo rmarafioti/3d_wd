@@ -12,9 +12,9 @@ import StructuredData from "./_components/landing/StructuredData";
 import { SECTION_IDS, MAIN_CONTENT_ID } from "./_lib/landingSections";
 import richPhoto from "./_images/rich-marafioti.jpg";
 
-import cinema from "./_styling/cinemaTheme.module.css";
+import cinemaStyles from "./_styling/cinemaTheme.module.css";
 import styles from "./_styling/landing.module.css";
-import fade from "./_styling/pageFade.module.css";
+import fadeStyles from "./_styling/pageFade.module.css";
 
 // The one address search engines should list for this page, on staging too (metadataBase in the
 // root layout makes it absolute). Only here, so no other page inherits it.
@@ -24,7 +24,7 @@ function ContactLink() {
   return (
     <SectionLink
       id={SECTION_IDS.contact}
-      className={`actionButton ${cinema.buttonLink}`}
+      className={`actionButton ${cinemaStyles.buttonLink}`}
     >
       Contact me
     </SectionLink>
@@ -48,7 +48,7 @@ export default function Home() {
     <article
       id={MAIN_CONTENT_ID}
       tabIndex={-1}
-      className={`${cinema.cinema} ${styles.landing} ${fade.pageFade}`}
+      className={`${cinemaStyles.cinema} ${styles.landing} ${fadeStyles.pageFade}`}
     >
       <StructuredData />
       <LandingUrl />
