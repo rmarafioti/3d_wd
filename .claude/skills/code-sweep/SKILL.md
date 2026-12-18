@@ -187,7 +187,7 @@ One check per rule from `CLAUDE.md` (Role Ownership Check Rule, Anti-Patterns, P
 - No account id sent: no request body or path built from an `accountId` in a site owner flow.
 - `proxy.js` only checks that the `session` cookie exists, never decodes it.
 - The landing page stays static: `STATIC_PATHS` in `_lib/contentSecurityPolicy.js` lists only pages with no session and no user content; a link from it to a session page is a plain `<a>`.
-- Dashboards stay client-side: every page under `src/app/dashboard/` and `src/app/admin/` is a client component, and their `layout.js` files only call `connection()` and render the client layout, with no user data on the server.
+- Dashboards stay client-side: every page under `src/app/dashboard/` and `src/app/admin/` is a client component, and their `layout.js` files only call `connection()`, say `noindex` and render the client layout, with no user data on the server.
 - The one-time reveal: credentials are rendered from the raw response in `CredentialRevealModal` and never put in Context, a hook's state or storage; the reveal blocks Esc.
 - Every pop-up is a native `<dialog>` opened with `showModal()`: through `useModalDialog` when it opens on mount, or by its own `showModal()` call when it opens on demand (the sign-in dialog), with `DialogCloseButton` except the documented exceptions (`CLAUDE.md` → Every pop-up is a native `<dialog>`), and no outside-click close.
 - Every data hook returns `{ data, loading, error }` plus its mutations; list hooks expose `refetch()`.

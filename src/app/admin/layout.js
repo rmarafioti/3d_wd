@@ -4,6 +4,9 @@
 import { connection } from "next/server";
 import AdminLayout from "../_layout/AdminLayout";
 
+// Not for search, on every /admin route.
+export const metadata = { robots: { index: false } };
+
 export default async function Layout({ children }) {
   // Per request, so proxy.js's nonce Content Security Policy can be stamped on the page.
   await connection();

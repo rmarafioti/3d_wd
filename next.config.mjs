@@ -1,5 +1,5 @@
-// Next.js config: the security headers every route gets, and the local-only rewrite of /api/* to
-// the backend. The Content Security Policy differs by page type, so proxy.js sets it.
+// Next.js config: the security headers every route gets, noindex off production, and the local-only
+// rewrite of /api/* to the backend. The Content Security Policy differs by page type, so proxy.js sets it.
 
 const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -20,10 +20,19 @@ const SECURITY_HEADERS = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
 ];
 
+// Staging, previews and local builds tell search engines not to list them, so staging never
+// competes with 3dwebdev.com. VERCEL_ENV is Vercel's own, "production" only on 3dwebdev.com.
+const NOINDEX_HEADERS =
+  process.env.VERCEL_ENV === "production"
+    ? []
+    : [{ key: "X-Robots-Tag", value: "noindex" }];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: [...SECURITY_HEADERS, ...NOINDEX_HEADERS] },
+    ];
   },
   // Local development only: /api/* goes to the local backend, so the two appear same-origin and the
   // session cookie lands on localhost:3000, where proxy.js can see it. API_PROXY_TARGET is never set

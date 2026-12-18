@@ -55,6 +55,31 @@ describe("eslint.config.mjs", () => {
     expect(assignIds).toContain("no-restricted-syntax");
   });
 
+  it("allows raw HTML only in the landing page's StructuredData.jsx, where em dashes are still refused", async () => {
+    const jsx =
+      'export default function A({ html }) { return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: html }} />; }\n';
+    const dash = 'export const a = "a — b";\n';
+
+    const inStructuredData = await ruleIds(
+      jsx,
+      "src/app/_components/landing/StructuredData.jsx",
+    );
+    const inOtherLanding = await ruleIds(
+      jsx,
+      "src/app/_components/landing/Other.jsx",
+    );
+    const inPage = await ruleIds(jsx, "src/app/page.js");
+    const dashInStructuredData = await ruleIds(
+      dash,
+      "src/app/_components/landing/StructuredData.jsx",
+    );
+
+    expect(inStructuredData).toEqual([]);
+    expect(inOtherLanding).toContain("no-restricted-syntax");
+    expect(inPage).toContain("no-restricted-syntax");
+    expect(dashInStructuredData).toEqual(["no-restricted-syntax"]);
+  });
+
   it("refuses Sentry user data and imports of Sentry outside sentry.js", async () => {
     const setUser = [
       'import * as Sentry from "@sentry/browser";',

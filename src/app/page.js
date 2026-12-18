@@ -8,12 +8,17 @@ import BackToTop from "./_components/landing/BackToTop";
 import RevealSection from "./_components/landing/RevealSection";
 import LandingUrl from "./_components/landing/LandingUrl";
 import CostChart from "./_components/landing/CostChart";
+import StructuredData from "./_components/landing/StructuredData";
 import { SECTION_IDS, MAIN_CONTENT_ID } from "./_lib/landingSections";
 import richPhoto from "./_images/rich-marafioti.jpg";
 
 import cinema from "./_styling/cinemaTheme.module.css";
 import styles from "./_styling/landing.module.css";
 import fade from "./_styling/pageFade.module.css";
+
+// The one address search engines should list for this page, on staging too (metadataBase in the
+// root layout makes it absolute). Only here, so no other page inherits it.
+export const metadata = { alternates: { canonical: "/" } };
 
 function ContactLink() {
   return (
@@ -45,6 +50,7 @@ export default function Home() {
       tabIndex={-1}
       className={`${cinema.cinema} ${styles.landing} ${fade.pageFade}`}
     >
+      <StructuredData />
       <LandingUrl />
       <RevealSection className={styles.section}>
         {/* The space before the break keeps the words apart for screen readers. */}
@@ -52,6 +58,10 @@ export default function Home() {
           Now showing, <br />
           your business.
         </h1>
+        <p>
+          Custom websites for Chicago&apos;s small businesses, from shops and
+          studios to salons and pet care.
+        </p>
         <p>
           A website that brings in the customers you want and gives you back the
           time you spend answering messages. Designed in your own voice and
@@ -307,12 +317,12 @@ export default function Home() {
           </div>
         </div>
         <p>
-          Now I design and build websites for owners like I was, busy, hands-on
-          and doing it all themselves. Running a business taught me how a site
-          should speak to your customers. As a graduate of the Rhode Island
-          School of Design, I bring an eye for aesthetics and design, and from
-          my training at Fullstack Academy and more than three years working in
-          tech, the engineering skills to build it.
+          Now I design and build websites across Chicago for owners like I was,
+          busy, hands-on and doing it all themselves. Running a business taught
+          me how a site should speak to your customers. As a graduate of the
+          Rhode Island School of Design, I bring an eye for aesthetics and
+          design, and from my training at Fullstack Academy and more than three
+          years working in tech, the engineering skills to build it.
         </p>
 
         <h3 className={styles.subheading}>The reviews are in.</h3>
