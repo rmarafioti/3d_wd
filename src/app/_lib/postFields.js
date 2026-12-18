@@ -6,6 +6,10 @@ export const POST_PUBLISH_DATE_NOTE =
   "Your post is listed by the day it was created, so you may want to set its Post Date to the publish day.";
 
 // The limits match docs/api.md → Validation rules, written only here: validation.js reads them.
+// An image's alt text (a post's, a gallery's and a portfolio's) and a post paragraph.
+export const MAX_ALT_TEXT = 200;
+export const MAX_PARAGRAPH = 10000;
+
 export const POST_FIELDS = {
   postName: {
     label: "Post Name",

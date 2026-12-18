@@ -84,7 +84,7 @@
 
 .listItem {
   padding: 0.5rem 0rem;
-  border-bottom: 1px solid lightgray;
+  border-bottom: 1px solid var(--lineColour);
   overflow-wrap: anywhere;
 }
 
@@ -188,7 +188,7 @@
 
 .message {
   padding: 0.5rem 0rem;
-  border-bottom: 1px solid lightgray;
+  border-bottom: 1px solid var(--lineColour);
   overflow-wrap: anywhere;
 }
 

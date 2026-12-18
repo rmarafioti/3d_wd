@@ -1,5 +1,5 @@
-// PublishDateField: a draft's publish date, a day in the site owner's own time zone, in the post and
-// gallery forms and on their pages (PublishDateEditor). Stateless: its caller holds the value.
+// PublishDateField: a draft's publish date, a day in the site owner's own time zone, in the post,
+// gallery and staff forms and on their pages (PublishDateEditor). Stateless: its caller holds it.
 
 "use client";
 
@@ -45,12 +45,7 @@ export default function PublishDateField({
       {message && <p className="fieldError">{message}</p>}
       {(canClear || onSet) && (
         <div className={styles.publishDateButtons}>
-          <button
-            type="button"
-            onClick={onClear}
-            disabled={!canClear || busy}
-            className="actionButton"
-          >
+          <button type="button" onClick={onClear} disabled={!canClear || busy}>
             Clear
           </button>
           {onSet && (

@@ -16,7 +16,8 @@ export function useStaffProfile(id) {
   // request.
   const { setStatus: sendStatus } = useStaffProfiles();
 
-  // payload: the full edit form { name, bio, email, photo, links, publishAt?, portfolio }.
+  // payload: the full edit form { name, bio, email, emailText, photo, links, publishAt?, portfolio
+  // }.
   const update = useCallback(
     async (payload) => {
       const profile = await apiFetch(path, { method: "PATCH", body: payload });

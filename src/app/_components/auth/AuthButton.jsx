@@ -7,7 +7,8 @@ import { useAuth } from "../../_hooks/useAuth";
 
 import styles from "../../_styling/navbar.module.css";
 
-// className replaces the action button look, so the phone menu can list Sign out like a link.
+// className replaces the action button look, so the menu (under 1024px) can list Sign out like a
+// link.
 export default function AuthButton({
   className = `actionButton ${styles.signButton}`,
 }) {

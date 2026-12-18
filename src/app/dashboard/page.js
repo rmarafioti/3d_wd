@@ -19,7 +19,7 @@ import {
 import { deletePostMessage } from "../_lib/postFields";
 import { deleteGalleryMessage } from "../_lib/galleryFields";
 import { deleteStaffProfileMessage } from "../_lib/staffProfileFields";
-import { moveItem } from "../_lib/galleryImages";
+import { moveItem } from "../_lib/lists";
 import PostForm from "../_components/siteOwner/posts/PostForm";
 import GalleryForm from "../_components/siteOwner/galleries/GalleryForm";
 import StaffBuilder from "../_components/siteOwner/staffProfiles/StaffBuilder";
@@ -50,16 +50,17 @@ export default function DashboardPage() {
   // moves in. It clears once the refetched websites arrive (adjusting state while rendering).
   const [moving, setMoving] = useState(false);
   const [movedData, setMovedData] = useState(null);
-  if (moving && movedData && websites.data !== movedData) {
-    setMoving(false);
-    setMovedData(null);
-  }
   // A failed status change's or delete's message, held only while its dialog is open.
   const [actionError, setActionError] = useState(null);
   // The ?create= value last read, so a Navbar link opens its form whenever it is followed, even
   // with the dashboard already open (adjusting state while rendering, not in an effect).
-  const createParam = searchParams.get("create");
   const [readCreate, setReadCreate] = useState(null);
+
+  if (moving && movedData && websites.data !== movedData) {
+    setMoving(false);
+    setMovedData(null);
+  }
+  const createParam = searchParams.get("create");
   if (createParam !== readCreate) {
     setReadCreate(createParam);
     if (["post", "gallery", "staffProfiles"].includes(createParam)) {
@@ -139,7 +140,7 @@ export default function DashboardPage() {
   }
 
   // The confirm dialog closes first. On success the list refetches, keeping its rows meanwhile,
-  // so the post or gallery simply leaves its table.
+  // so the post, gallery or staff profile simply leaves its table.
   async function confirmDelete() {
     const { post, gallery, staffProfile } = deleting;
     setDeleting(null);

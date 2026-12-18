@@ -23,6 +23,7 @@ import {
   isBlank,
   validateParagraphLink,
 } from "../../_lib/validation";
+import { MAX_PARAGRAPH } from "../../_lib/postFields";
 
 import styles from "../../_styling/postForm.module.css";
 
@@ -86,7 +87,7 @@ export default function ParagraphField({
   serverError,
   label = "Paragraph",
   note = "Line breaks you add will show on your website.",
-  max = 10000,
+  max = MAX_PARAGRAPH,
 }) {
   const id = useId();
   const textareaRef = useRef(null);

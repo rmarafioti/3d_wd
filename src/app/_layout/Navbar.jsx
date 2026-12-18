@@ -1,6 +1,5 @@
-// Navbar: the home link, dashboard title, mail and trash icons and Sign in / out, then the
-// signed-in user's links, or signed out the landing page's section links, which at phone width move
-// into a hamburger menu.
+// Navbar: the home link, dashboard title, mail and trash icons and Sign in / out, then the user's
+// links, or signed out the landing page's sections, which under 1024px move into a hamburger menu.
 
 "use client";
 
@@ -88,7 +87,7 @@ export default function Navbar() {
   const links = navLinks(user, canCreateGallery, staffLink);
   const hasMenu = Boolean(links) || showsSections;
 
-  // Listens only while the phone menu is open.
+  // Listens only while the menu is open.
   useEffect(() => {
     if (!menuOpen) return;
     function handlePointerDown(event) {
@@ -116,7 +115,7 @@ export default function Navbar() {
         <DashboardTitle />
         <div className={styles.navActions}>
           {user && <MailLink role={user.role} />}
-          {/* Recently Deleted, with no badge; it stays in the top row at phone width. */}
+          {/* Recently Deleted, with no badge; it stays in the top row under 1024px. */}
           {user && (
             <Link
               href={DELETED_BY_ROLE[user.role]}
@@ -127,7 +126,7 @@ export default function Navbar() {
               <GoTrash aria-hidden="true" />
             </Link>
           )}
-          {/* Signed in, Sign out moves into the phone menu; Sign in stays in the top row. */}
+          {/* Signed in, Sign out moves into the menu under 1024px; Sign in stays up top. */}
           <div className={links ? styles.desktopOnly : undefined}>
             <AuthButton />
           </div>

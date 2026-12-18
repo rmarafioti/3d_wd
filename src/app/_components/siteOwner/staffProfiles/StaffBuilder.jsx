@@ -14,10 +14,10 @@ import StaffMemberEditor from "./StaffMemberEditor";
 import PostStepDialog from "../contentForm/PostStepDialog";
 import ToolbarRow from "../contentForm/ToolbarRow";
 import StatusSection from "../contentForm/StatusSection";
+import WebsiteSelect from "../contentForm/WebsiteSelect";
 import PublishDateField from "../contentForm/PublishDateField";
 import SubmitProgressDialog from "../contentForm/SubmitProgressDialog";
 import { serverErrorsFor } from "../contentForm/ImageField";
-import { releaseObjectUrl } from "../../../_lib/objectUrls";
 import ConfirmDialog from "../../dialogs/ConfirmDialog";
 import MessageDialog from "../../dialogs/MessageDialog";
 import { isBlank, validatePublishAt } from "../../../_lib/validation";
@@ -157,10 +157,9 @@ export default function StaffBuilder({
       picked,
       setProgress,
     );
-    picked
-      .filter((image) => storedBySrc.has(image.src))
-      .forEach((image) => releaseObjectUrl(image.src));
-    const swap = (member) => withStoredMember(member, storedBySrc, frame);
+    function swap(member) {
+      return withStoredMember(member, storedBySrc, frame);
+    }
     setMembers((current) => current.map(swap));
     if (error) throw error;
     return members.map(swap);
@@ -200,22 +199,12 @@ export default function StaffBuilder({
         }}
         onCancel={onClose}
       >
-        <section className={styles.websiteSection}>
-          <label htmlFor="staff-website">Website</label>
-          <select
-            id="staff-website"
-            value={websiteId}
-            onChange={(e) => setWebsiteId(e.target.value)}
-            className={styles.websiteDropdown}
-          >
-            <option value="">Choose a website</option>
-            {websites.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.websiteName}
-              </option>
-            ))}
-          </select>
-        </section>
+        <WebsiteSelect
+          id="staff-website"
+          websites={websites}
+          value={websiteId}
+          onChange={setWebsiteId}
+        />
       </PostStepDialog>
     );
   }

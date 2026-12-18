@@ -20,6 +20,7 @@ import {
   validateParagraph,
   validatePost,
   validatePublishAt,
+  validateReply,
   validateRequestNote,
   validateStaffProfile,
   validateUpdate,
@@ -542,6 +543,27 @@ describe("validateNewThread", () => {
   });
 });
 
+describe("validateReply", () => {
+  it("requires a message", () => {
+    expect(validateReply({ message: " \n " })).toEqual({
+      message: "Message is required.",
+    });
+  });
+
+  it("allows a 5000-character message, and rejects one more", () => {
+    expect(validateReply({ message: "b".repeat(5000) })).toEqual({});
+    expect(validateReply({ message: "b".repeat(5001) })).toEqual({
+      message: "Message must be 5000 characters or fewer.",
+    });
+  });
+
+  it("checks the message's links", () => {
+    expect(validateReply({ message: "See [menu](http://x.com)" })).toEqual({
+      message: "Each link must be a valid URL starting with https://",
+    });
+  });
+});
+
 describe("validateStaffProfile", () => {
   it("requires only the name, trimmed", () => {
     expect(validateStaffProfile({ name: "  " })).toEqual({
@@ -550,6 +572,17 @@ describe("validateStaffProfile", () => {
     expect(validateStaffProfile({ name: "Jess", bio: "", email: "" })).toEqual(
       {},
     );
+  });
+
+  it("allows a name, bio and email text at their limits", () => {
+    expect(
+      validateStaffProfile({
+        name: "x".repeat(100),
+        bio: "x".repeat(2000),
+        email: "jess@example.com",
+        emailText: "x".repeat(100),
+      }),
+    ).toEqual({});
   });
 
   it("refuses a name, bio or email text over its limit, and an email that isn't one", () => {
@@ -567,15 +600,15 @@ describe("validateStaffProfile", () => {
       emailText: "Email text must be 100 characters or fewer.",
     });
   });
-
-  it("requires a website only when asked", () => {
-    expect(
-      validateStaffProfile({ name: "Jess" }, { requireWebsite: true }),
-    ).toEqual({ websiteId: "Website is required." });
-  });
 });
 
 describe("validateLink", () => {
+  it("allows link text at its limit", () => {
+    expect(
+      validateLink({ text: "x".repeat(100), url: "https://example.com" }),
+    ).toEqual({});
+  });
+
   it("requires its text and an https:// URL, with the backend's words", () => {
     expect(validateLink({ text: " ", url: "" })).toEqual({
       text: "Link text is required.",

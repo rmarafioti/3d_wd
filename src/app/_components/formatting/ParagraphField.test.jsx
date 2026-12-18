@@ -57,11 +57,13 @@ describe("ParagraphField formatting", () => {
     return { ...result, textarea: screen.getByLabelText("Paragraph") };
   }
 
-  // A row of the paragraph's links list, by its Edit button.
+  // A row of the paragraph's links list, the one holding its Edit button.
   function linkRow(number) {
-    return screen
-      .getByRole("button", { name: `Edit link ${number} in paragraph 1` })
-      .closest("li");
+    return screen.getAllByRole("listitem").find((row) =>
+      within(row).queryByRole("button", {
+        name: `Edit link ${number} in paragraph 1`,
+      }),
+    );
   }
 
   function formatButton(label) {
@@ -503,12 +505,15 @@ describe("ParagraphField formatting", () => {
   });
 
   it("shows a bad link's message straight away, under the paragraph and on its row", async () => {
-    const { user, textarea } = setupText("See [menu](http://example.com)");
+    const { user } = setupText("See [menu](http://example.com)");
     await user.click(screen.getByText("Links in this paragraph"));
 
-    expect(textarea.nextElementSibling).toHaveTextContent(
-      "Each link must be a valid URL starting with https://",
-    );
+    // Once under the paragraph and once on the link's row.
+    expect(
+      screen.getAllByText(
+        "Each link must be a valid URL starting with https://",
+      ),
+    ).toHaveLength(2);
     expect(
       within(linkRow(1)).getByText(
         "Each link must be a valid URL starting with https://",
@@ -537,12 +542,11 @@ describe("ParagraphField links list", () => {
 
   it("keeps the list closed until it is opened", async () => {
     const { user } = setupText("See [menu](https://example.com/menu)");
-    const list = screen.getByText("Links in this paragraph").closest("details");
-    expect(list).not.toHaveAttribute("open");
+    expect(screen.getByText("https://example.com/menu")).not.toBeVisible();
 
     await openList(user);
 
-    expect(list).toHaveAttribute("open");
+    expect(screen.getByText("https://example.com/menu")).toBeVisible();
   });
 
   it("lists each link in the paragraph, typed by hand or added, and nothing without links", async () => {
@@ -766,10 +770,9 @@ describe("ParagraphField links list", () => {
       "See [menu](https://example.com/menu) and [map](https://example.com/map)",
     );
     await openList(user);
-    const list = screen.getByText("Links in this paragraph").closest("details");
 
     await user.click(button("Delete link 1 in paragraph 1"));
 
-    expect(list).not.toHaveAttribute("open");
+    expect(screen.getByText("https://example.com/map")).not.toBeVisible();
   });
 });

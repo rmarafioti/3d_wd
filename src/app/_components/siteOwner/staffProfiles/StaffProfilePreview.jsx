@@ -4,7 +4,7 @@
 import Image from "next/image";
 import CropPreview from "../contentForm/CropPreview";
 import { isBlank } from "../../../_lib/validation";
-import { EMAIL_TEXT_DEFAULT } from "../../../_lib/staffProfileFields";
+import { emailLinkText } from "../../../_lib/staffProfileFields";
 
 import styles from "../../../_styling/postPreview.module.css";
 import galleryStyles from "../../../_styling/galleryForm.module.css";
@@ -32,9 +32,7 @@ export default function StaffProfilePreview({ member }) {
       {!isBlank(bio) && <p style={{ whiteSpace: "pre-line" }}>{bio.trim()}</p>}
       {!isBlank(email) && (
         <p>
-          <a href={`mailto:${email.trim()}`}>
-            {isBlank(emailText) ? EMAIL_TEXT_DEFAULT : emailText.trim()}
-          </a>
+          <a href={`mailto:${email.trim()}`}>{emailLinkText(emailText)}</a>
         </p>
       )}
       {links.length > 0 && (

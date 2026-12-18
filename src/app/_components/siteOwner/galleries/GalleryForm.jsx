@@ -18,7 +18,10 @@ import MobileShapeDialog from "../contentForm/MobileShapeDialog";
 import CharacterCount from "../../fields/CharacterCount";
 import FieldLabel from "../../fields/FieldLabel";
 import ConfirmDialog from "../../dialogs/ConfirmDialog";
-import StatusSection from "../contentForm/StatusSection";
+import WebsiteSelect from "../contentForm/WebsiteSelect";
+import StatusSection, {
+  PublishDateSection,
+} from "../contentForm/StatusSection";
 import MessageDialog from "../../dialogs/MessageDialog";
 import SubmitProgressDialog from "../contentForm/SubmitProgressDialog";
 import PublishDateField from "../contentForm/PublishDateField";
@@ -31,12 +34,12 @@ import {
   validatePublishAt,
 } from "../../../_lib/validation";
 import { uploadPicked } from "../../../_lib/uploadImages";
+import { moveItem } from "../../../_lib/lists";
 import { withoutFieldErrors } from "../../../_lib/serverErrors";
-import { cropIssues, shapeOf } from "../../../_lib/crops";
+import { cropIssues, mobileShapeOf } from "../../../_lib/crops";
 import {
   EMPTY_IMAGE,
   imageToFormValues,
-  moveItem,
   toImagePayload,
   withMobileShape,
   withStoredImage,
@@ -208,9 +211,7 @@ export default function GalleryForm({
   // consistent (every image or none has each crop, one mobile shape), which adding a crop to one
   // image, or removing it from one, can break.
   const crops = cropIssues(images);
-  // The gallery's mobile shape: the first mobile crop's, or null before there is one.
-  const firstMobileCrop = images.find((image) => image.mobileCrop)?.mobileCrop;
-  const mobileShape = firstMobileCrop ? shapeOf(firstMobileCrop) : null;
+  const mobileShape = mobileShapeOf(images);
   const isValid =
     Object.keys(errors).length === 0 && crops.messages.length === 0;
   const fieldErrors = serverError?.fields ?? {};
@@ -383,10 +384,9 @@ export default function GalleryForm({
       setProgress,
     );
 
-    const swap = (image) => withStoredImage(image, storedBySrc);
-    newImages
-      .filter((image) => storedBySrc.has(image.src))
-      .forEach((image) => releaseObjectUrl(image.src));
+    function swap(image) {
+      return withStoredImage(image, storedBySrc);
+    }
     setValues((current) => ({ ...current, images: current.images.map(swap) }));
     if (error) throw error;
     return images.map(swap);
@@ -430,26 +430,14 @@ export default function GalleryForm({
         onCancel={requestCancel}
       >
         {websites.length > 1 && (
-          <section className={styles.websiteSection}>
-            <label htmlFor="gallery-website">Website</label>
-            <select
-              id="gallery-website"
-              value={websiteId}
-              onChange={(e) => setWebsiteId(e.target.value)}
-              onBlur={() => touch("websiteId")}
-              className={styles.websiteDropdown}
-            >
-              <option value="">Choose a website</option>
-              {websites.map((website) => (
-                <option key={website.id} value={website.id}>
-                  {website.websiteName}
-                </option>
-              ))}
-            </select>
-            {messageFor("websiteId") && (
-              <p className="fieldError">{messageFor("websiteId")}</p>
-            )}
-          </section>
+          <WebsiteSelect
+            id="gallery-website"
+            websites={websites}
+            value={websiteId}
+            onChange={setWebsiteId}
+            onBlur={() => touch("websiteId")}
+            message={messageFor("websiteId")}
+          />
         )}
         <GalleryField
           field="galleryName"
@@ -533,10 +521,7 @@ export default function GalleryForm({
               </StatusSection>
             )}
             {!isCreate && isDraft && (
-              <div className={styles.statusSection}>
-                <p className={styles.statusHeader}>Publish date</p>
-                {renderPublishDate()}
-              </div>
+              <PublishDateSection>{renderPublishDate()}</PublishDateSection>
             )}
             <button
               type="button"

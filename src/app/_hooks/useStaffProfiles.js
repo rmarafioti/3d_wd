@@ -23,8 +23,8 @@ export function useStaffProfiles() {
     [],
   );
 
-  // payload: { websiteId, name, bio, email, photo, links, status, publishAt?, portfolio }.
-  // Returns the created StaffProfile. Throws the ApiError on failure.
+  // payload: { websiteId, name, bio, email, emailText, photo, links, status, publishAt?,
+  // portfolio }. Returns the created StaffProfile. Throws the ApiError on failure.
   const create = useCallback(
     (payload) =>
       apiFetch("/api/siteOwner/staffProfiles", {

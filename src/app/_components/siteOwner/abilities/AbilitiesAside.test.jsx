@@ -50,6 +50,7 @@ const STEVIE = {
   active: true,
   abilities: [POSTS],
   posts: [],
+  staffProfiles: [],
   galleries: [],
 };
 
@@ -517,7 +518,16 @@ describe("AbilitiesAside", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("shows Staff Profiles' requested pill, and edits its placement", async () => {
+  it("shows Staff Profiles' requested pill", async () => {
+    mockFetch({});
+    const { user } = renderAside([{ ...STEVIE, abilities: [POSTS, STAFF] }]);
+
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+
+    expect(screen.getByText("requested")).toBeInTheDocument();
+  });
+
+  it("edits Staff Profiles' placement in its own request form", async () => {
     const { calls } = mockFetch({
       "PATCH /api/siteOwner/abilities/ab3/request": {
         body: { data: { ...STAFF, requestNote: "The About page." } },
@@ -527,19 +537,17 @@ describe("AbilitiesAside", () => {
       { ...STEVIE, abilities: [POSTS, STAFF] },
     ]);
     await user.click(screen.getByRole("button", { name: "Abilities" }));
-
-    expect(screen.getByText("requested")).toBeInTheDocument();
-
     await openMenu(user, "Staff Profiles");
     await user.click(screen.getByRole("button", { name: "Edit placement" }));
     const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveTextContent("Where should your staff profiles go?");
     const note = within(dialog).getByRole("textbox");
+
     await user.clear(note);
     await user.type(note, "The About page.");
     await user.click(within(dialog).getByRole("button", { name: "Submit" }));
 
     await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(dialog).toHaveTextContent("Where should your staff profiles go?");
     expect(calls[0].body).toEqual({ requestNote: "The About page." });
   });
 

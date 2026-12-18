@@ -1,6 +1,6 @@
 /* Centred like the Create an Account page (the article's own layout), with a gutter at the sides
-   so the table's box never touches the screen edge on a phone. */
-/* Off the screen's sides; the global article keeps the room above and below. */
+   so the table's box never touches the screen edge on a phone; the global article keeps the room
+   above and below. */
 .auditEvents {
   padding-inline: 1rem;
 }
@@ -44,7 +44,7 @@
 .table th,
 .table td {
   padding: 0.5rem;
-  border: 1px solid lightgray;
+  border: 1px solid var(--lineColour);
   text-align: left;
   vertical-align: top;
 }

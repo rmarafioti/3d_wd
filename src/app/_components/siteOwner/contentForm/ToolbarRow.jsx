@@ -1,5 +1,5 @@
-// ToolbarRow: one row of a review view's toolbar (PostToolbar, GalleryToolbar): what the row is,
-// its ⋮ menu (none for a read-only row) and, under it, the backend's message for that part, if any.
+// ToolbarRow: one row of a review view's toolbar (Post-, Gallery-, StaffProfileToolbar): what the
+// row is, its ⋮ menu (none for a read-only row) and, under it, the backend's message for it, if any.
 
 "use client";
 
@@ -8,8 +8,8 @@ import Pill from "../../controls/Pill";
 
 import styles from "../../../_styling/postToolbar.module.css";
 
-// label, for one of the post's or gallery's own fields, names the field before its value
-// ("Header: A walk"). pill: words for a plain pill saying what can be added ("add ?"), at the
+// label, for one of the post's, gallery's or staff member's own fields, names the field before its
+// value ("Header: A walk"). pill: words for a plain pill saying what can be added ("add ?"), at the
 // right against its ⋮, wrapping under the row's words only when both don't fit on one line.
 export default function ToolbarRow({
   label,

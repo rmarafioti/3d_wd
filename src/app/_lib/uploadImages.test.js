@@ -10,6 +10,7 @@ import {
   deferred,
   imageFile,
   mockFetch,
+  stubObjectUrls,
 } from "../../test/helpers";
 
 // What the images are for: a post on website w1.
@@ -103,6 +104,16 @@ describe("uploadPicked", () => {
       width: 2500,
       height: 1875,
     });
+  });
+
+  it("lets go of each uploaded photo's object URL, and keeps a failed one's for the retry", async () => {
+    const { revokeObjectURL } = stubObjectUrls();
+    mockUploads({ "a.jpg": stored("a.jpg"), "b.jpg": REFUSED });
+
+    await uploadPicked(POST, picked("a.jpg", "b.jpg"), vi.fn());
+
+    expect(revokeObjectURL).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:a.jpg");
   });
 
   it("never retries a 4xx", async () => {

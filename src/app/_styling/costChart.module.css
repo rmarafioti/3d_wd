@@ -267,19 +267,6 @@
   font-size: 0.8em;
 }
 
-/* Read by screen readers, out of sight: the table's headers and each row's fees and time, which
-   the bars show. */
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* A new hourly worth redraws the bars at once. */
 @media (prefers-reduced-motion: reduce) {
   .segment {

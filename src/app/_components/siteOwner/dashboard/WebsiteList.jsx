@@ -42,7 +42,7 @@ export default function WebsiteList({
   return websites.map((website) => {
     const postsPlacement = findAbility(website, "posts")?.placement;
     const staffAbility = findAbility(website, "staffProfiles");
-    const { staffProfiles = [] } = website;
+    const { staffProfiles } = website;
     const staffFull = staffProfiles.length >= MAX_STAFF_PROFILES;
     return (
       <section key={website.id} className={styles.postList}>

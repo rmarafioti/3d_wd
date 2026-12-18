@@ -147,6 +147,50 @@ describe("Staff profile page", () => {
     expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(1);
   });
 
+  it("shows a failed status change in a dialog and leaves the switch as it was", async () => {
+    const { user } = await setup({
+      "PATCH /api/siteOwner/staffProfiles/s1/status": {
+        status: 500,
+        body: { error: { message: "Something went wrong, please try again." } },
+      },
+    });
+    await user.click(screen.getByRole("switch", { name: "Published" }));
+
+    await screen.findByText("Something went wrong, please try again.");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(screen.getByRole("switch", { name: "Published" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("shows a failed delete in a dialog and stays on the profile", async () => {
+    const { user } = await setup({
+      "DELETE /api/siteOwner/staffProfiles/s1": {
+        status: 404,
+        body: { error: { message: "Staff profile not found." } },
+      },
+    });
+    await user.click(
+      screen.getByRole("button", { name: "Delete Staff Profile" }),
+    );
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Delete Staff Profile",
+      }),
+    );
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "Staff profile not found.",
+    );
+    expect(
+      screen.getByRole("heading", { name: "Name: Jess Rivera" }),
+    ).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
   it("warns that deleting the last member deletes the staff", async () => {
     const { user } = await setup(
       {},

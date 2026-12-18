@@ -192,8 +192,8 @@ describe("ImageField", () => {
     });
 
     expect(screen.getByText("Invalid image.")).toBeInTheDocument();
-    expect(
-      screen.getByLabelText("Alt Text").nextElementSibling,
-    ).toHaveTextContent("Alt text must be 200 characters or fewer.");
+    expect(screen.getByLabelText("Alt Text")).toHaveAccessibleDescription(
+      "6 / 200 Alt text must be 200 characters or fewer.",
+    );
   });
 });

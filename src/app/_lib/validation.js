@@ -4,10 +4,11 @@
 import { findLinks } from "./postFormatting";
 import { readImageFormat } from "./imageFormat";
 import { toPublishAt } from "./publishAt";
-import { POST_FIELDS } from "./postFields";
+import { MAX_ALT_TEXT, MAX_PARAGRAPH, POST_FIELDS } from "./postFields";
 import { toPostSlug } from "./postSlug";
 import { GALLERY_FIELDS, MAX_CAPTION } from "./galleryFields";
 import { MAX_LINK_TEXT, STAFF_PROFILE_FIELDS } from "./staffProfileFields";
+import { MAX_MESSAGE, MAX_SUBJECT, MAX_UPDATE_BODY } from "./inboxFields";
 
 // Deliberately loose (something@something.something); the backend has the final say.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -109,8 +110,8 @@ export function validateImage({ src, altText }) {
   const errors = {};
   if (isBlank(src)) errors.src = "Choose an image.";
   if (isBlank(altText)) errors.altText = "Alt text is required.";
-  else if (isTooLong(altText, 200))
-    errors.altText = "Alt text must be 200 characters or fewer.";
+  else if (isTooLong(altText, MAX_ALT_TEXT))
+    errors.altText = tooLongMessage("Alt text", MAX_ALT_TEXT);
   return errors;
 }
 
@@ -165,14 +166,16 @@ function withoutNulls(errors) {
 
 // Validates one paragraph element (the paragraph dialogs' Insert).
 export function validateParagraph({ text }) {
-  return withoutNulls({ text: formattedTextError(text, "Paragraph", 10000) });
+  return withoutNulls({
+    text: formattedTextError(text, "Paragraph", MAX_PARAGRAPH),
+  });
 }
 
 // Validates an update (docs/api.md → Validation rules, Updates): the admin's send and edit forms.
 export function validateUpdate({ title, body }) {
   return withoutNulls({
-    title: requiredTextError(title, "Title", 120),
-    body: formattedTextError(body, "Body", 10000),
+    title: requiredTextError(title, "Title", MAX_SUBJECT),
+    body: formattedTextError(body, "Body", MAX_UPDATE_BODY),
   });
 }
 
@@ -180,8 +183,15 @@ export function validateUpdate({ title, body }) {
 // The admin's account comes from the Accounts aside, so it needs no check here.
 export function validateNewThread({ subject, message }) {
   return withoutNulls({
-    subject: requiredTextError(subject, "Subject", 120),
-    message: formattedTextError(message, "Message", 5000),
+    subject: requiredTextError(subject, "Subject", MAX_SUBJECT),
+    message: formattedTextError(message, "Message", MAX_MESSAGE),
+  });
+}
+
+// Validates a reply in a thread (docs/api.md → Validation rules, Threads).
+export function validateReply({ message }) {
+  return withoutNulls({
+    message: formattedTextError(message, "Message", MAX_MESSAGE),
   });
 }
 
@@ -276,19 +286,14 @@ export function validateGalleryImage(image) {
 }
 
 // Validates a staff profile's own fields (docs/api.md → Validation rules, Staff profiles): only the
-// name is required. websiteId is only checked when requireWebsite is set (a create that picks one).
-export function validateStaffProfile(
-  { websiteId, name, bio, email, emailText },
-  { requireWebsite = false } = {},
-) {
+// name is required.
+export function validateStaffProfile({ name, bio, email, emailText }) {
   const errors = {};
   const {
     name: nameField,
     bio: bioField,
     emailText: emailTextField,
   } = STAFF_PROFILE_FIELDS;
-  if (requireWebsite && isBlank(websiteId))
-    errors.websiteId = "Website is required.";
   if (isBlank(name)) errors.name = "Name is required.";
   else if (isTooLong(name, nameField.max))
     errors.name = tooLongMessage("Name", nameField.max);

@@ -190,19 +190,6 @@
   margin-top: 0.5rem;
 }
 
-/* The contact form's honeypot: kept in the page for bots to fill, but out of sight. Not
-   display: none, which some bots skip. */
-.honeypot {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* The thanks note takes the form's place, boxed in the accent and set like a heading so it can't
    be missed. */
 .sentNote {

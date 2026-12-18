@@ -140,8 +140,8 @@
   border-radius: 0;
 }
 
-/* Pressed while the cursor or highlighted words have that format: the "on" colour (brass in the
-   cinema theme), so it stands out. */
+/* Pressed while the cursor or highlighted words have that format: the "on" colour (the bright gold
+   in the cinema theme), so it stands out. */
 .formatButton[aria-pressed="true"] {
   color: var(--onText);
   background-color: var(--onColour);

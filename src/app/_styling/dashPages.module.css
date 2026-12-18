@@ -120,8 +120,9 @@
   margin-bottom: 0.5rem;
 }
 
-/* Posts' placement note, a little under their header's line, above their list. */
-.postsNote {
+/* An ability's note (Posts' or Staff Profiles' placement note, and Staff Profiles' photo shape), a
+   little under its header's line. */
+.abilityNote {
   margin-top: 0.5rem;
 }
 

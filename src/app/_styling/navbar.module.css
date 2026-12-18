@@ -1,5 +1,5 @@
 /* Two rows: the top row, then, once signed in, the links under a line. Column rather than the
-   global nav's row; positioned, so the phone menu opens under it. */
+   global nav's row; positioned, so the menu (under 1024px) opens under it. */
 .nav {
   position: relative;
   flex-direction: column;
@@ -115,19 +115,19 @@
 }
 
 /* Text links, highlighted light gray like the ⋮ menus' items under the pointer or reached with
-   Tab. Also Sign out in the phone menu, a button made to read as one of them: no accent fill, no fixed
-   width, no rounded corners. */
+   Tab, where the cinema theme doesn't set its own. Also Sign out in the menu, a button made to read
+   as one of them: no accent fill, no fixed width, no rounded corners. */
 .navLink {
   display: block;
   width: auto;
   /* 1rem above and below, so the link alone gives the row its height. */
   padding: 1rem 0.5rem;
   border-radius: 0px;
-  /* The copy font's SemiBold, so the links stand out; the landing page sets them in its
-     headings' Syne Bold instead. */
+  /* The copy font's SemiBold, so the links stand out; the cinema theme sets them in its headings'
+     Syne Bold instead. */
   font-family: var(--navLinkFont, inherit);
   font-weight: var(--navLinkWeight, 600);
-  /* The landing page dims its links until hovered; elsewhere they take the page's text colour. */
+  /* The cinema theme dims the links until hovered; without it they take the page's text colour. */
   color: var(--navLinkColour, currentColor);
   /* A background only on hover, so the links sit on whatever page is behind them. */
   background-color: transparent;
@@ -137,7 +137,7 @@
   transition: color 0.3s ease-in-out;
 }
 
-/* The landing page has no hover background (--navLinkHover), only its dimmed text brightening.
+/* The cinema theme has no hover background (--navLinkHover), only its dimmed text brightening.
    Hover only with a real hover (a mouse), so a tapped link isn't left highlighted. */
 .navLink:focus-visible {
   color: var(--foreground);
@@ -153,20 +153,19 @@
 
 /* Create Staff Profiles once every website has its staff: greyed, with no hover. */
 .disabledLink {
-  /* darkgray is the lighter of CSS's two greys. */
-  color: darkgray;
+  color: var(--disabledText);
   cursor: default;
 }
 
 /* After .navLink:hover, so it wins over it. */
 @media (hover: hover) {
   .disabledLink:hover {
-    color: darkgray;
+    color: var(--disabledText);
     background-color: transparent;
   }
 }
 
-/* Phone only: the hamburger, and Sign out inside its menu. */
+/* Under 1024px only: the hamburger, and Sign out inside its menu. */
 .menuButton,
 .menuSignOut {
   display: none;
@@ -221,7 +220,7 @@
     right: 0rem;
     z-index: 20;
     width: auto;
-    /* The page's own fill, which the landing page makes a dark glass over its spotlight. */
+    /* The page's own fill, which the cinema theme makes a dark glass over its spotlight. */
     background-color: var(--menuBackground, var(--background));
     backdrop-filter: var(--menuBackdrop, none);
     border-top: none;
@@ -233,13 +232,13 @@
     display: block;
   }
 
-  /* Left-aligned in the menu, the section links' centring included. */
   /* A line between each item and the next, none under the last, where the menu's own line is. */
   .links.menuOpen li:not(:last-child) {
     border-bottom: 1px solid var(--lineColour);
   }
 
-  /* Tall enough to tap comfortably. */
+  /* Tall enough to tap comfortably, and left-aligned in the menu, the section links' centring
+     included. */
   .links.menuOpen .navLink {
     width: 100%;
     padding: 0.75rem 1rem;

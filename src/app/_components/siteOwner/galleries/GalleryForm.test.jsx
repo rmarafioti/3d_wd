@@ -38,12 +38,14 @@ const STEVIE = {
   id: "w1",
   websiteName: "Stevie The Dog",
   posts: [],
+  staffProfiles: [],
   galleries: [{ id: "g9", galleryName: "Artwork" }],
 };
 const GOOD_BOYS = {
   id: "w2",
   websiteName: "Good Boys",
   posts: [],
+  staffProfiles: [],
   galleries: [{ id: "g8", galleryName: "Our Interior" }],
 };
 const STORED_IMAGE = {
@@ -563,6 +565,16 @@ describe("GalleryForm publish date", () => {
 });
 
 describe("GalleryForm consistent crops", () => {
+  // The Images list's row for an image, the one holding its ⋮.
+  function imageRow(name) {
+    const images = screen.getByRole("list", { name: "Images" });
+    return within(images)
+      .getAllByRole("listitem")
+      .find((row) =>
+        within(row).queryByRole("button", { name: `Actions for ${name}` }),
+      );
+  }
+
   // Image 1 has a thumbnail crop and a 4:5 mobile crop; image 2 has neither.
   const MIXED = {
     ...GALLERY,
@@ -578,8 +590,7 @@ describe("GalleryForm consistent crops", () => {
   it("marks an image missing the others' crops, says so under Images, and holds Submit", () => {
     renderEdit({ gallery: MIXED });
 
-    const images = screen.getByRole("list", { name: "Images" });
-    expect(images.children[1]).toHaveTextContent(
+    expect(imageRow("image 2")).toHaveTextContent(
       "Needs a thumbnail crop. Needs a mobile crop.",
     );
     expect(
@@ -695,8 +706,7 @@ describe("GalleryForm consistent crops", () => {
       },
     });
 
-    const images = screen.getByRole("list", { name: "Images" });
-    expect(images.children[1]).toHaveTextContent(
+    expect(imageRow("image 2")).toHaveTextContent(
       "Mobile crop is a different shape.",
     );
     expect(

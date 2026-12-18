@@ -7,6 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { GoTriangleRight } from "react-icons/go";
 import { useMailbox, mailboxItemKey } from "../../_hooks/useMailbox";
+import { MESSAGES_BY_ROLE } from "../../_lib/roles";
 import { useSelection } from "../../_hooks/useSelection";
 import { formatMailTime } from "../../_lib/mailTime";
 import { useInboxActions } from "../../_hooks/useInboxActions";
@@ -121,7 +122,7 @@ export default function AdminMessagesPage() {
         <div className={`${styles.itemRow} ${styles.controlRowItem}`}>
           <Pill label="message" tone={MAIL_TONE.message} />
           <Link
-            href={`/admin/messages/${thread.id}`}
+            href={`${MESSAGES_BY_ROLE.admin}/${thread.id}`}
             className={`${styles.itemTitle} ${thread.unread ? styles.unread : ""}`}
             title={thread.subject}
           >

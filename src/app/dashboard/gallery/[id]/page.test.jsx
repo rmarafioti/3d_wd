@@ -63,6 +63,7 @@ const WEBSITE = {
   active: true,
   abilities: [],
   posts: [],
+  staffProfiles: [],
   galleries: [GALLERY, { ...GALLERY, id: "g2", galleryName: "The Yard" }],
 };
 
@@ -146,6 +147,21 @@ describe("Gallery page", () => {
     expect(
       screen.getByRole("link", { name: "Back to dashboard" }),
     ).toHaveAttribute("href", "/dashboard");
+  });
+
+  it("shows the API's message when the page's load fails", async () => {
+    mockFetch({
+      "GET /api/siteOwner/galleries/g1": {
+        status: 500,
+        body: { error: { message: "Something went wrong, please try again." } },
+      },
+    });
+
+    render(<GalleryPage />);
+
+    expect(
+      await screen.findByText("Something went wrong, please try again."),
+    ).toBeInTheDocument();
   });
 
   it("moves the gallery to draft straight away when the Published switch is turned off", async () => {

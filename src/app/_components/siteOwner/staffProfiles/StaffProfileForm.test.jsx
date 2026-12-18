@@ -221,33 +221,39 @@ describe("StaffProfileForm (create)", () => {
     expect(within(cropDialog).queryByLabelText("4:5")).not.toBeInTheDocument();
   });
 
-  it("checks a link's URL and an email with the backend's words", async () => {
+  it("checks a link's URL with the backend's words", async () => {
     const { user } = renderForm({ onSubmit: vi.fn() });
     await nameMember(user);
-
     await rowAction(user, "Actions for links", "Add");
     const linkDialog = dialog("Add a link");
     await user.type(within(linkDialog).getByLabelText("Link text"), "Shop");
+
     await user.type(
       within(linkDialog).getByLabelText("Link URL"),
       "http://shop.example.com",
     );
     await user.tab();
+
     expect(
       within(linkDialog).getByText(
         "Must be a valid URL starting with https://",
       ),
     ).toBeInTheDocument();
     expect(button("Save", linkDialog)).toBeDisabled();
-    await user.click(button("Cancel", linkDialog));
+  });
 
+  it("checks an email with the backend's words", async () => {
+    const { user } = renderForm({ onSubmit: vi.fn() });
+    await nameMember(user);
     await rowAction(user, "Actions for email", "Add");
     const emailDialog = dialog("Add email");
+
     await user.type(
       within(emailDialog).getByLabelText(/^Email(?! text)/),
       "jess@",
     );
     await user.tab();
+
     expect(
       within(emailDialog).getByText("Enter a valid email address."),
     ).toBeInTheDocument();
@@ -282,23 +288,30 @@ describe("StaffProfileForm (create)", () => {
     });
   });
 
-  it("lists the name, then the main photo, with an add ? pill and Add on what isn't there yet, the portfolio added from its own ⋮", async () => {
+  it("lists the name, then the main photo, with an add ? pill on each part not there yet and no Add Image button", async () => {
     const { user } = renderForm({ onSubmit: vi.fn() });
+
     await nameMember(user);
+
     const toolbar = screen.getByRole("region", {
       name: "Staff profile contents",
     });
     const rows = within(toolbar)
       .getAllByRole("listitem")
       .map((row) => row.textContent);
-
     expect(rows.slice(0, 2)).toEqual(["Name: Jess Rivera", "Main photoadd ?"]);
     expect(within(toolbar).getAllByText("add ?")).toHaveLength(5);
     expect(
       screen.queryByRole("button", { name: "Add Image" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("adds to the portfolio from its own ⋮", async () => {
+    const { user } = renderForm({ onSubmit: vi.fn() });
+    await nameMember(user);
 
     await rowAction(user, "Actions for portfolio", "Add");
+
     expect(dialog("Add an image")).toBeInTheDocument();
   });
 
@@ -396,7 +409,7 @@ describe("StaffProfileForm (edit)", () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it("closes at once while nothing has changed, and asks once something has", async () => {
+  it("closes at once while nothing has changed", async () => {
     const { user, onClose } = renderForm({
       mode: "edit",
       profile: PROFILE,
@@ -404,11 +417,21 @@ describe("StaffProfileForm (edit)", () => {
     });
 
     await user.click(button("Close"));
-    expect(onClose).toHaveBeenCalledTimes(1);
 
-    await rowAction(user, "Actions for bio", "Delete");
-    await user.click(button("Close"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before closing once something has changed", async () => {
+    const { user, onClose } = renderForm({
+      mode: "edit",
+      profile: PROFILE,
+      onSubmit: vi.fn(),
+    });
+    await rowAction(user, "Actions for bio", "Delete");
+
+    await user.click(button("Close"));
+
+    expect(onClose).not.toHaveBeenCalled();
     expect(
       screen.getByText("Are you sure you want to cancel your changes?"),
     ).toBeInTheDocument();

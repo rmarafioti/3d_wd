@@ -34,7 +34,8 @@ export function SiteOwnerDataProvider({ children }) {
   }
 
   // The layout stays mounted across /dashboard pages, so returning to /dashboard fetches again: a
-  // post or gallery changed or deleted on its own page shows as it is, the list keeping its rows.
+  // post, gallery or staff profile changed or deleted on its own page shows as it is, the list
+  // keeping its rows.
   useEffect(() => {
     if (!arrived.current) {
       arrived.current = true;

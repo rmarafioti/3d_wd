@@ -22,12 +22,9 @@ import {
   validateLink,
   validateStaffProfile,
 } from "../../../_lib/validation";
-import { centredCrop, cropIssues, shapeOf } from "../../../_lib/crops";
-import {
-  EMPTY_IMAGE,
-  moveItem,
-  withMobileShape,
-} from "../../../_lib/galleryImages";
+import { centredCrop, cropIssues, mobileShapeOf } from "../../../_lib/crops";
+import { EMPTY_IMAGE, withMobileShape } from "../../../_lib/galleryImages";
+import { moveItem } from "../../../_lib/lists";
 import { FRAMES } from "../../../_lib/abilities";
 import {
   FIELDS_BY_ROW,
@@ -114,10 +111,7 @@ export default function StaffMemberEditor({
   const frameShape = FRAMES[frame];
   const errors = validateStaffProfile(member);
   const crops = cropIssues(portfolio);
-  const firstMobileCrop = portfolio.find(
-    (image) => image.mobileCrop,
-  )?.mobileCrop;
-  const mobileShape = firstMobileCrop ? shapeOf(firstMobileCrop) : null;
+  const mobileShape = mobileShapeOf(portfolio);
 
   function touch(field) {
     setTouched((current) => ({ ...current, [field]: true }));
@@ -408,10 +402,14 @@ export default function StaffMemberEditor({
     const ownErrors = validateLink(link);
     const serverErrors =
       index === -1 ? {} : serverErrorsFor(fieldErrors, `links.${index}.`);
-    const patch = (changes) =>
+    function patch(changes) {
       setEditing((current) => ({ link: { ...current.link, ...changes } }));
-    const messageOf = (field) =>
-      (touched[`link.${field}`] && ownErrors[field]) || serverErrors[field];
+    }
+    function messageOf(field) {
+      return (
+        (touched[`link.${field}`] && ownErrors[field]) || serverErrors[field]
+      );
+    }
     return (
       <PostStepDialog
         title={index === -1 ? "Add a link" : "Edit link"}

@@ -11,10 +11,11 @@ import {
 } from "../../../_hooks/useFormTimeout";
 import { useObjectUrlCleanup } from "../../../_hooks/useObjectUrlCleanup";
 import StaffMemberEditor from "./StaffMemberEditor";
-import StatusSection from "../contentForm/StatusSection";
+import StatusSection, {
+  PublishDateSection,
+} from "../contentForm/StatusSection";
 import PublishDateField from "../contentForm/PublishDateField";
 import SubmitProgressDialog from "../contentForm/SubmitProgressDialog";
-import { releaseObjectUrl } from "../../../_lib/objectUrls";
 import ConfirmDialog from "../../dialogs/ConfirmDialog";
 import MessageDialog from "../../dialogs/MessageDialog";
 import { validatePublishAt } from "../../../_lib/validation";
@@ -52,7 +53,6 @@ export default function StaffProfileForm({
   // A new member is published unless switched to draft; Edit keeps the profile's own status,
   // changed only outside the form.
   const [status, setStatus] = useState(initialValues?.status ?? "published");
-  const isDraft = status === "draft";
   const [publishDate, setPublishDate] = useState(
     initialValues?.publishDate ?? "",
   );
@@ -73,6 +73,7 @@ export default function StaffProfileForm({
     setTimedOut(true);
   });
 
+  const isDraft = status === "draft";
   const publishAtError =
     isDraft &&
     validatePublishAt(publishDate, {
@@ -116,9 +117,6 @@ export default function StaffProfileForm({
       picked,
       setProgress,
     );
-    picked
-      .filter((image) => storedBySrc.has(image.src))
-      .forEach((image) => releaseObjectUrl(image.src));
     setMember((current) => withStoredMember(current, storedBySrc, frame));
     if (error) throw error;
     return withStoredMember(member, storedBySrc, frame);
@@ -187,10 +185,7 @@ export default function StaffProfileForm({
           </StatusSection>
         )}
         {!isCreate && isDraft && (
-          <div className={styles.statusSection}>
-            <p className={styles.statusHeader}>Publish date</p>
-            {renderPublishDate()}
-          </div>
+          <PublishDateSection>{renderPublishDate()}</PublishDateSection>
         )}
         <button
           type="button"

@@ -109,19 +109,32 @@ function toolbar() {
   return screen.getByRole("region", { name: "Post contents" });
 }
 
-// The toolbar rows' text, top to bottom: the post's own fields, then the body list's rows (not an
-// open menu's items).
+// A list's own rows, leaving out the items of a ⋮ menu open inside one of them.
+function rowsOf(list) {
+  const items = within(list).getAllByRole("listitem");
+  const menuItems = items.flatMap((item) =>
+    within(item)
+      .queryAllByRole("list")
+      .flatMap((menu) => within(menu).getAllByRole("listitem")),
+  );
+  return items.filter((item) => !menuItems.includes(item));
+}
+
+// The toolbar rows' text, top to bottom: the post's own fields, then the body list's rows.
 function toolbarRows() {
   const [fields] = within(toolbar()).getAllByRole("list");
   const body = within(toolbar()).getByRole("list", { name: "Body" });
-  return [...fields.children, ...body.children].map((row) => row.textContent);
+  return [...rowsOf(fields), ...rowsOf(body)].map((row) => row.textContent);
 }
 
 // Opens a toolbar row's ⋮ menu and returns the menu's item names.
 async function openMenu(user, rowName) {
-  await user.click(button(`Actions for ${rowName}`));
-  const list = button(`Actions for ${rowName}`).nextElementSibling;
-  return within(list)
+  const name = `Actions for ${rowName}`;
+  await user.click(button(name));
+  const row = screen
+    .getAllByRole("listitem")
+    .find((item) => within(item).queryByRole("button", { name }));
+  return within(within(row).getByRole("list"))
     .getAllByRole("button")
     .map((item) => item.getAttribute("aria-label") ?? item.textContent);
 }
@@ -601,7 +614,7 @@ describe("PostForm toolbar moves and deletes", () => {
     expect(
       within(toolbar()).getByRole("heading", { name: "Body" }),
     ).toBeInTheDocument();
-    expect(Array.from(body.children).map((row) => row.textContent)).toEqual([
+    expect(rowsOf(body).map((row) => row.textContent)).toEqual([
       "We went for a walk.",
       "Stevie",
     ]);

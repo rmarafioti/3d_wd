@@ -27,6 +27,11 @@ export function mailboxItemKey(item) {
   return `${item.type}-${item.id}`;
 }
 
+// What an item is called: an update's title, a thread's subject.
+export function mailItemName(item) {
+  return item.type === "update" ? item.title : item.subject;
+}
+
 export function useMailbox(role) {
   const updates = usePagedList(UPDATES_PATH_BY_ROLE[role]);
   const threads = usePagedList(THREADS_PATH_BY_ROLE[role]);

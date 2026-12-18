@@ -9,6 +9,7 @@ import DialogCloseButton from "../dialogs/DialogCloseButton";
 import TextField from "./TextField";
 import FormattedField from "../formatting/FormattedField";
 import { validateNewThread } from "../../_lib/validation";
+import { MAX_MESSAGE, MAX_SUBJECT } from "../../_lib/inboxFields";
 
 import styles from "../../_styling/inbox.module.css";
 
@@ -69,7 +70,7 @@ export default function StartThreadDialog({
       <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <TextField
           label="Subject"
-          max={120}
+          max={MAX_SUBJECT}
           value={values.subject}
           onChange={(value) => change("subject", value)}
           onBlur={() => setSubjectTouched(true)}
@@ -77,7 +78,7 @@ export default function StartThreadDialog({
         />
         <FormattedField
           label="Message"
-          max={5000}
+          max={MAX_MESSAGE}
           value={values.message}
           onChange={(value) => change("message", value)}
           serverError={fieldErrors.message}

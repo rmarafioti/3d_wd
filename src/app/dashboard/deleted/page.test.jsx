@@ -25,6 +25,7 @@ const WEBSITE = {
   active: true,
   abilities: [],
   posts: [],
+  staffProfiles: [],
   galleries: [],
 };
 

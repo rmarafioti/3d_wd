@@ -1,5 +1,5 @@
-// useNav: reads NavContext, returns { canCreateGallery, setCanCreateGallery, unreadVersion,
-// refreshUnread }.
+// useNav: reads NavContext, returns { canCreateGallery, setCanCreateGallery, staffLink,
+// setStaffLink, unreadVersion, refreshUnread }.
 
 "use client";
 

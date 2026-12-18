@@ -1,5 +1,6 @@
-/* The review view of Create / Edit Post: wide enough for the Add buttons, the preview and the
-   toolbar side by side. The global dialog max-width still keeps it inside the viewport. */
+/* The review view of the post, gallery and staff forms: wide enough for the Add buttons, the
+   preview and the toolbar side by side. The global dialog max-width still keeps it inside the
+   viewport. */
 .reviewDialog {
   width: 1100px;
 }
@@ -36,14 +37,11 @@
   border-left: none;
 }
 
-.preview {
-  width: 100%;
-  margin-bottom: 1rem;
-}
-
 /* The content in the copy font at one size and line height, as on the saved pages; the heading
    too, bold at the same size, in place of the global heading font and size. */
 .preview {
+  width: 100%;
+  margin-bottom: 1rem;
   font-family: var(--copyFont);
   font-size: 1rem;
   line-height: var(--contentLineHeight);

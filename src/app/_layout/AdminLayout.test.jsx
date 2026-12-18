@@ -46,7 +46,13 @@ describe("Admin layout", () => {
               {
                 ...NEW_ACCOUNT,
                 websites: [
-                  { ...STEVIE, abilities: [], posts: [], galleries: [] },
+                  {
+                    ...STEVIE,
+                    abilities: [],
+                    posts: [],
+                    galleries: [],
+                    staffProfiles: [],
+                  },
                 ],
               },
             ],

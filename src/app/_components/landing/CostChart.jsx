@@ -8,8 +8,8 @@ import ChartReveal from "./ChartReveal";
 
 import styles from "../../_styling/costChart.module.css";
 
-// From the "3DWD Proposal charts" sheet (its Model tab): the hours a platform site takes, and
-// each option's yearly fees (November 2026).
+// The chart's span, in years and weeks, and the yearly hosting fee, from the "3DWD Proposal charts"
+// sheet (its Model tab).
 const YEARS = 5;
 const WEEKS = 52 * YEARS;
 const HOSTING_A_YEAR = 240;
@@ -188,7 +188,7 @@ export default function CostChart({ id }) {
             aria-labelledby={TITLE_ID}
             aria-describedby={NOTE_ID}
           >
-            <thead className={styles.visuallyHidden}>
+            <thead className="visuallyHidden">
               <tr>
                 <th scope="col">Option</th>
                 {PARTS.map(({ key, label }) => (
@@ -218,7 +218,7 @@ export default function CostChart({ id }) {
                     )}
                   </th>
                   {PARTS.map(({ key }) => (
-                    <td key={key} className={styles.visuallyHidden}>
+                    <td key={key} className="visuallyHidden">
                       {dollars(row.costs[key])}
                     </td>
                   ))}
