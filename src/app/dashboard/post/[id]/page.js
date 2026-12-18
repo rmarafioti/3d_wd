@@ -3,34 +3,29 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { usePost } from "../../../_hooks/usePost";
 import { usePosts } from "../../../_hooks/usePosts";
+import { useContentPage } from "../../../_hooks/useContentPage";
 import {
   deletePostMessage,
   POST_PUBLISH_DATE_NOTE,
   SLUG_READ_ONLY_NOTE,
 } from "../../../_lib/postFields";
-import { statusTone } from "../../../_lib/pillTones";
 import PostForm, {
   postToFormValues,
 } from "../../../_components/siteOwner/posts/PostForm";
-import MessageDialog from "../../../_components/dialogs/MessageDialog";
-import ConfirmDialog from "../../../_components/dialogs/ConfirmDialog";
-import Toggle from "../../../_components/controls/Toggle";
-import Pill from "../../../_components/controls/Pill";
-import PublishDateEditor from "../../../_components/siteOwner/contentForm/PublishDateEditor";
+import ContentStatus from "../../../_components/siteOwner/contentForm/ContentStatus";
+import ContentTimestamps from "../../../_components/siteOwner/contentForm/ContentTimestamps";
+import ContentActions from "../../../_components/siteOwner/contentForm/ContentActions";
 import FormattedText from "../../../_components/formatting/FormattedText";
 
 import styles from "../../../_styling/postPage.module.css";
 
 export default function PostPage() {
   const { id } = useParams();
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const {
     data: post,
     loading,
@@ -40,21 +35,11 @@ export default function PostPage() {
     setPublishAt,
   } = usePost(id);
   const { remove } = usePosts();
-
-  // ?edit=1 (the ⋮ menu's Edit) opens the form; it shows once the post has loaded.
-  const openEditOnLoad = searchParams.get("edit") === "1";
-  const [editing, setEditing] = useState(openEditOnLoad);
-  const [statusPending, setStatusPending] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [deletePending, setDeletePending] = useState(false);
-  // The open error dialog's text: a failed status change or delete. Closing it leaves the post on
-  // screen as it was.
-  const [message, setMessage] = useState(null);
-
-  // Drops ?edit=1 from the address once read, so a refresh or Back doesn't reopen the form.
-  useEffect(() => {
-    if (openEditOnLoad) router.replace(`/dashboard/post/${id}`);
-  }, [openEditOnLoad, router, id]);
+  const page = useContentPage({
+    path: `/dashboard/post/${id}`,
+    setStatus,
+    remove: () => remove(id),
+  });
 
   if (error?.status === 404) {
     return (
@@ -67,62 +52,19 @@ export default function PostPage() {
   if (error) return <p>{error.message}</p>;
   if (loading) return <p>Loading…</p>;
 
-  // usePost stores the API's Post on success, which moves the pill and the switch together.
-  async function changeStatus(published) {
-    setStatusPending(true);
-    try {
-      await setStatus(published ? "published" : "draft");
-    } catch (err) {
-      setMessage(err.message);
-    } finally {
-      setStatusPending(false);
-    }
-  }
-
-  // The confirm dialog closes first; Delete Post reads "Deleting…" while the request is in flight.
-  // Back on /dashboard the layout fetches the websites again, so the deleted post isn't listed.
-  async function deletePost() {
-    setConfirmingDelete(false);
-    setDeletePending(true);
-    try {
-      await remove(id);
-      router.push("/dashboard");
-    } catch (err) {
-      setDeletePending(false);
-      setMessage(err.message);
-    }
-  }
-
   return (
     <article>
       <section className={styles.postPage}>
         <p>Website: {post.websiteName}</p>
         <h1>Post Name: {post.postName}</h1>
-        <div className={styles.statusRow}>
-          <Pill
-            label={post.status}
-            tone={statusTone(post.status)}
-            className={styles.statusPill}
-          />
-          <Toggle
-            label="Published"
-            statusColors
-            offLabel="draft"
-            onLabel="published"
-            checked={post.status === "published"}
-            disabled={statusPending}
-            onChange={changeStatus}
-          />
-        </div>
-        {/* Keyed on the saved date, so a save (or the switch clearing it) starts the field afresh. */}
-        {post.status === "draft" && (
-          <PublishDateEditor
-            key={post.publishAt ?? "none"}
-            publishAt={post.publishAt}
-            onSave={setPublishAt}
-            note={POST_PUBLISH_DATE_NOTE}
-          />
-        )}
+        <ContentStatus
+          status={post.status}
+          publishAt={post.publishAt}
+          pending={page.statusPending}
+          onChange={page.changeStatus}
+          onPublishAtSave={setPublishAt}
+          publishDateNote={POST_PUBLISH_DATE_NOTE}
+        />
 
         <dl>
           <dt className={styles.key}>Post Date:</dt>
@@ -173,35 +115,25 @@ export default function PostPage() {
           )}
         </div>
 
-        <div className={styles.timeStampSection}>
-          <p>
-            <span className={styles.key}>Created:</span>{" "}
-            {new Date(post.createdAt).toLocaleString()}
-          </p>
-          <p>
-            <span className={styles.key}>Last updated:</span>{" "}
-            {new Date(post.updatedAt).toLocaleString()}
-          </p>
-        </div>
+        <ContentTimestamps
+          createdAt={post.createdAt}
+          updatedAt={post.updatedAt}
+        />
 
-        <div className={styles.actionRow}>
-          <button
-            type="button"
-            disabled={deletePending}
-            onClick={() => setEditing(true)}
-          >
-            Edit Post
-          </button>
-          <button
-            type="button"
-            disabled={deletePending}
-            onClick={() => setConfirmingDelete(true)}
-          >
-            {deletePending ? "Deleting…" : "Delete Post"}
-          </button>
-        </div>
+        <ContentActions
+          noun="Post"
+          deletePending={page.deletePending}
+          onEdit={() => page.setEditing(true)}
+          onDelete={() => page.setConfirmingDelete(true)}
+          confirmingDelete={page.confirmingDelete}
+          deleteMessage={deletePostMessage(post.postName)}
+          onConfirmDelete={page.deleteItem}
+          onCancelDelete={() => page.setConfirmingDelete(false)}
+          message={page.message}
+          onMessageClose={() => page.setMessage(null)}
+        />
 
-        {editing && (
+        {page.editing && (
           <PostForm
             mode="edit"
             websiteId={post.websiteId}
@@ -209,20 +141,9 @@ export default function PostPage() {
             onSubmit={update}
             // No success dialog: usePost already holds the API's updated copy, so the page shows
             // the edit as the form closes.
-            onSuccess={() => setEditing(false)}
-            onClose={() => setEditing(false)}
+            onSuccess={() => page.setEditing(false)}
+            onClose={() => page.setEditing(false)}
           />
-        )}
-        {confirmingDelete && (
-          <ConfirmDialog
-            message={deletePostMessage(post.postName)}
-            confirmLabel="Delete Post"
-            onConfirm={deletePost}
-            onClose={() => setConfirmingDelete(false)}
-          />
-        )}
-        {message && (
-          <MessageDialog message={message} onClose={() => setMessage(null)} />
         )}
       </section>
     </article>

@@ -4,18 +4,16 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useStaffProfile } from "../../../_hooks/useStaffProfile";
 import { useStaffProfiles } from "../../../_hooks/useStaffProfiles";
 import { useSiteOwnerData } from "../../../_hooks/useSiteOwnerData";
+import { useContentPage } from "../../../_hooks/useContentPage";
 import StaffProfileForm from "../../../_components/siteOwner/staffProfiles/StaffProfileForm";
-import MessageDialog from "../../../_components/dialogs/MessageDialog";
-import ConfirmDialog from "../../../_components/dialogs/ConfirmDialog";
-import Toggle from "../../../_components/controls/Toggle";
-import Pill from "../../../_components/controls/Pill";
-import PublishDateEditor from "../../../_components/siteOwner/contentForm/PublishDateEditor";
+import ContentStatus from "../../../_components/siteOwner/contentForm/ContentStatus";
+import ContentTimestamps from "../../../_components/siteOwner/contentForm/ContentTimestamps";
+import ContentActions from "../../../_components/siteOwner/contentForm/ContentActions";
 import CropPreview from "../../../_components/siteOwner/contentForm/CropPreview";
 import GalleryImageGrid from "../../../_components/siteOwner/contentForm/GalleryImageGrid";
 import { findAbility } from "../../../_lib/abilities";
@@ -26,15 +24,12 @@ import {
   deleteStaffProfileMessage,
   emailLinkText,
 } from "../../../_lib/staffProfileFields";
-import { statusTone } from "../../../_lib/pillTones";
 
 import styles from "../../../_styling/postPage.module.css";
 import profileStyles from "../../../_styling/staffProfile.module.css";
 
 export default function StaffProfilePage() {
   const { id } = useParams();
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const {
     data: profile,
     loading,
@@ -48,19 +43,12 @@ export default function StaffProfilePage() {
   // website's last staff member.
   const websites = useSiteOwnerData();
 
-  // ?edit=1 (the ⋮ menu's Edit) opens the form; it shows once the profile and websites have loaded.
-  const openEditOnLoad = searchParams.get("edit") === "1";
-  const [editing, setEditing] = useState(openEditOnLoad);
-  const [statusPending, setStatusPending] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [deletePending, setDeletePending] = useState(false);
-  // The open error dialog's text: a failed status change or delete.
-  const [message, setMessage] = useState(null);
-
-  // Drops ?edit=1 from the address once read, so a refresh or Back doesn't reopen the form.
-  useEffect(() => {
-    if (openEditOnLoad) router.replace(`/dashboard/staffProfile/${id}`);
-  }, [openEditOnLoad, router, id]);
+  // ?edit=1's form waits for the websites too, since they give the frame.
+  const page = useContentPage({
+    path: `/dashboard/staffProfile/${id}`,
+    setStatus,
+    remove: () => remove(id),
+  });
 
   if (error?.status === 404) {
     return (
@@ -77,62 +65,19 @@ export default function StaffProfilePage() {
   const frame = website && findAbility(website, "staffProfiles")?.frame;
   const isLast = website?.staffProfiles.length === 1;
 
-  // useStaffProfile stores the API's profile on success, which moves the pill and the switch
-  // together.
-  async function changeStatus(published) {
-    setStatusPending(true);
-    try {
-      await setStatus(published ? "published" : "draft");
-    } catch (err) {
-      setMessage(err.message);
-    } finally {
-      setStatusPending(false);
-    }
-  }
-
-  // The confirm dialog closes first; Delete reads "Deleting…" while the request is in flight.
-  async function deleteProfile() {
-    setConfirmingDelete(false);
-    setDeletePending(true);
-    try {
-      await remove(id);
-      router.push("/dashboard");
-    } catch (err) {
-      setDeletePending(false);
-      setMessage(err.message);
-    }
-  }
-
   return (
     <article>
       <section className={styles.postPage}>
         <p>Website: {profile.websiteName}</p>
         <h1>Name: {profile.name}</h1>
-        <div className={styles.statusRow}>
-          <Pill
-            label={profile.status}
-            tone={statusTone(profile.status)}
-            className={styles.statusPill}
-          />
-          <Toggle
-            label="Published"
-            statusColors
-            offLabel="draft"
-            onLabel="published"
-            checked={profile.status === "published"}
-            disabled={statusPending}
-            onChange={changeStatus}
-          />
-        </div>
-        {/* Keyed on the saved date, so a save (or the switch clearing it) starts the field afresh. */}
-        {profile.status === "draft" && (
-          <PublishDateEditor
-            key={profile.publishAt ?? "none"}
-            publishAt={profile.publishAt}
-            onSave={setPublishAt}
-            note={STAFF_PROFILE_PUBLISH_DATE_NOTE}
-          />
-        )}
+        <ContentStatus
+          status={profile.status}
+          publishAt={profile.publishAt}
+          pending={page.statusPending}
+          onChange={page.changeStatus}
+          onPublishAtSave={setPublishAt}
+          publishDateNote={STAFF_PROFILE_PUBLISH_DATE_NOTE}
+        />
 
         <dl>
           <dt className={styles.key}>
@@ -192,35 +137,26 @@ export default function StaffProfilePage() {
           </p>
         )}
 
-        <div className={styles.timeStampSection}>
-          <p>
-            <span className={styles.key}>Created:</span>{" "}
-            {new Date(profile.createdAt).toLocaleString()}
-          </p>
-          <p>
-            <span className={styles.key}>Last updated:</span>{" "}
-            {new Date(profile.updatedAt).toLocaleString()}
-          </p>
-        </div>
+        <ContentTimestamps
+          createdAt={profile.createdAt}
+          updatedAt={profile.updatedAt}
+        />
 
-        <div className={styles.actionRow}>
-          <button
-            type="button"
-            disabled={deletePending || !frame}
-            onClick={() => setEditing(true)}
-          >
-            Edit Staff Profile
-          </button>
-          <button
-            type="button"
-            disabled={deletePending}
-            onClick={() => setConfirmingDelete(true)}
-          >
-            {deletePending ? "Deleting…" : "Delete Staff Profile"}
-          </button>
-        </div>
+        <ContentActions
+          noun="Staff Profile"
+          editDisabled={!frame}
+          deletePending={page.deletePending}
+          onEdit={() => page.setEditing(true)}
+          onDelete={() => page.setConfirmingDelete(true)}
+          confirmingDelete={page.confirmingDelete}
+          deleteMessage={deleteStaffProfileMessage(profile.name, isLast)}
+          onConfirmDelete={page.deleteItem}
+          onCancelDelete={() => page.setConfirmingDelete(false)}
+          message={page.message}
+          onMessageClose={() => page.setMessage(null)}
+        />
 
-        {editing && frame && (
+        {page.editing && frame && (
           <StaffProfileForm
             mode="edit"
             websiteId={profile.websiteId}
@@ -228,20 +164,9 @@ export default function StaffProfilePage() {
             initialValues={staffProfileToFormValues(profile)}
             onSubmit={update}
             // No success dialog: useStaffProfile already holds the API's updated copy.
-            onSuccess={() => setEditing(false)}
-            onClose={() => setEditing(false)}
+            onSuccess={() => page.setEditing(false)}
+            onClose={() => page.setEditing(false)}
           />
-        )}
-        {confirmingDelete && (
-          <ConfirmDialog
-            message={deleteStaffProfileMessage(profile.name, isLast)}
-            confirmLabel="Delete Staff Profile"
-            onConfirm={deleteProfile}
-            onClose={() => setConfirmingDelete(false)}
-          />
-        )}
-        {message && (
-          <MessageDialog message={message} onClose={() => setMessage(null)} />
         )}
       </section>
     </article>
