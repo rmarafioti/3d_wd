@@ -3,20 +3,20 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useGallery } from "../../../_hooks/useGallery";
 import { useGalleries } from "../../../_hooks/useGalleries";
 import { useSiteOwnerData } from "../../../_hooks/useSiteOwnerData";
+import { useContentPage } from "../../../_hooks/useContentPage";
 import GalleryForm, {
   galleryToFormValues,
 } from "../../../_components/siteOwner/galleries/GalleryForm";
-import MessageDialog from "../../../_components/dialogs/MessageDialog";
-import ConfirmDialog from "../../../_components/dialogs/ConfirmDialog";
-import Toggle from "../../../_components/controls/Toggle";
 import Pill from "../../../_components/controls/Pill";
-import PublishDateEditor from "../../../_components/siteOwner/contentForm/PublishDateEditor";
+import ContentStatus from "../../../_components/siteOwner/contentForm/ContentStatus";
+import ContentTimestamps from "../../../_components/siteOwner/contentForm/ContentTimestamps";
+import ContentActions from "../../../_components/siteOwner/contentForm/ContentActions";
 import GalleryImageGrid from "../../../_components/siteOwner/contentForm/GalleryImageGrid";
 import AbilityRequestDialog from "../../../_components/siteOwner/abilities/AbilityRequestDialog";
 import { galleryRequestCopy, placementTone } from "../../../_lib/abilities";
@@ -24,7 +24,6 @@ import {
   GALLERY_PUBLISH_DATE_NOTE,
   deleteGalleryMessage,
 } from "../../../_lib/galleryFields";
-import { statusTone } from "../../../_lib/pillTones";
 
 import styles from "../../../_styling/postPage.module.css";
 
@@ -50,8 +49,6 @@ function EditGalleryForm({ gallery, onSubmit, onClose }) {
 
 export default function GalleryPage() {
   const { id } = useParams();
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const {
     data: gallery,
     loading,
@@ -63,22 +60,13 @@ export default function GalleryPage() {
   } = useGallery(id);
   const { remove } = useGalleries();
 
-  // ?edit=1 (the ⋮ menu's Edit) opens the form; it shows once the gallery has loaded.
-  const openEditOnLoad = searchParams.get("edit") === "1";
-  const [editing, setEditing] = useState(openEditOnLoad);
-  const [statusPending, setStatusPending] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [deletePending, setDeletePending] = useState(false);
+  const page = useContentPage({
+    path: `/dashboard/gallery/${id}`,
+    setStatus,
+    remove: () => remove(id),
+  });
   // Edit placement: its request form's edit dialog is open.
   const [editingRequest, setEditingRequest] = useState(false);
-  // The open error dialog's text: a failed status change or delete. Closing it leaves the gallery
-  // on screen as it was.
-  const [message, setMessage] = useState(null);
-
-  // Drops ?edit=1 from the address once read, so a refresh or Back doesn't reopen the form.
-  useEffect(() => {
-    if (openEditOnLoad) router.replace(`/dashboard/gallery/${id}`);
-  }, [openEditOnLoad, router, id]);
 
   if (error?.status === 404) {
     return (
@@ -91,62 +79,19 @@ export default function GalleryPage() {
   if (error) return <p>{error.message}</p>;
   if (loading) return <p>Loading…</p>;
 
-  // useGallery stores the API's Gallery on success, which moves the pill and the switch together.
-  async function changeStatus(published) {
-    setStatusPending(true);
-    try {
-      await setStatus(published ? "published" : "draft");
-    } catch (err) {
-      setMessage(err.message);
-    } finally {
-      setStatusPending(false);
-    }
-  }
-
-  // The confirm dialog closes first; Delete Gallery reads "Deleting…" while the request is in
-  // flight. Back on /dashboard the layout fetches the websites again, so it is no longer listed.
-  async function deleteGallery() {
-    setConfirmingDelete(false);
-    setDeletePending(true);
-    try {
-      await remove(id);
-      router.push("/dashboard");
-    } catch (err) {
-      setDeletePending(false);
-      setMessage(err.message);
-    }
-  }
-
   return (
     <article>
       <section className={styles.postPage}>
         <p>Website: {gallery.websiteName}</p>
         <h1>Gallery Name: {gallery.galleryName}</h1>
-        <div className={styles.statusRow}>
-          <Pill
-            label={gallery.status}
-            tone={statusTone(gallery.status)}
-            className={styles.statusPill}
-          />
-          <Toggle
-            label="Published"
-            statusColors
-            offLabel="draft"
-            onLabel="published"
-            checked={gallery.status === "published"}
-            disabled={statusPending}
-            onChange={changeStatus}
-          />
-        </div>
-        {/* Keyed on the saved date, so a save (or the switch clearing it) starts the field afresh. */}
-        {gallery.status === "draft" && (
-          <PublishDateEditor
-            key={gallery.publishAt ?? "none"}
-            publishAt={gallery.publishAt}
-            onSave={setPublishAt}
-            note={GALLERY_PUBLISH_DATE_NOTE}
-          />
-        )}
+        <ContentStatus
+          status={gallery.status}
+          publishAt={gallery.publishAt}
+          pending={page.statusPending}
+          onChange={page.changeStatus}
+          onPublishAtSave={setPublishAt}
+          publishDateNote={GALLERY_PUBLISH_DATE_NOTE}
+        />
 
         <dl>
           {/* The slug, so the site owner can say which gallery goes where on their website. */}
@@ -172,7 +117,7 @@ export default function GalleryPage() {
               <dd>
                 <button
                   type="button"
-                  disabled={deletePending}
+                  disabled={page.deletePending}
                   onClick={() => setEditingRequest(true)}
                   className={`actionButton ${styles.editRequestButton}`}
                 >
@@ -190,39 +135,29 @@ export default function GalleryPage() {
 
         <GalleryImageGrid heading="Images:" images={gallery.images} />
 
-        <div className={styles.timeStampSection}>
-          <p>
-            <span className={styles.key}>Created:</span>{" "}
-            {new Date(gallery.createdAt).toLocaleString()}
-          </p>
-          <p>
-            <span className={styles.key}>Last updated:</span>{" "}
-            {new Date(gallery.updatedAt).toLocaleString()}
-          </p>
-        </div>
+        <ContentTimestamps
+          createdAt={gallery.createdAt}
+          updatedAt={gallery.updatedAt}
+        />
 
-        <div className={styles.actionRow}>
-          <button
-            type="button"
-            disabled={deletePending}
-            onClick={() => setEditing(true)}
-          >
-            Edit Gallery
-          </button>
-          <button
-            type="button"
-            disabled={deletePending}
-            onClick={() => setConfirmingDelete(true)}
-          >
-            {deletePending ? "Deleting…" : "Delete Gallery"}
-          </button>
-        </div>
+        <ContentActions
+          noun="Gallery"
+          deletePending={page.deletePending}
+          onEdit={() => page.setEditing(true)}
+          onDelete={() => page.setConfirmingDelete(true)}
+          confirmingDelete={page.confirmingDelete}
+          deleteMessage={deleteGalleryMessage(gallery.galleryName)}
+          onConfirmDelete={page.deleteItem}
+          onCancelDelete={() => page.setConfirmingDelete(false)}
+          message={page.message}
+          onMessageClose={() => page.setMessage(null)}
+        />
 
-        {editing && (
+        {page.editing && (
           <EditGalleryForm
             gallery={gallery}
             onSubmit={update}
-            onClose={() => setEditing(false)}
+            onClose={() => page.setEditing(false)}
           />
         )}
         {editingRequest && (
@@ -234,17 +169,6 @@ export default function GalleryPage() {
             onSent={() => setEditingRequest(false)}
             onCancel={() => setEditingRequest(false)}
           />
-        )}
-        {confirmingDelete && (
-          <ConfirmDialog
-            message={deleteGalleryMessage(gallery.galleryName)}
-            confirmLabel="Delete Gallery"
-            onConfirm={deleteGallery}
-            onClose={() => setConfirmingDelete(false)}
-          />
-        )}
-        {message && (
-          <MessageDialog message={message} onClose={() => setMessage(null)} />
         )}
       </section>
     </article>

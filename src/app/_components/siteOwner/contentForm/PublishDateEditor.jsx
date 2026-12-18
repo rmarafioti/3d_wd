@@ -1,5 +1,5 @@
-// PublishDateEditor: a draft's publish date on the post and gallery pages, saved on its own with
-// "Set publish date" (then back to /dashboard) or cleared with Clear, without opening Edit.
+// PublishDateEditor: a draft's publish date on the post, gallery and staff profile pages, saved on
+// its own with "Set publish date" (then back to /dashboard) or cleared with Clear, without opening Edit.
 
 "use client";
 
