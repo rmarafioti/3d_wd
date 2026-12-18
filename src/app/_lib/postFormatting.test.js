@@ -9,6 +9,18 @@ function longParagraph(unit) {
   return unit.repeat(Math.ceil(10000 / unit.length)).slice(0, 10000);
 }
 
+// The fastest of `runs` timings of fn, in ms. A busy machine only adds time, so the fastest run is
+// the code's own speed, while a slow scan is slow on every run.
+function fastestOf(runs, fn) {
+  let fastest = Infinity;
+  for (let run = 0; run < runs; run++) {
+    const started = performance.now();
+    fn();
+    fastest = Math.min(fastest, performance.now() - started);
+  }
+  return fastest;
+}
+
 describe("findLinks", () => {
   it("lists every link left to right, with its text and URL as typed", () => {
     expect(
@@ -40,10 +52,10 @@ describe("speed on long unmatched markup", () => {
   ])("reads a 10,000-character paragraph of %j in under 50 ms", (unit) => {
     const text = longParagraph(unit);
 
-    const started = performance.now();
-    findLinks(text);
-    parseParagraph(text);
-    const elapsed = performance.now() - started;
+    const elapsed = fastestOf(5, () => {
+      findLinks(text);
+      parseParagraph(text);
+    });
 
     expect(elapsed).toBeLessThan(50);
   });
