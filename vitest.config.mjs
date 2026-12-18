@@ -28,6 +28,9 @@ export default defineConfig({
     // by `node --test` in npm test.
     include: ["src/**/*.test.{js,jsx}", "eslint.config.test.mjs"],
     setupFiles: ["./src/test/setup.js"],
+    // A test runs about ten times slower on a busy machine (a CI runner, or suites side by side)
+    // than the 1 s the slowest take on a quiet one, so the 5 s default fails them under load.
+    testTimeout: 20000,
     clearMocks: true,
     restoreMocks: true,
     unstubGlobals: true,

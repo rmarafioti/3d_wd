@@ -1,9 +1,13 @@
-// Test setup, run before every test file: jest-dom matchers, RTL cleanup, and the parts of
-// <dialog>, matchMedia, scrolling and IntersectionObserver that jsdom doesn't implement.
+// Test setup, run before every test file: jest-dom matchers, RTL cleanup and wait limit, and the
+// parts of <dialog>, matchMedia, scrolling and IntersectionObserver that jsdom doesn't implement.
 
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
+
+// findBy and waitFor give up after 1 s by default, too short on a busy machine; a wait still ends
+// as soon as what it waits for is there, so passing tests run no slower.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();

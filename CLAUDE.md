@@ -241,6 +241,7 @@ Don't write a test for: static markup with no logic, styling, a constant (`roles
   - A component's own callback props may be `vi.fn()` spies — they are its interface. Nothing else in our own code is mocked.
 - **Responses come from the contract:** mock bodies use the shapes and messages in `docs/api.md`, copied word for word, so a test fails if the code drifts from the contract.
 - **Independent:** no shared mutable state between tests; mocks and stubbed globals reset after each test (`vitest.config.mjs`). Tests pass in any order and alone.
+- **Not tied to the machine's speed:** a test waits for what the user would see (`findBy`, `waitFor`) instead of assuming it is there already, and a speed check compares the fastest of several runs to its limit. The time limits (`testTimeout` in `vitest.config.mjs`, `asyncUtilTimeout` in `src/test/setup.js`) are set for a busy machine, so never lower them, and never give one test a tighter limit.
 - **No snapshots.** They pass by default and nobody reads the diff.
 - **Same rules as the rest of the code:** Code Style and Code Review apply to test files too — header comment, no dead tests, true test names.
 
@@ -391,11 +392,11 @@ root
 
 The last five merged pieces of work, newest first (how they are kept: Workflow Checklist → Step rhythm).
 
+- **2026-12-18** `test/gallery-crop-flaky` (issue #122, frontend only): the test suite no longer fails when the machine is busy: the time limits are set for a loaded machine (a 20 s test limit, 5 s waits) and the paragraph speed checks compare the fastest of five runs; the gallery crop test the issue named never failed, the timeouts it pointed to did.
 - **2026-12-18** `chore/content-page-shared-pieces` (issue #136, frontend only): the post, gallery and staff profile pages now share one copy of their scaffolding, `useContentPage` (`?edit=1`, the Published switch's request, the delete flow) with `ContentStatus`, `ContentTimestamps` and `ContentActions`, so the three can't drift; behaviour is unchanged.
 - **2026-12-18** `chore/code-sweep-fixes-2026-12` (issue #137, frontend only): the code sweep's fixes: the code-sweep skill's contract check compares real sections again (the `$0` its awk used was replaced by the skill's argument), shared pieces where copies had grown (`WebsiteSelect`, `PublishDateSection`, `.visuallyHidden`, the inbox and alt text limits, `moveItem`, `mobileShapeOf`, `emailLinkText`, `mailItemName`), `uploadPicked` letting go of each uploaded image's object URL, two styling rules written down, missing tests, and comments and docs that now cover staff profiles.
 - **2026-12-18** `feat/search-engine-basics` (issue #126, frontend only): search engine basics for the landing page: the title, description and copy name Chicago and the kinds of business, `/` names its canonical address and the business's structured data (JSON-LD, the one raw HTML lint allows), `robots.txt` and `sitemap.xml` are served, and staging and the sign-in and dashboard pages tell search engines not to list them.
 - **2026-12-15** `fix/image-content-check` (no issue, frontend only): a production upload failure was an iPhone HEIC named ".jpeg", so a picked image is now checked from its first bytes and refused unless it really is jpg, png or webp; a failed upload names the images that failed ("Couldn't upload image 3…"), and its Sentry event says why (Cloudinary's message, online or offline) with each failed file's place, real format and size; and the admin's mailbox rows wrap on a phone instead of running under the ⋮.
-- **2026-12-13** `fix/testing-style-tweaks` (no issue, frontend only): fixes from Rich's browser testing: every "on" state turns the bright gold and the old purple (requested, message) brass, as do the progress dots and the crop Zoom slider; a field's count shares its label's line so the label, note and field read as one group; gallery and portfolio images are cards with no line between them; and the post, gallery and staff profile pages and previews follow one text rule (Anti-Patterns, styling). The inquiry email's look went to the backend.
 
 ## Features
 
