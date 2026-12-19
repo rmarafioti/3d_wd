@@ -75,6 +75,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The root layout's main landmark around every page, laid out as the body lays out its children,
+   so a page sits in it as it would in the body. */
+main {
+  display: flex;
+  flex-direction: column;
+}
 a {
   color: inherit;
 }

@@ -49,7 +49,8 @@ export default function RootLayout({ children }) {
           <NavProvider>
             <SkipLink />
             <Navbar />
-            {children}
+            {/* The page's main landmark, for screen readers' "jump to main". */}
+            <main>{children}</main>
             <Footer />
           </NavProvider>
         </AuthProvider>

@@ -72,7 +72,7 @@ Every event goes through `_lib/sentry.js`, the only file that imports Sentry, wh
 No localStorage, no sessionStorage, no `document.cookie`, no attempt to inspect it. It's httpOnly by design specifically so JS can't touch it; any code that tries is fighting the architecture, not working with it. `proxy.js` only checks whether the `session` cookie _exists_ — it never decodes it.
 
 **The landing page must never become a Client Component or pick up a client-side fetch (lint):**
-That's the entire reason it's static — it defeats the SEO purpose the page exists for if it quietly turns dynamic. Small client islands (`AuthButton` and `SkipLink` in the shared layout; `ContactForm`, `SectionLink`, `BackToTop`, `RevealSection`, `CostChart`, `ChartReveal`, `LandingUrl` and `FilmCountdown` on the page) are fine as long as the page itself stays a static Server Component and nothing on it fetches data: its one request is the contact form's `POST /api/contact` on Submit, through `useContact`.
+That's the entire reason it's static — it defeats the SEO purpose the page exists for if it quietly turns dynamic. Small client islands (`AuthButton` and `SkipLink` in the shared layout; `ContactForm`, `SectionLink`, `BackToTop`, `CostChart`, `ChartReveal`, `LandingUrl` and `FilmCountdown` on the page) are fine as long as the page itself stays a static Server Component and nothing on it fetches data: its one request is the contact form's `POST /api/contact` on Submit, through `useContact`.
 
 **A page that renders user content or handles the session is never static:**
 It must render per request so `proxy.js` can give it a nonce Content Security Policy. Only pages with no user content and no session are listed in `STATIC_PATHS` (`_lib/contentSecurityPolicy.js`) and get the fixed policy; every other page gets the nonce policy by default. A link from a static page to a session page is a plain `<a>` (a full page load), because a policy belongs to the document and a client-side route keeps the static page's. `style-src` keeps `'unsafe-inline'` (React, next/image and the Google button use `style="…"`); `script-src` on session pages never does.
@@ -324,7 +324,7 @@ root
 │   └── app/
 │       ├── _components/          *every component, in folders by use (Patterns → Component folders)
 │       │   ├── auth/, navbar/, inbox/, recentlyDeleted/, formatting/ *shared by both roles, by area
-│       │   ├── landing/          *the landing page only: ContactForm, SectionLink, BackToTop, SkipLink, LandingUrl, RevealSection, CostChart, ChartReveal, StructuredData, FilmCountdown
+│       │   ├── landing/          *the landing page only: ContactForm, SectionLink, BackToTop, SkipLink, LandingUrl, CostChart, ChartReveal, StructuredData, FilmCountdown
 │       │   ├── dialogs/, controls/, fields/ *shared building blocks (ConfirmDialog, Pill, Toggle, FieldLabel…)
 │       │   ├── admin/            *admin only: accounts/, auditEvents/, inbox/
 │       │   └── siteOwner/        *site owner only: abilities/, dashboard/, posts/, galleries/, staffProfiles/, contentForm/ (shared by the post, gallery and staff profile forms)
@@ -393,11 +393,11 @@ root
 
 The last five merged pieces of work, newest first (how they are kept: Workflow Checklist → Step rhythm).
 
+- **2026-12-19** `fix/landmark-and-section-motion` (no issue, frontend only): every page sits in a `<main>` landmark (the root layout), so Lighthouse's accessibility is 100 again, and the landing page's sections no longer move as they are scrolled to (`RevealSection` removed); only the hero's countdown and the page fade move.
 - **2026-12-19** `feat/movie-countdown` (no issue, frontend only): the hero opens with a film countdown leader counting 3, D, W, D on a widescreen film screen, built from Rich's drawn rings and dust, then the hero copy fades in; it plays when a visitor opens the site, not on a refresh, Back or a return from the sign-in page, never with reduced motion, and a key skips it. The landing page's sections now move up into place without fading.
 - **2026-12-18** `docs/doc-sync-2026-12` (backend reminder rmarafioti/3d_wd_backend#140): the Documentation Sync's fixes: the ownership rule says only the account comes from the session, and three pointers to backend docs name the right headings (the emails, the shared session cookie, pagination as a breaking change). Docs only.
 - **2026-12-18** `test/gallery-crop-flaky` (issue #122, frontend only): the test suite no longer fails when the machine is busy: the time limits are set for a loaded machine (a 20 s test limit, 5 s waits) and the paragraph speed checks compare the fastest of five runs; the gallery crop test the issue named never failed, the timeouts it pointed to did.
 - **2026-12-18** `chore/content-page-shared-pieces` (issue #136, frontend only): the post, gallery and staff profile pages now share one copy of their scaffolding, `useContentPage` (`?edit=1`, the Published switch's request, the delete flow) with `ContentStatus`, `ContentTimestamps` and `ContentActions`, so the three can't drift; behaviour is unchanged.
-- **2026-12-18** `chore/code-sweep-fixes-2026-12` (issue #137, frontend only): the code sweep's fixes: the code-sweep skill's contract check compares real sections again (the `$0` its awk used was replaced by the skill's argument), shared pieces where copies had grown (`WebsiteSelect`, `PublishDateSection`, `.visuallyHidden`, the inbox and alt text limits, `moveItem`, `mobileShapeOf`, `emailLinkText`, `mailItemName`), `uploadPicked` letting go of each uploaded image's object URL, two styling rules written down, missing tests, and comments and docs that now cover staff profiles.
 
 ## Features
 

@@ -29,10 +29,6 @@ export const MAIN_CONTENT_ID = "main-content";
 // the visitor is looking rather than at the screen's very edge.
 export const CHART_OBSERVER_OPTIONS = { rootMargin: "-30% 0px -30% 0px" };
 
-// A section counts as in view the moment its top enters the screen, so it is seen rising into
-// place rather than waiting below it.
-export const SECTION_OBSERVER_OPTIONS = { rootMargin: "0px" };
-
 // The scroll's length grows with its distance, so a short hop isn't sluggish and a long one
 // isn't a blur. Slower than the browser's own smooth scroll, whose length can't be set.
 const MIN_SCROLL_MS = 850;
