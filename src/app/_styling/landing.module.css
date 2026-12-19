@@ -66,17 +66,9 @@
   align-items: flex-start;
   gap: 1rem;
   line-height: 1.5;
-  /* A strong ease-out: quick as it starts rising into the screen, settling softly into place. */
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   /* Room above the heading where a section link lands: read by scrollToSection, and by the
      browser when a page arrives at /#… */
   scroll-margin-top: 2rem;
-}
-
-/* RevealSection's place for a section below the screen, where it waits to move up into place
-   through the transition above, far enough down that the move reads as one. */
-.revealBelow {
-  transform: translateY(6rem);
 }
 
 /* The sub-headings ("Where are you starting from?", "No sequel needed."), in Syne Bold like the

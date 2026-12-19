@@ -5,7 +5,6 @@ import Image from "next/image";
 import ContactForm from "./_components/landing/ContactForm";
 import SectionLink from "./_components/landing/SectionLink";
 import BackToTop from "./_components/landing/BackToTop";
-import RevealSection from "./_components/landing/RevealSection";
 import LandingUrl from "./_components/landing/LandingUrl";
 import CostChart from "./_components/landing/CostChart";
 import FilmCountdown from "./_components/landing/FilmCountdown";
@@ -53,7 +52,7 @@ export default function Home() {
     >
       <StructuredData />
       <LandingUrl />
-      <RevealSection className={styles.section}>
+      <section className={styles.section}>
         <FilmCountdown>
           {/* The space before the break keeps the words apart for screen readers. */}
           <h1 tabIndex={-1}>
@@ -71,9 +70,9 @@ export default function Home() {
           </p>
           <ContactLink />
         </FilmCountdown>
-      </RevealSection>
+      </section>
 
-      <RevealSection className={styles.section}>
+      <section className={styles.section}>
         <h2>A steady stream of new customers awaits.</h2>
         <p>
           My website rebuilds have resulted in significant growth in customer
@@ -97,9 +96,9 @@ export default function Home() {
             back-and-forth and more time for running your business.
           </li>
         </ul>
-      </RevealSection>
+      </section>
 
-      <RevealSection className={styles.section}>
+      <section className={styles.section}>
         <h2>Give your website a leading role.</h2>
         <p>
           You&apos;re great at what you do, and your customers know it. But how
@@ -121,9 +120,9 @@ export default function Home() {
           </li>
         </ul>
         <p>Wherever you are, I can take it from here.</p>
-      </RevealSection>
+      </section>
 
-      <RevealSection id={SECTION_IDS.whyMe} className={styles.section}>
+      <section id={SECTION_IDS.whyMe} className={styles.section}>
         <h2 tabIndex={-1}>Writer, director and crew? All on your own?</h2>
         <p>
           Drag-and-drop platforms and AI builders hand you the tools, not the
@@ -143,9 +142,9 @@ export default function Home() {
           you to focus on parts of your business that matter to you most:
         </p>
         <CostChart id={SECTION_IDS.numbers} />
-      </RevealSection>
+      </section>
 
-      <RevealSection className={styles.section}>
+      <section className={styles.section}>
         <h2>All the best sites start with a great script.</h2>
         <p>
           Before anything is designed, I learn how your business runs, what you
@@ -181,9 +180,9 @@ export default function Home() {
             backups and a site everyone can use.
           </li>
         </ul>
-      </RevealSection>
+      </section>
 
-      <RevealSection id={SECTION_IDS.howIWork} className={styles.section}>
+      <section id={SECTION_IDS.howIWork} className={styles.section}>
         <h2 tabIndex={-1}>A co-director on set, from the first take.</h2>
         <p>
           Working with me, there&apos;s always a person on the other end, and
@@ -208,9 +207,9 @@ export default function Home() {
             updates, blog posts, photo galleries and more, all on your own.
           </li>
         </ul>
-      </RevealSection>
+      </section>
 
-      <RevealSection id={SECTION_IDS.pricing} className={styles.section}>
+      <section id={SECTION_IDS.pricing} className={styles.section}>
         <h2 tabIndex={-1}>Pricing made simple. No investigator required.</h2>
         <p>
           Every site is custom designed, and the possibilities are endless, from
@@ -282,9 +281,9 @@ export default function Home() {
           another developer, or take your posts and photos with you. Your domain
           is always in your name.
         </p>
-      </RevealSection>
+      </section>
 
-      <RevealSection id={SECTION_IDS.about} className={styles.section}>
+      <section id={SECTION_IDS.about} className={styles.section}>
         <h2 tabIndex={-1}>From experience, I know what makes the cut.</h2>
         {/* The photo comes first, on the left, so Rich looks across at the text; above it at
             phone width. */}
@@ -357,9 +356,9 @@ export default function Home() {
             </ClientLink>
           </figcaption>
         </figure>
-      </RevealSection>
+      </section>
 
-      <RevealSection id={SECTION_IDS.contact} className={styles.section}>
+      <section id={SECTION_IDS.contact} className={styles.section}>
         <h2 tabIndex={-1}>Let&apos;s put your story on the big screen.</h2>
         <p>
           Fill out the form below to tell me about your business and what you
@@ -369,7 +368,7 @@ export default function Home() {
           different prices, and you pick what fits. All fields are required.
         </p>
         <ContactForm />
-      </RevealSection>
+      </section>
       <BackToTop />
     </article>
   );
