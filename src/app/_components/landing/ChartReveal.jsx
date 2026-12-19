@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  OBSERVER_OPTIONS,
+  CHART_OBSERVER_OPTIONS,
   prefersReducedMotion,
 } from "../../_lib/landingSections";
 
@@ -26,7 +26,7 @@ export default function ChartReveal({ className, children }) {
         return;
       }
       if (entry.boundingClientRect.top > 0) setIsWaiting(true);
-    }, OBSERVER_OPTIONS);
+    }, CHART_OBSERVER_OPTIONS);
     observer.observe(boxRef.current);
     return () => observer.disconnect();
   }, []);

@@ -25,9 +25,13 @@ export const LANDING_SECTIONS = [
 // The skip link's target: the page's main content, past both navbar rows.
 export const MAIN_CONTENT_ID = "main-content";
 
-// A section or the cost chart counts as in view once it reaches the middle 40% of the screen, so it
-// fades or grows in where the visitor is looking rather than at the screen's very edge.
-export const OBSERVER_OPTIONS = { rootMargin: "-30% 0px -30% 0px" };
+// The cost chart counts as in view once it reaches the middle 40% of the screen, so it grows where
+// the visitor is looking rather than at the screen's very edge.
+export const CHART_OBSERVER_OPTIONS = { rootMargin: "-30% 0px -30% 0px" };
+
+// A section counts as in view the moment its top enters the screen, so it is seen rising into
+// place rather than waiting below it.
+export const SECTION_OBSERVER_OPTIONS = { rootMargin: "0px" };
 
 // The scroll's length grows with its distance, so a short hop isn't sluggish and a long one
 // isn't a blur. Slower than the browser's own smooth scroll, whose length can't be set.

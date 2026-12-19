@@ -1,11 +1,11 @@
-// A landing page section that fades up into place the first time it is scrolled into view, then
+// A landing page section that moves up into place the first time it is scrolled into view, then
 // stays. Rendered visible by the server, so it reads the same with no JavaScript.
 
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import {
-  OBSERVER_OPTIONS,
+  SECTION_OBSERVER_OPTIONS,
   prefersReducedMotion,
 } from "../../_lib/landingSections";
 
@@ -19,7 +19,7 @@ export default function RevealSection({ id, className, children }) {
     if (prefersReducedMotion()) return;
 
     // The observer reports the section once on observe, then as it crosses the middle band. Only
-    // a section wholly below the screen waits to fade in: one peeking in at the foot of the screen
+    // a section wholly below the screen waits to move in: one peeking in at the foot of the screen
     // as the page loads, or above it (a page arriving at a section further down, or a flick past
     // the band), has been seen or passed, so it shows. Once shown it stays, so the observer stops.
     const observer = new IntersectionObserver(([entry]) => {
@@ -30,7 +30,7 @@ export default function RevealSection({ id, className, children }) {
       }
       setIsWaitingBelow(false);
       observer.disconnect();
-    }, OBSERVER_OPTIONS);
+    }, SECTION_OBSERVER_OPTIONS);
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, []);
