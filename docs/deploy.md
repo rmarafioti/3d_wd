@@ -19,7 +19,7 @@ For reference (backend side): the API runs on Render, defined in the backend's `
 - Staging comes first and is tested end to end before production. Production is then added as its own environment in the backend's `render.yaml`, with its own database and secrets.
 - **Releases:** staging deploys every merge to `main`, in both repos (`staging.3dwebdev.com` follows this repo's `main` branch). Production deploys only from each repo's `production` branch, which receives `main` when `npm run release` runs in the backend repo (section 8): the backend first, then the frontend once Render reports the backend live. So a change runs on staging before it reaches production.
 - `www.3dwebdev.com` redirects to the apex. The frontend is always served from the one origin in the backend's `CORS_ORIGIN` for that environment, or the API refuses its requests.
-- **Staging and production share the session cookie** (backend `docs/endpoints.md` → Session Cookie). Always test staging in a **separate browser profile**, so a staging sign-in never overwrites a production one. No code change.
+- **Staging and production share the session cookie** (backend `docs/deploy.md` → Environments). Always test staging in a **separate browser profile**, so a staging sign-in never overwrites a production one. No code change.
 
 ## 3. Vercel environment variables
 

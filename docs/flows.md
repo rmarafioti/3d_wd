@@ -207,7 +207,7 @@ How the admin and site owners reach each other in the Client Portal. Two kinds o
 - An **update** is one way, with no reply: the admin's site-wide update (`kind` `general`) or one the backend writes by itself (`automatic`).
 - A **thread** is a conversation between one site owner and the admin, which either side starts and both reply to.
 
-Neither sends an email (the emails the backend sends are in backend `docs/endpoints.md` → Request Emails and Inquiry Emails). No inbox form has a preview: the formatting shows once the update or message is sent.
+Neither sends an email (the emails the backend sends are in backend `docs/endpoints.md` → Request Emails, Inquiry Emails and Website Inquiry Emails). No inbox form has a preview: the formatting shows once the update or message is sent.
 
 **Deleting mail is per viewer:** each side deletes from their own mailbox only, into that viewer's Recently Deleted (`docs/api.md` → Notes, Deleting mail is per viewer).
 
