@@ -72,7 +72,7 @@ Every event goes through `_lib/sentry.js`, the only file that imports Sentry, wh
 No localStorage, no sessionStorage, no `document.cookie`, no attempt to inspect it. It's httpOnly by design specifically so JS can't touch it; any code that tries is fighting the architecture, not working with it. `proxy.js` only checks whether the `session` cookie _exists_ — it never decodes it.
 
 **The landing page must never become a Client Component or pick up a client-side fetch (lint):**
-That's the entire reason it's static — it defeats the SEO purpose the page exists for if it quietly turns dynamic. Small client islands (`AuthButton` and `SkipLink` in the shared layout; `ContactForm`, `SectionLink`, `BackToTop`, `RevealSection`, `CostChart`, `ChartReveal` and `LandingUrl` on the page) are fine as long as the page itself stays a static Server Component and nothing on it fetches data: its one request is the contact form's `POST /api/contact` on Submit, through `useContact`.
+That's the entire reason it's static — it defeats the SEO purpose the page exists for if it quietly turns dynamic. Small client islands (`AuthButton` and `SkipLink` in the shared layout; `ContactForm`, `SectionLink`, `BackToTop`, `RevealSection`, `CostChart`, `ChartReveal`, `LandingUrl` and `FilmCountdown` on the page) are fine as long as the page itself stays a static Server Component and nothing on it fetches data: its one request is the contact form's `POST /api/contact` on Submit, through `useContact`.
 
 **A page that renders user content or handles the session is never static:**
 It must render per request so `proxy.js` can give it a nonce Content Security Policy. Only pages with no user content and no session are listed in `STATIC_PATHS` (`_lib/contentSecurityPolicy.js`) and get the fixed policy; every other page gets the nonce policy by default. A link from a static page to a session page is a plain `<a>` (a full page load), because a policy belongs to the document and a client-side route keeps the static page's. `style-src` keeps `'unsafe-inline'` (React, next/image and the Google button use `style="…"`); `script-src` on session pages never does.
@@ -324,13 +324,13 @@ root
 │   └── app/
 │       ├── _components/          *every component, in folders by use (Patterns → Component folders)
 │       │   ├── auth/, navbar/, inbox/, recentlyDeleted/, formatting/ *shared by both roles, by area
-│       │   ├── landing/          *the landing page only: ContactForm, SectionLink, BackToTop, SkipLink, LandingUrl, RevealSection, CostChart, ChartReveal, StructuredData
+│       │   ├── landing/          *the landing page only: ContactForm, SectionLink, BackToTop, SkipLink, LandingUrl, RevealSection, CostChart, ChartReveal, StructuredData, FilmCountdown
 │       │   ├── dialogs/, controls/, fields/ *shared building blocks (ConfirmDialog, Pill, Toggle, FieldLabel…)
 │       │   ├── admin/            *admin only: accounts/, auditEvents/, inbox/
 │       │   └── siteOwner/        *site owner only: abilities/, dashboard/, posts/, galleries/, staffProfiles/, contentForm/ (shared by the post, gallery and staff profile forms)
 │       ├── _context/             *AuthContext, AdminDataContext, SiteOwnerDataContext, NavContext
 │       ├── _hooks/               *every hook (Patterns → Data fetching)
-│       ├── _images/              *the landing page's own photos, resized for the web before they are added
+│       ├── _images/              *the landing page's own photos, resized for the web before they are added, and Rich's countdown drawings (countdown/)
 │       ├── _layout/              *Navbar, Footer, and the client DashboardLayout / AdminLayout the route layouts render
 │       ├── _lib/
 │       │   ├── apiFetch.js       *the only place our API is fetched
@@ -362,7 +362,7 @@ root
 
 \*underscore all folders that are excluded from routing. Every tested file has its `*.test.js(x)` next to it (see Unit Tests).
 
-## Current progress (as of 2026-12-18)
+## Current progress (as of 2026-12-19)
 
 - **Now:**
   - **Live since 2026-10-28:** the frontend at `https://3dwebdev.com` (Vercel Pro) and the API at `https://api.3dwebdev.com` (Render). Stevie The Dog is the first client website. Features 1 to 20, issue #71 (placement apart from status) and the landing page's contact form (issue #101) are live, with the public pages' cinema look; the latest release `release-2026-12-15`. Staff Profiles is live on Legacy Tattoo Chicago, whose `/artists/<slug>` pages show each member's portfolio, and every stored crop has been made once in production (backend `npm run crops:create`).
@@ -388,15 +388,16 @@ root
   - The Audit Events page and the Navbar's "Audit Events" link keep the base styling for now, for Rich to adjust later.
   - The fonts (Syne for headings and the logo, Barlow Semi Condensed for copy) are a first pass across the whole app, dashboards and dialogs included, for Rich to see in the browser.
   - Landing page: every section of the master doc's Pitch tab is on `/`, with the editor's copy. Rich's photo is in About; the client sites' photos and the How I Work loop diagram wait for Rich. Its dark, cinematic look (`docs/flows.md` → Landing page look) is Rich's, set with him in the browser, and the sign-in page shares it; the dashboards now share its dark page, text, navbar and footer (`cinemaShell`), their own parts still in the light look until Rich takes them on, a piece at a time. The sign-in dialog ("Signing in…" and the login error) takes the browser's own dark dialog for now, for Rich to see. The cost chart, its motion and the hourly worth picker, with its $10,000 scale, are for Rich to usability test and give notes on. Upkeep joins the chart once there are figures for it. For Rich to decide: the form's "Submit" label. The favicon, link preview and search engine basics are in (issue #126: Chicago in the title, description and copy, robots.txt, the sitemap, structured data, `noindex` off production and on sign-in and the dashboards); Rich's part is outside the repo: Search Console (a DNS TXT record at Namecheap, then submit the sitemap), the Google Business Profile and the client sites' footer links. A page per client project waits for the client photos. The page's copy now differs from the Pitch tab in places (issue #124), for Rich to carry back.
+  - The hero's film countdown (`FilmCountdown`) is set with Rich in the browser; its timing, colours, dust and focus drift are variables at the top of `filmCountdown.module.css` and on the landing page's article. With it, a local production build scores 99 for performance on Lighthouse's simulated phone (largest text at 2.0 to 2.1s), so it costs the page nothing.
   - Mobile performance: the production build scores 100 for accessibility, best practices and SEO, and 100 for performance on desktop, but 82 to 96 on Lighthouse's simulated phone, its largest text drawn at about 2.8 to 3.0s (good is 2.5s or less). Revisit once the landing page's photos are in: compare `main`, staging and real visitors' numbers (Vercel Speed Insights or PageSpeed Insights).
 
 The last five merged pieces of work, newest first (how they are kept: Workflow Checklist → Step rhythm).
 
+- **2026-12-19** `feat/movie-countdown` (no issue, frontend only): the hero opens with a film countdown leader counting 3, D, W, D on a widescreen film screen, built from Rich's drawn rings and dust, then the hero copy fades in; it plays when a visitor opens the site, not on a refresh, Back or a return from the sign-in page, never with reduced motion, and a key skips it.
 - **2026-12-18** `docs/doc-sync-2026-12` (backend reminder rmarafioti/3d_wd_backend#140): the Documentation Sync's fixes: the ownership rule says only the account comes from the session, and three pointers to backend docs name the right headings (the emails, the shared session cookie, pagination as a breaking change). Docs only.
 - **2026-12-18** `test/gallery-crop-flaky` (issue #122, frontend only): the test suite no longer fails when the machine is busy: the time limits are set for a loaded machine (a 20 s test limit, 5 s waits) and the paragraph speed checks compare the fastest of five runs; the gallery crop test the issue named never failed, the timeouts it pointed to did.
 - **2026-12-18** `chore/content-page-shared-pieces` (issue #136, frontend only): the post, gallery and staff profile pages now share one copy of their scaffolding, `useContentPage` (`?edit=1`, the Published switch's request, the delete flow) with `ContentStatus`, `ContentTimestamps` and `ContentActions`, so the three can't drift; behaviour is unchanged.
 - **2026-12-18** `chore/code-sweep-fixes-2026-12` (issue #137, frontend only): the code sweep's fixes: the code-sweep skill's contract check compares real sections again (the `$0` its awk used was replaced by the skill's argument), shared pieces where copies had grown (`WebsiteSelect`, `PublishDateSection`, `.visuallyHidden`, the inbox and alt text limits, `moveItem`, `mobileShapeOf`, `emailLinkText`, `mailItemName`), `uploadPicked` letting go of each uploaded image's object URL, two styling rules written down, missing tests, and comments and docs that now cover staff profiles.
-- **2026-12-18** `feat/search-engine-basics` (issue #126, frontend only): search engine basics for the landing page: the title, description and copy name Chicago and the kinds of business, `/` names its canonical address and the business's structured data (JSON-LD, the one raw HTML lint allows), `robots.txt` and `sitemap.xml` are served, and staging and the sign-in and dashboard pages tell search engines not to list them.
 
 ## Features
 

@@ -19,6 +19,20 @@
   --chartBuild: rgb(168, 156, 146);
   /* The theme's light panel fill (cinemaTheme.module.css), so the asides match the chart. */
   --chartMessages: var(--panelFill);
+  /* The hero's film countdown (filmCountdown.module.css): a light film frame in the grey of the
+     navbar's links before hover, the rings and light dust the lightest part, in Rich's drawn
+     near-white (the theme's brightest text), and his drawn burgundy at full strength for the
+     turning tick and the dark dust. The sweep is that burgundy at under half strength, so the
+     characters still read over it. */
+  --leaderFrame: var(--dimText);
+  --leaderRings: var(--foreground);
+  --leaderInk: rgb(47, 23, 30);
+  --leaderSweep: color-mix(in srgb, var(--leaderInk) 45%, transparent);
+  /* The crosshair and the still tick line, at half strength, so the characters float above them. */
+  --leaderLines: color-mix(in srgb, var(--leaderInk) 50%, transparent);
+  /* The characters, still the darkest of the still parts, in a washed-out ink that reads as old
+     film. */
+  --leaderCharacters: color-mix(in srgb, var(--leaderInk) 75%, transparent);
   /* The chart's option names, sized to keep each to two lines under its bar: 0.9em on a wide
      chart, shrinking with the chart's width (cqi) to 0.7em on a narrow one. Beside its bar at
      phone width, where it has the room, a steady 0.9em. */

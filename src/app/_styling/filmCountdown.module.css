@@ -1,0 +1,380 @@
+/* The hero's film countdown (FilmCountdown.jsx). Rich's two drawings, the rings and the dust,
+   are masks over a colour, so each takes its colour from a variable (landing.module.css) and the
+   SVGs stay as drawn; the crosshair and tick lines are drawn here. One beat times every part:
+   each character shows for one turn of the sweep. */
+
+/* The sweep's angle, registered so it animates smoothly; without it the gradient would jump. It
+   turns on the screen and is inherited, so the fill and the turning tick read one value each
+   frame and never drift apart. */
+@property --sweepAngle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* Not playing: the wrappers add nothing to the layout, so the copy sits in the section as
+   the server renders it. */
+.stage {
+  display: contents;
+  --countdownBeat: 1.35s;
+  --countdownLength: calc(4 * var(--countdownBeat));
+  /* Like a film's opening: the leader fades to black, the screen holds black a moment, then the
+     copy fades in like the first credits. */
+  --leaderFadeOut: 0.6s;
+  --blackHold: 0.1s;
+  --copyFadeIn: 1.2s;
+  /* The widescreen cinema's 1.85:1. */
+  --screenRatio: 1.85;
+  /* The rings' and characters' square, 85% of the screen's height (cqh: the screen is their
+     container), leaving room above and below for the screen's soft edges. */
+  --squareSize: 85cqh;
+  /* The crosshair's and tick lines' width, as thick as Rich drew them: about 14 of the canvas's
+     2048. */
+  --lineWidth: calc(var(--squareSize) * 0.007);
+  /* One tile of Rich's dust drawing, as a share of the screen's height; smaller makes finer
+     specks. */
+  --dustSize: 60%;
+}
+
+.copy {
+  display: contents;
+}
+
+/* Playing: the leader and the copy share one cell, the copy at its usual place at the top and the
+   leader centred over it, so the copy fades in where it will stay. */
+.playing {
+  display: grid;
+  /* The column keeps the section's width, so a screen wider than the text overflows it evenly
+     on both sides: the section is centred on the page, so the screen is too. */
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  /* Passes the section's gap down to the copy (one cell, so the grid itself has none to use). */
+  gap: inherit;
+}
+
+.playing .copy {
+  grid-area: 1 / 1;
+  /* Laid out as the section lays out its children (landing.module.css, .section). */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: inherit;
+  /* Invisible, but still read by screen readers; not clickable until it shows. */
+  pointer-events: none;
+  animation: copyIn var(--copyFadeIn) ease-out
+    calc(var(--countdownLength) + var(--leaderFadeOut) + var(--blackHold)) both;
+}
+
+/* The film's screen, as wide as fits both the window's width and 70% of its height. */
+.leader {
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: min(90vw, calc(70svh * var(--screenRatio)));
+  aspect-ratio: var(--screenRatio);
+  animation: leaderOut var(--leaderFadeOut) ease-in var(--countdownLength)
+    forwards;
+}
+
+/* The film's gate weave and flicker, kept off .leader so they don't fight its fade-out. Each
+   side blurs into the page over its outer 6%, so the screen has no hard edge but keeps its
+   shape. */
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--leaderFrame);
+  mask:
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+  container-type: size;
+  /* Never quite sharp, and the projector's focus wanders, so nothing has a clean digital edge. */
+  filter: blur(0.9px);
+  animation:
+    weave 0.6s step-end infinite,
+    flicker 0.3s step-end infinite,
+    focus 7.3s ease-in-out infinite,
+    sweep var(--countdownBeat) linear 4;
+}
+
+/* Rich's rings and the characters share one square, centred on the screen. */
+.square {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--squareSize);
+  height: var(--squareSize);
+  container-type: size;
+}
+
+.sweep,
+.dust,
+.lightDust,
+.crosshairs,
+.rings {
+  position: absolute;
+  inset: 0;
+}
+
+/* Fills clockwise from 12 o'clock once per beat; its edge sits under the turning tick, which
+   hides it. */
+.sweep {
+  background: conic-gradient(
+    var(--leaderSweep) var(--sweepAngle),
+    transparent 0
+  );
+}
+
+.rings {
+  background-color: var(--leaderRings);
+  mask: url("../_images/countdown/circles-static.svg") center / contain
+    no-repeat;
+}
+
+/* Two straight lines, as Rich drew them, run edge to edge across the whole screen. */
+.crosshairs {
+  background:
+    linear-gradient(var(--leaderLines), var(--leaderLines)) center / 100%
+      var(--lineWidth) no-repeat,
+    linear-gradient(var(--leaderLines), var(--leaderLines)) center /
+      var(--lineWidth) 100% no-repeat;
+}
+
+/* The tick line at 12 o'clock, from the centre up, as thick as the crosshair and as long as the
+   screen's half-diagonal, so the turning copy reaches the corners too. */
+.tick {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--lineWidth);
+  height: calc(hypot(100cqw, 100cqh) / 2);
+  background-color: var(--leaderLines);
+  /* Turns around its foot, the screen's centre. */
+  transform-origin: bottom center;
+}
+
+.movingTick {
+  /* At full strength, so the sweep's leading edge stands out from the still lines. */
+  background-color: var(--leaderInk);
+  transform: rotate(var(--sweepAngle));
+}
+
+.characters {
+  display: grid;
+  place-items: center;
+}
+
+/* Each character shows for its own beat, stacked in one cell. */
+.character {
+  grid-area: 1 / 1;
+  font-family: var(--logoFont);
+  font-weight: 700;
+  font-size: 50cqmin;
+  /* Syne's default 3 is old style, hanging below the line; its lining 3 stands as tall as the
+     capitals, so every character centres on the crosshair. */
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  color: var(--leaderCharacters);
+  opacity: 0;
+  animation: characterOn var(--countdownBeat) linear;
+}
+
+/* The 3 a little larger and the wide W a little smaller, so the four read as one size. */
+.character:first-child {
+  font-size: 56cqmin;
+}
+
+.character:nth-child(2) {
+  animation-delay: var(--countdownBeat);
+}
+
+.character:nth-child(3) {
+  animation-delay: calc(2 * var(--countdownBeat));
+  font-size: 44cqmin;
+  /* Centred by the font, the W still reads high, its weight in its wide top; nudged down to sit
+     on the crosshair to the eye. */
+  translate: 0 0.04em;
+}
+
+/* The last D stays through the leader's fade-out. */
+.character:nth-child(4) {
+  animation-delay: calc(3 * var(--countdownBeat));
+  animation-fill-mode: forwards;
+}
+
+/* Rich's dust drawing, tiled across the whole screen, so the dirt isn't kept to the square. */
+.dust,
+.lightDust {
+  mask: url("../_images/countdown/scratches.svg") center / auto var(--dustSize)
+    repeat;
+}
+
+.dust {
+  background-color: var(--leaderInk);
+  animation: dust 1.8s step-end infinite;
+}
+
+/* A second layer of dust in the rings' near-white, from the same drawing turned upside down, so
+   its specks fall elsewhere, on its own timing so the two never change together. */
+.lightDust {
+  background-color: var(--leaderRings);
+  animation: lightDust 1.3s step-end infinite;
+}
+
+@keyframes sweep {
+  to {
+    --sweepAngle: 360deg;
+  }
+}
+
+@keyframes characterOn {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+/* Uneven steps, so the dust comes and goes like dirt on the film rather than on a beat. */
+@keyframes dust {
+  0% {
+    opacity: 0.35;
+    transform: none;
+  }
+  15% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.28;
+    transform: translate(1%, -1%) scaleX(-1);
+  }
+  55% {
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.4;
+    transform: translate(-1%, 1%) scaleY(-1);
+  }
+  90% {
+    opacity: 0.15;
+    transform: translate(0.5%, 0.5%);
+  }
+}
+
+@keyframes lightDust {
+  0% {
+    opacity: 0;
+    transform: rotate(180deg);
+  }
+  20% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0;
+    transform: rotate(180deg) translate(-1%, 1%) scaleX(-1);
+  }
+  65% {
+    opacity: 0.25;
+  }
+  85% {
+    opacity: 0.4;
+    transform: rotate(180deg) translate(1%, 0.5%);
+  }
+}
+
+@keyframes weave {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translate(0.2%, -0.15%);
+  }
+  60% {
+    transform: translate(-0.15%, 0.2%);
+  }
+}
+
+@keyframes flicker {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.93;
+  }
+  70% {
+    opacity: 0.98;
+  }
+}
+
+/* Irregular, so the focus wanders like a hand on the projector rather than pulsing: slow drifts
+   soft, a few quick snaps back, and a long cycle that rarely shows its repeat. Each step's
+   timing function sets how it moves to the next. */
+@keyframes focus {
+  0% {
+    filter: blur(0.9px);
+  }
+  9% {
+    filter: blur(1.5px);
+    animation-timing-function: ease-out;
+  }
+  13% {
+    filter: blur(0.7px);
+  }
+  31% {
+    filter: blur(1.1px);
+  }
+  38% {
+    filter: blur(1.8px);
+    animation-timing-function: steps(1);
+  }
+  41% {
+    filter: blur(0.8px);
+  }
+  58% {
+    filter: blur(1.3px);
+    animation-timing-function: ease-in;
+  }
+  74% {
+    filter: blur(1.6px);
+    animation-timing-function: ease-out;
+  }
+  79% {
+    filter: blur(0.7px);
+  }
+  100% {
+    filter: blur(0.9px);
+  }
+}
+
+@keyframes leaderOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes copyIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* FilmCountdown never plays with reduced motion; this keeps it still if the setting changes
+   while it plays. */
+@media (prefers-reduced-motion: reduce) {
+  .leader {
+    display: none;
+  }
+
+  .playing .copy {
+    pointer-events: auto;
+    animation: none;
+  }
+}
+
+/* At phone width the screen is the drawings' square, so it fits a narrow window. */
+@media (max-width: 667px) {
+  .stage {
+    --screenRatio: 1;
+  }
+}

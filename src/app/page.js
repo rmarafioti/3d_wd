@@ -8,6 +8,7 @@ import BackToTop from "./_components/landing/BackToTop";
 import RevealSection from "./_components/landing/RevealSection";
 import LandingUrl from "./_components/landing/LandingUrl";
 import CostChart from "./_components/landing/CostChart";
+import FilmCountdown from "./_components/landing/FilmCountdown";
 import StructuredData from "./_components/landing/StructuredData";
 import { SECTION_IDS, MAIN_CONTENT_ID } from "./_lib/landingSections";
 import richPhoto from "./_images/rich-marafioti.jpg";
@@ -53,21 +54,23 @@ export default function Home() {
       <StructuredData />
       <LandingUrl />
       <RevealSection className={styles.section}>
-        {/* The space before the break keeps the words apart for screen readers. */}
-        <h1 tabIndex={-1}>
-          Now showing, <br />
-          your business.
-        </h1>
-        <p>
-          Custom websites for Chicago&apos;s small businesses, from shops and
-          studios to salons and pet care.
-        </p>
-        <p>
-          A website that brings in the customers you want and gives you back the
-          time you spend answering messages. Designed in your own voice and
-          built for you, so you never have to take on the tech yourself.
-        </p>
-        <ContactLink />
+        <FilmCountdown>
+          {/* The space before the break keeps the words apart for screen readers. */}
+          <h1 tabIndex={-1}>
+            Now showing, <br />
+            your business.
+          </h1>
+          <p>
+            Custom websites for Chicago&apos;s small businesses, from shops and
+            studios to salons and pet care.
+          </p>
+          <p>
+            A website that brings in the customers you want and gives you back
+            the time you spend answering messages. Designed in your own voice
+            and built for you, so you never have to take on the tech yourself.
+          </p>
+          <ContactLink />
+        </FilmCountdown>
       </RevealSection>
 
       <RevealSection className={styles.section}>
