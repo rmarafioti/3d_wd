@@ -1,0 +1,17 @@
+/* A bulleted list in a paragraph or message. The indent holds the bullets, which sit outside the
+   text, so a long item's lines align. */
+.list {
+  padding-left: 1rem;
+}
+
+/* The global li rule takes the bullets off every list; these are the ones that show them. */
+.list li {
+  list-style-type: disc;
+}
+
+/* A message's blocks, spaced as a post's are. */
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

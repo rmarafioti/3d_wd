@@ -655,6 +655,13 @@ describe("PostForm toolbar moves and deletes", () => {
     expect(button("Move image 1 down")).toBeInTheDocument();
   });
 
+  it("reads a paragraph's list on one line in its row, without the markers", () => {
+    const text = "Bring:\n- **Leash**\n- Water\nThanks";
+    renderEdit({ post: { ...POST, body: [{ type: "paragraph", text }] } });
+
+    expect(toolbarRows().at(-1)).toBe("Bring: Leash Water Thanks");
+  });
+
   it("offers Delete on a paragraph once there is a second one", async () => {
     const { user } = renderEdit();
     await addParagraph(user, "The end.");

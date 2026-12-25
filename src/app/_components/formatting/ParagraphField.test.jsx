@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ParagraphField from "./ParagraphField";
-import { selectText } from "../../../test/helpers";
+import { selectText, stubExecCommand } from "../../../test/helpers";
 
 // ParagraphField is controlled; the harness owns its value the way PostForm's paragraph dialogs
 // own their draft.
@@ -522,6 +522,127 @@ describe("ParagraphField formatting", () => {
     expect(
       screen.queryByText("Complete or delete paragraph to submit."),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("ParagraphField List button", () => {
+  function setupText(text) {
+    const result = setup(text);
+    return { ...result, textarea: screen.getByLabelText("Paragraph") };
+  }
+
+  function listButton() {
+    return screen.getByRole("button", {
+      name: "Bulleted list in paragraph 1",
+    });
+  }
+
+  // Each row: the text, the selection, then the text and selection after one click.
+  it.each([
+    ["the current line", "one\ntwo", [5, 5], "one\n- two", [7, 7]],
+    ["a blank current line", "one\n", [4, 4], "one\n- ", [6, 6]],
+    ["each highlighted line", "one\ntwo", [1, 6], "- one\n- two", [3, 10]],
+    ["only lines without it", "- one\ntwo", [0, 9], "- one\n- two", [0, 11]],
+    ["no blank line between", "one\n\ntwo", [0, 8], "- one\n\n- two", [2, 12]],
+    [
+      "not a line the highlight only reaches the start of",
+      "one\ntwo",
+      [0, 4],
+      "- one\ntwo",
+      [2, 6],
+    ],
+  ])("adds the marker to %s", async (_, text, range, result, after) => {
+    const { user, textarea } = setupText(text);
+    selectText(textarea, ...range);
+
+    await user.click(listButton());
+
+    expect(textarea).toHaveValue(result);
+    expect([textarea.selectionStart, textarea.selectionEnd]).toEqual(after);
+  });
+
+  it.each([
+    ["every highlighted item", "- one\n- two", [3, 10], "one\ntwo", [1, 6]],
+    ["the line, the cursor in its marker", "a\n- b", [3, 3], "a\nb", [2, 2]],
+  ])("removes the marker from %s", async (_, text, range, result, after) => {
+    const { user, textarea } = setupText(text);
+    selectText(textarea, ...range);
+
+    await user.click(listButton());
+
+    expect(textarea).toHaveValue(result);
+    expect([textarea.selectionStart, textarea.selectionEnd]).toEqual(after);
+  });
+
+  it("shows as pressed only while every line touched is a list item", () => {
+    const { textarea } = setupText("one\n- two\n- three");
+
+    selectText(textarea, 6, 12);
+    expect(listButton()).toHaveAttribute("aria-pressed", "true");
+    selectText(textarea, 0, 12);
+    expect(listButton()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("works with the cursor in a link, where the other buttons are disabled", async () => {
+    const { user, textarea } = setupText("[menu](https://example.com)");
+    selectText(textarea, 3, 3);
+    expect(
+      screen.getByRole("button", { name: "Bold text in paragraph 1" }),
+    ).toBeDisabled();
+
+    await user.click(listButton());
+
+    expect(textarea).toHaveValue("- [menu](https://example.com)");
+  });
+
+  it("starts the next item on Return, until the button is switched off", async () => {
+    stubExecCommand();
+    const { user, textarea } = setupText("");
+    await user.click(listButton());
+    await user.keyboard("Leash{Enter}Water{Enter}");
+    expect(textarea).toHaveValue("- Leash\n- Water\n- ");
+    expect(listButton()).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(listButton());
+    await user.keyboard("Thanks{Enter}Bye");
+
+    expect(textarea).toHaveValue("- Leash\n- Water\nThanks\nBye");
+    expect(listButton()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("ends the list on Return in an empty item", async () => {
+    stubExecCommand();
+    const { user, textarea } = setupText("");
+    await user.click(listButton());
+
+    await user.keyboard("Leash{Enter}{Enter}Thanks{Enter}Bye");
+
+    expect(textarea).toHaveValue("- Leash\nThanks\nBye");
+    expect(listButton()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it.each([
+    ["splits an item in two in its middle", "- one two", 6, "- one \n- two"],
+    ["adds a plain line before an item's marker", "- one", 0, "\n- one"],
+  ])("%s on Return", async (_, text, caret, result) => {
+    stubExecCommand();
+    const { user, textarea } = setupText(text);
+    await user.click(textarea);
+    selectText(textarea, caret, caret);
+
+    await user.keyboard("{Enter}");
+
+    expect(textarea).toHaveValue(result);
+  });
+
+  it("shows a bad link's message for a link in a list item", () => {
+    setupText("- [menu](http://example.com)");
+
+    expect(
+      screen.getAllByText(
+        "Each link must be a valid URL starting with https://",
+      )[0],
+    ).toBeVisible();
   });
 });
 

@@ -1,7 +1,7 @@
 // Test helpers for the browser edges our code touches. mockFetch is the only fake network, so the
 // real apiFetch runs on top of it and tests cover the request the app actually sends.
 
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import { fireEvent } from "@testing-library/react";
 
 // A request's body as a test reads it: parsed from JSON, or a FormData body as its entries.
@@ -103,6 +103,20 @@ export function selectText(textarea, start, end) {
   textarea.focus();
   textarea.setSelectionRange(start, end);
   fireEvent.select(textarea);
+}
+
+// jsdom has no document.execCommand; this puts insertText's text (nothing, for delete) in place of the
+// focused field's selection, as a browser does, and removes itself after the test.
+export function stubExecCommand() {
+  document.execCommand = (command, showUi, text = "") => {
+    const field = document.activeElement;
+    field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+    fireEvent.input(field);
+    return true;
+  };
+  onTestFinished(() => {
+    delete document.execCommand;
+  });
 }
 
 // Makes every media query report `matches` (true: the phone width useIsPhone looks for), and

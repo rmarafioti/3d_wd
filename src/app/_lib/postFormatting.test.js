@@ -49,6 +49,8 @@ describe("speed on long unmatched markup", () => {
     ["**[a]("],
     ["*a "],
     ["[a](b "],
+    ["- a\n"],
+    ["- \n"],
   ])("reads a 10,000-character paragraph of %j in under 50 ms", (unit) => {
     const text = longParagraph(unit);
 

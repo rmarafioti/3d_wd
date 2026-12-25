@@ -21,7 +21,7 @@ import {
 
 import styles from "../../../_styling/postToolbar.module.css";
 
-// A paragraph's words without their markup, for its row: link text stays, markers go.
+// Segments' words without their markup: link text stays, markers go.
 function plainText(segments) {
   return segments
     .map((segment) =>
@@ -30,6 +30,16 @@ function plainText(segments) {
         : plainText(segment.children),
     )
     .join("");
+}
+
+// A paragraph's words on one line, for its row: its lines and list items, without their markup.
+function paragraphSummary(text) {
+  return parseParagraph(text)
+    .flatMap((block) =>
+      block.type === "list" ? block.items : [block.segments],
+    )
+    .map(plainText)
+    .join(" ");
 }
 
 // What one of the post's own fields shows in its row ("" while empty). The web address reads as it
@@ -176,7 +186,7 @@ export default function PostToolbar({
               />
             )}
             {element.type === "paragraph"
-              ? plainText(parseParagraph(element.text.trim()))
+              ? paragraphSummary(element.text.trim())
               : element.altText.trim()}
           </ToolbarRow>
         ))}

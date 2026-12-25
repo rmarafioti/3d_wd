@@ -8,6 +8,7 @@ import {
   MdEdit,
   MdFormatBold,
   MdFormatItalic,
+  MdFormatListBulleted,
   MdLink,
 } from "react-icons/md";
 import LinkPanel from "./LinkPanel";
@@ -15,8 +16,12 @@ import CharacterCount from "../fields/CharacterCount";
 import {
   formatRunAround,
   formatsAtCaret,
+  isListAt,
   linkMarkup,
   linksInParagraph,
+  listItemAt,
+  NEXT_LIST_ITEM,
+  toggleListLines,
 } from "../../_lib/postFormatting";
 import {
   formattedTextError,
@@ -27,33 +32,37 @@ import { MAX_PARAGRAPH } from "../../_lib/postFields";
 
 import styles from "../../_styling/postForm.module.css";
 
-// The format buttons, in order, each with its icon and Ctrl / Cmd shortcut key. Bold and Italic
-// are bits of a format's level, its marker length: Bold is 2 (**), Italic is 1 (*), both
-// together 3 (***). Link opens the Link panel.
-const FORMAT_BUTTONS = [
+// The format buttons, each with its icon and Ctrl / Cmd shortcut key. Bold and Italic are bits of a
+// format's level, its marker length: Bold is 2 (**), Italic is 1 (*), both together 3 (***). Link
+// opens the Link panel. The List button sits between them, with no shortcut.
+const TEXT_BUTTONS = [
   { type: "bold", label: "Bold", bit: 2, Icon: MdFormatBold, key: "b" },
   { type: "italic", label: "Italic", bit: 1, Icon: MdFormatItalic, key: "i" },
-  { type: "link", label: "Link", Icon: MdLink, key: "k" },
 ];
+const LINK_BUTTON = { type: "link", label: "Link", Icon: MdLink, key: "k" };
+const SHORTCUT_BUTTONS = [...TEXT_BUTTONS, LINK_BUTTON];
 
 function markersOf(level) {
   return "*".repeat(level);
 }
 
-// The part of a textarea's selection the format buttons act on, as { start, end }: the
+// The textarea's selection as it is, as { start, end }.
+function selectionOf({ selectionStart, selectionEnd }) {
+  return { start: selectionStart, end: selectionEnd };
+}
+
+// The part of a selection the Bold, Italic and Link buttons act on, as { start, end }: the
 // highlighted words with spaces at either end left outside (bold and italic don't apply to words
 // that start or end with a space), or start === end for the cursor alone. A highlight of only
 // spaces counts as the cursor at its end. Null when the highlight runs over a line break, since
 // formatting never crosses one.
-function formatSelection(textarea) {
-  const { selectionStart, selectionEnd, value } = textarea;
-  const selected = value.slice(selectionStart, selectionEnd);
+function formatSelection(text, { start, end }) {
+  const selected = text.slice(start, end);
   const trimmed = selected.trim();
-  if (trimmed === "") return { start: selectionEnd, end: selectionEnd };
+  if (trimmed === "") return { start: end, end };
   if (trimmed.includes("\n")) return null;
-  const start =
-    selectionStart + (selected.length - selected.trimStart().length);
-  return { start, end: start + trimmed.length };
+  const wordsStart = start + (selected.length - selected.trimStart().length);
+  return { start: wordsStart, end: wordsStart + trimmed.length };
 }
 
 // What the selection or cursor is already in: { level, run }. level is the run's (0 when there
@@ -99,7 +108,7 @@ export default function ParagraphField({
   const pendingSelection = useRef(null);
   const [restoreCount, setRestoreCount] = useState(0);
   const [touched, setTouched] = useState(false);
-  // The selection the buttons act on (see formatSelection), or null (they are disabled).
+  // The textarea's selection. The List button acts on its lines, the others on formatSelection.
   const [selection, setSelection] = useState(() => ({
     start: value.text.length,
     end: value.text.length,
@@ -117,8 +126,11 @@ export default function ParagraphField({
   const message = showError && error ? error : serverError;
   // Read from the text on every render, so the list matches what is typed, hand-typed links too.
   const links = linksInParagraph(value.text);
-  const formatState = selection && formatStateAt(value.text, selection);
-  const buttonsDisabled = !selection || touchesLink(links, selection);
+  // Null for a highlight over a line break, which disables Bold, Italic and Link.
+  const formatRange = formatSelection(value.text, selection);
+  const formatState = formatRange && formatStateAt(value.text, formatRange);
+  const buttonsDisabled = !formatRange || touchesLink(links, formatRange);
+  const inList = isListAt(value.text, selection.start, selection.end);
 
   // After a button changes the text, focus returns to the textarea with the new selection. It
   // follows restoreCount, not the text: moving the cursor back into a run leaves the text as it
@@ -133,7 +145,7 @@ export default function ParagraphField({
     textarea.focus({ preventScroll: true });
     textarea.setSelectionRange(start, end);
     textarea.scrollTop = scrollTop;
-    setSelection(formatSelection(textarea));
+    setSelection(selectionOf(textarea));
   }, [restoreCount]);
 
   // The selection as it is now, read at the moment a button or shortcut acts, in case it moved
@@ -142,11 +154,11 @@ export default function ParagraphField({
     if (!hasFocused.current) {
       return { start: value.text.length, end: value.text.length };
     }
-    return formatSelection(textareaRef.current);
+    return selectionOf(textareaRef.current);
   }
 
   function handleSelectionChange() {
-    setSelection(formatSelection(textareaRef.current));
+    setSelection(selectionOf(textareaRef.current));
   }
 
   // Typing closes the Link panel, so the place it would write to is never stale. The selection
@@ -154,14 +166,40 @@ export default function ParagraphField({
   // letter could sit between two closing markers and read as an empty italic.
   function handleTextChange(event) {
     setLinkPanel(null);
-    setSelection(formatSelection(event.target));
+    setSelection(selectionOf(event.target));
     onChange({ text: event.target.value });
   }
 
-  // Ctrl / Cmd + B, I or K presses that format's button.
+  // Return in a list item starts the next one; in an empty item it takes the marker off instead,
+  // which ends the list, as the List button does. execCommand makes the change as the user would, so
+  // undo and the character limit work; if the browser refuses it, Return adds its plain line break.
+  function handleReturn(event) {
+    const textarea = event.target;
+    const { value: text, selectionStart, selectionEnd } = textarea;
+    // Return also confirms a word in some keyboards (Japanese, Chinese), which adds no line.
+    if (event.nativeEvent.isComposing) return;
+    const item = listItemAt(text, selectionStart);
+    if (!item) return;
+    const endsList = item.isEmpty && selectionStart === selectionEnd;
+    if (endsList) textarea.setSelectionRange(item.start, item.end);
+    const isChanged = endsList
+      ? document.execCommand("delete")
+      : document.execCommand("insertText", false, NEXT_LIST_ITEM);
+    if (!isChanged) return;
+    event.preventDefault();
+    // Chrome doesn't scroll to a change made this way, so the last line could be out of view.
+    if (selectionEnd === text.length)
+      textarea.scrollTop = textarea.scrollHeight;
+  }
+
+  // Return continues a list; Ctrl / Cmd + B, I or K presses that format's button.
   function handleKeyDown(event) {
+    if (event.key === "Enter") {
+      handleReturn(event);
+      return;
+    }
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-    const button = FORMAT_BUTTONS.find(
+    const button = SHORTCUT_BUTTONS.find(
       (format) => format.key === event.key.toLowerCase(),
     );
     if (!button) return;
@@ -257,7 +295,7 @@ export default function ParagraphField({
 
   // A format button or its shortcut.
   function handleFormatClick(button) {
-    const current = currentSelection();
+    const current = formatSelection(value.text, currentSelection());
     if (!current || touchesLink(links, current)) return;
     if (button.type === "link") {
       handleLinkClick(current);
@@ -269,6 +307,14 @@ export default function ParagraphField({
     } else {
       toggleOnWords(state, button.bit, current);
     }
+  }
+
+  // List: marks the lines the selection touches as list items, or unmarks them. It only changes the
+  // starts of lines, so it works over several lines and with the cursor in a link.
+  function handleListClick() {
+    const { start, end } = currentSelection();
+    const edit = toggleListLines(value.text, start, end);
+    replaceText(edit.from, edit.to, edit.replacement, edit.start, edit.end);
   }
 
   function addLink(link) {
@@ -311,6 +357,31 @@ export default function ParagraphField({
     );
   }
 
+  function renderFormatButton(button) {
+    const { type, label, Icon, key } = button;
+    return (
+      <button
+        key={type}
+        type="button"
+        aria-label={`${label} text in ${name}`}
+        aria-keyshortcuts={`Control+${key.toUpperCase()} Meta+${key.toUpperCase()}`}
+        // Pressed while the cursor or highlighted words have this format, and Link while its Add
+        // panel is open.
+        aria-pressed={
+          type === "link"
+            ? linkPanel?.mode === "add"
+            : Boolean(formatState && formatState.level & button.bit)
+        }
+        title={`${label} (Ctrl+${key.toUpperCase()} or ⌘${key.toUpperCase()})`}
+        disabled={buttonsDisabled}
+        onClick={() => handleFormatClick(button)}
+        className={styles.formatButton}
+      >
+        <Icon aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
     <>
       <label htmlFor={id}>{label}</label>
@@ -318,30 +389,19 @@ export default function ParagraphField({
         <i>*{note}</i>
       </p>
       <div className={styles.formatButtons}>
-        {FORMAT_BUTTONS.map((button) => {
-          const { type, label, Icon, key } = button;
-          return (
-            <button
-              key={type}
-              type="button"
-              aria-label={`${label} text in ${name}`}
-              aria-keyshortcuts={`Control+${key.toUpperCase()} Meta+${key.toUpperCase()}`}
-              // Pressed while the cursor or highlighted words have this format, and Link while
-              // its Add panel is open.
-              aria-pressed={
-                type === "link"
-                  ? linkPanel?.mode === "add"
-                  : Boolean(formatState && formatState.level & button.bit)
-              }
-              title={`${label} (Ctrl+${key.toUpperCase()} or ⌘${key.toUpperCase()})`}
-              disabled={buttonsDisabled}
-              onClick={() => handleFormatClick(button)}
-              className={styles.formatButton}
-            >
-              <Icon aria-hidden="true" />
-            </button>
-          );
-        })}
+        {TEXT_BUTTONS.map(renderFormatButton)}
+        <button
+          type="button"
+          aria-label={`Bulleted list in ${name}`}
+          // Pressed while every line the cursor or highlight touches is a list item.
+          aria-pressed={inList}
+          title="Bulleted list"
+          onClick={handleListClick}
+          className={styles.formatButton}
+        >
+          <MdFormatListBulleted aria-hidden="true" />
+        </button>
+        {renderFormatButton(LINK_BUTTON)}
         {/* At the row's far end, so the count sits right above the textarea. */}
         <CharacterCount id={`${id}-count`} value={value.text} max={max} />
       </div>
