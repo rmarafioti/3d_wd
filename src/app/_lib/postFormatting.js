@@ -77,7 +77,7 @@ function nextStops(text, isStop) {
   return stops;
 }
 
-// The paragraph as segments, in order:
+// Text with its inline formatting, as segments in order:
 // - { type: "text", text };
 // - { type: "link", text, url };
 // - { type: "bold" | "italic" | "boldItalic", text, children }, where children are the text and
@@ -88,8 +88,10 @@ function nextStops(text, isStop) {
 // as typed and reading moves on one character. A format ends at its next marker on the same
 // line; while looking for it, a link is skipped whole. Formats hold links and nothing else, and
 // link text is plain.
-// loose is for the editor only (see isFormattable).
-export function parseParagraph(text, { loose = false } = {}) {
+// loose is for the editor only (see isFormattable). The editor reads a whole paragraph through this,
+// since it needs positions in the full text; no format or link crosses a line break, so it finds the
+// same ones as parseParagraph does block by block.
+function parseInline(text, { loose = false } = {}) {
   const linkTextStops = nextStops(text, isLinkTextStop);
   const urlStops = nextStops(text, isUrlStop);
   const lineEnds = nextStops(text, (char) => char === "\n");
@@ -201,6 +203,131 @@ export function parseParagraph(text, { loose = false } = {}) {
   return segments;
 }
 
+const LIST_MARKER = "- ";
+
+// A list item's text: what follows "- " at the very start of its line, trimmed. Null when the line
+// isn't an item, a marker with nothing after it included (rule 8).
+function listItemText(line) {
+  if (!line.startsWith(LIST_MARKER)) return null;
+  return line.slice(LIST_MARKER.length).trim() || null;
+}
+
+// A run of lines between lists as a block, or null when every line is blank. Blank lines at either
+// end are dropped, since the space between blocks already separates them (rule 10).
+function linesBlock(lines) {
+  const isFilled = (line) => line.trim() !== "";
+  const first = lines.findIndex(isFilled);
+  if (first === -1) return null;
+  const last = lines.findLastIndex(isFilled);
+  const text = lines.slice(first, last + 1).join("\n");
+  return { type: "lines", segments: parseInline(text) };
+}
+
+// The paragraph as the blocks it renders as, in order:
+// - { type: "lines", segments }: a run of lines with no list item, one <p>;
+// - { type: "list", items }: back-to-back list items, one <ul>, each item its own segments.
+export function parseParagraph(text) {
+  const blocks = [];
+  let lines = [];
+  let items = [];
+
+  function endLines() {
+    const block = linesBlock(lines);
+    if (block) blocks.push(block);
+    lines = [];
+  }
+
+  function endList() {
+    if (items.length > 0) blocks.push({ type: "list", items });
+    items = [];
+  }
+
+  for (const line of text.split("\n")) {
+    const itemText = listItemText(line);
+    if (itemText === null) {
+      endList();
+      lines.push(line);
+    } else {
+      endLines();
+      items.push(parseInline(itemText));
+    }
+  }
+  endLines();
+  endList();
+  return blocks;
+}
+
+// The whole lines a selection touches, for the List button: { from, to, lines, marked }. A
+// highlight ending at the very start of a line doesn't touch that line. marked says whether every
+// line with text (or the only line, blank or not) starts with the list marker.
+function selectedLines(text, start, end) {
+  const lastTouched = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  const from = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+  const lineEnd = text.indexOf("\n", lastTouched);
+  const to = lineEnd === -1 ? text.length : lineEnd;
+  const lines = text.slice(from, to).split("\n");
+  const filled = lines.filter((line) => line.trim() !== "");
+  const marked =
+    filled.length > 0 && filled.every((line) => line.startsWith(LIST_MARKER));
+  return { from, to, lines, marked };
+}
+
+// Whether every line the selection touches is marked as a list item, for the List button's
+// pressed state.
+export function isListAt(text, start, end) {
+  return selectedLines(text, start, end).marked;
+}
+
+// What Return types at a cursor in a list item, its marker included, so the next line is an item too.
+export const NEXT_LIST_ITEM = `\n${LIST_MARKER}`;
+
+// The list item line the cursor is in, as { start, end, isEmpty }, or null. isEmpty is a marker with
+// nothing typed after it. Null before the marker too, where Return only moves the item down a line.
+export function listItemAt(text, caret) {
+  const { from, to } = selectedLines(text, caret, caret);
+  const line = text.slice(from, to);
+  if (!line.startsWith(LIST_MARKER) || caret < from + LIST_MARKER.length) {
+    return null;
+  }
+  return { start: from, end: to, isEmpty: listItemText(line) === null };
+}
+
+// The List button's edit: takes the marker off every line the selection touches when they all have
+// it, otherwise adds it to each line without one. Blank lines are left alone, unless the selection
+// is on that one line. Returned as { from, to, replacement, start, end }: replace text[from, to),
+// then select [start, end), the same words as before.
+export function toggleListLines(text, start, end) {
+  const { from, to, lines, marked } = selectedLines(text, start, end);
+  let newStart = start;
+  let newEnd = end;
+  let lineStart = from;
+  const newLines = lines.map((line) => {
+    const hasMarker = line.startsWith(LIST_MARKER);
+    const isSkipped = lines.length > 1 && line.trim() === "";
+    let change = 0;
+    if (marked && hasMarker) change = -LIST_MARKER.length;
+    if (!marked && !hasMarker && !isSkipped) change = LIST_MARKER.length;
+
+    // A position at or after this line's start moves with the line's words. When the marker is
+    // removed, one inside it stops at the line's start.
+    const shift = (position) =>
+      change < 0 ? Math.max(change, lineStart - position) : change;
+    if (start >= lineStart) newStart += shift(start);
+    if (end >= lineStart) newEnd += shift(end);
+    lineStart += line.length + 1;
+
+    if (change < 0) return line.slice(LIST_MARKER.length);
+    return change > 0 ? LIST_MARKER + line : line;
+  });
+  return {
+    from,
+    to,
+    replacement: newLines.join("\n"),
+    start: newStart,
+    end: newEnd,
+  };
+}
+
 // How many * sit right before `index` (stepping left) or right from it (stepping right).
 function starsBefore(text, index) {
   let count = 0;
@@ -267,7 +394,7 @@ export function linksInParagraph(text) {
     ownOuterEnd: own ? own.outerEnd : link.outerEnd,
     aroundLevel: around ? LEVEL_BY_TYPE[around.type] : 0,
   });
-  for (const segment of parseParagraph(text)) {
+  for (const segment of parseInline(text)) {
     if (segment.type === "link") links.push(describe(segment, null, null));
     if (!LEVEL_BY_TYPE[segment.type]) continue;
     const wrapsOneLink =
@@ -313,7 +440,7 @@ export function formatsAtCaret(text, caret) {
     segment.outerStart <= caret && caret <= segment.outerEnd;
   let run = null;
   let link = null;
-  for (const segment of parseParagraph(text, { loose: true })) {
+  for (const segment of parseInline(text, { loose: true })) {
     if (segment.type === "link" && inText(segment)) link = segment;
     const level = LEVEL_BY_TYPE[segment.type];
     if (!level || !touches(segment)) continue;

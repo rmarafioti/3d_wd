@@ -6,18 +6,18 @@ import { render, screen } from "@testing-library/react";
 import FormattedText from "./FormattedText";
 
 // These compare the rendered HTML, not roles: the markup is the behaviour here, and the contract's
-// table is written as HTML. The new-tab attributes are the renderer's own choice (rule 7), so
-// they are stripped before comparing.
+// table is written as HTML. The new-tab attributes, classes and styles are the renderer's own
+// choice, so they are stripped before comparing.
 function renderedHtml(text) {
-  const { container } = render(
-    <p>
-      <FormattedText text={text} />
-    </p>,
-  );
-  return container.firstChild.innerHTML.replaceAll(
-    ' target="_blank" rel="noopener noreferrer"',
-    "",
-  );
+  const { container } = render(<FormattedText text={text} />);
+  return container.innerHTML
+    .replaceAll(' target="_blank" rel="noopener noreferrer"', "")
+    .replaceAll(/ (class|style)="[^"]*"/g, "");
+}
+
+// A row whose output shows no block is the contents of the paragraph's one <p>.
+function asBlocks(html) {
+  return /^<(p|ul)>/.test(html) ? html : `<p>${html}</p>`;
 }
 
 describe("FormattedText", () => {
@@ -67,8 +67,31 @@ describe("FormattedText", () => {
     ],
     // "(preview only)": saving rejects this link, but unsaved text still renders it as typed.
     ["[menu](http://example.com)", "[menu](http://example.com)"],
+    [
+      "Packing list:\n- Leash\n- Water",
+      "<p>Packing list:</p><ul><li>Leash</li><li>Water</li></ul>",
+    ],
+    [
+      "- **Bold** item\n- [the map](https://example.com/map)",
+      '<ul><li><b>Bold</b> item</li><li><a href="https://example.com/map">the map</a></li></ul>',
+    ],
+    ["Before\n- one\nAfter", "<p>Before</p><ul><li>one</li></ul><p>After</p>"],
+    [
+      "Before\n\n- one\n\n\nAfter",
+      "<p>Before</p><ul><li>one</li></ul><p>After</p>",
+    ],
+    ["Intro\n\nMore\n- x", "<p>Intro\n\nMore</p><ul><li>x</li></ul>"],
+    ["- a\n\n- b", "<ul><li>a</li></ul><ul><li>b</li></ul>"],
+    ["- spaced   ", "<ul><li>spaced</li></ul>"],
+    ["**across\n- item**", "<p>**across</p><ul><li>item**</li></ul>"],
+    ["- <b>x</b>", "<ul><li>&lt;b&gt;x&lt;/b&gt;</li></ul>"],
+    ["-no space", "-no space"],
+    ["5 - 3 = 2", "5 - 3 = 2"],
+    ["a\n  - indented", "a\n  - indented"],
+    ["a\n-\nb", "a\n-\nb"],
+    ["* not a bullet", "* not a bullet"],
   ])("renders %j as the contract shows", (text, html) => {
-    expect(renderedHtml(text)).toBe(html);
+    expect(renderedHtml(text)).toBe(asBlocks(html));
   });
 
   it("opens a link in a new tab", () => {

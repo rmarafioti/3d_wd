@@ -85,15 +85,11 @@ export default function PostPage() {
           {/* Elements have no id and this list is read-only, so the index is a stable key. */}
           {post.body.map((element, index) =>
             element.type === "paragraph" ? (
-              // pre-line keeps the line breaks the site owner typed (docs/api.md → Shapes);
-              // FormattedText draws its bold, italic and links.
-              <p
+              <FormattedText
                 key={index}
+                text={element.text}
                 className={styles.bodyParagraph}
-                style={{ whiteSpace: "pre-line" }}
-              >
-                <FormattedText text={element.text} />
-              </p>
+              />
             ) : (
               // Unoptimized, at its stored size: Cloudinary has already scaled it to fit 2500 ×
               // 2500, and no next.config host list is needed.

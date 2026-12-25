@@ -3,11 +3,12 @@
 
 import FormattedText from "./FormattedText";
 
+import styles from "../../_styling/formattedText.module.css";
+
 export default function FormattedMessage({ text }) {
   return (
-    // pre-line is functional: the contract keeps typed line breaks (docs/api.md).
-    <p style={{ whiteSpace: "pre-line" }}>
+    <div className={styles.message}>
       <FormattedText text={text.trim()} />
-    </p>
+    </div>
   );
 }

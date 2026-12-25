@@ -16,10 +16,7 @@ export default function PostPreview({ header, subHeader, postDate, body }) {
       {!isBlank(subHeader) && <p>{subHeader.trim()}</p>}
       {body.map((element) =>
         element.type === "paragraph" ? (
-          // pre-line keeps the line breaks the site owner typed (docs/api.md → Shapes).
-          <p key={element.key} style={{ whiteSpace: "pre-line" }}>
-            <FormattedText text={element.text.trim()} />
-          </p>
+          <FormattedText key={element.key} text={element.text.trim()} />
         ) : (
           // Unoptimized, so neither a picked file's object URL nor a Cloudinary URL needs a
           // next.config host list.
