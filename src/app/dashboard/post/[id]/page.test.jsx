@@ -337,7 +337,7 @@ describe("Post page", () => {
     await user.type(screen.getByLabelText("Post Name"), "Beach day");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.click(screen.getByRole("button", { name: "Submit Edits" }));
 
     expect(
       await screen.findByRole("heading", { name: "Post Name: Beach day" }),

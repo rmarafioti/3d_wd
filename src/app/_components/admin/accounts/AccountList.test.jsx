@@ -36,6 +36,7 @@ const WEBSITE = {
   abilities: [POSTS_ABILITY, GALLERIES_ABILITY],
   posts: [{ id: "p1", postName: "Walk day", status: "draft" }],
   staffProfiles: [],
+  faqs: [],
   galleries: [
     {
       id: "g1",
@@ -446,5 +447,35 @@ describe("AccountList", () => {
     await openWebsite(user);
 
     expect(screen.getByText("No staff profiles yet.")).toBeInTheDocument();
+  });
+
+  it("lists FAQs by question with their status, and one Live switch while requested", async () => {
+    const ability = {
+      ...POSTS_ABILITY,
+      id: "ab4",
+      kind: "faqs",
+      status: "added",
+      placement: "requested",
+      requestNote: "The contact page.",
+    };
+    const website = {
+      ...WEBSITE,
+      abilities: [ability],
+      faqs: [{ id: "f1", question: "Do you take walk-ins?", status: "draft" }],
+    };
+    const onSetLive = vi.fn();
+    const user = userEvent.setup();
+    renderList([{ ...ACCOUNT, websites: [website] }], { onSetLive });
+    await openWebsite(user);
+    await user.click(screen.getByText("FAQs"));
+
+    const row = screen.getByText("Do you take walk-ins?").parentElement;
+    expect(within(row).getByText("draft")).toBeInTheDocument();
+    expect(screen.getByText("The contact page.")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("switch", { name: "FAQs live for Stevie The Dog" }),
+    );
+    expect(onSetLive).toHaveBeenCalledWith(ability, website);
   });
 });

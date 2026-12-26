@@ -227,8 +227,8 @@ export default function PostForm({
   // yet). It holds the working copy until Save / Insert.
   const [editing, setEditing] = useState(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
-  // Whether the post has changed since the review view opened, so Edit only asks before closing
-  // once there is something to lose.
+  // Whether the post has changed since the review view opened, so Edit only asks before closing,
+  // and only submits, once there is something to lose or save.
   const [changed, setChanged] = useState(false);
 
   // Fields the site owner has left at least once; only their messages are shown.
@@ -596,10 +596,11 @@ export default function PostForm({
             )}
             <button
               type="button"
-              disabled={!isValid || submitting}
+              // Edit waits for a change.
+              disabled={!isValid || submitting || (!isCreate && !changed)}
               onClick={handleSubmit}
             >
-              Submit
+              {isCreate ? "Submit" : "Submit Edits"}
             </button>
             {serverError?.message && <p>{serverError.message}</p>}
           </PostToolbar>

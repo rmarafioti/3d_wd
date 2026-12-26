@@ -6,10 +6,10 @@
 
 import { useId } from "react";
 import Image from "next/image";
-import { GoChevronDown, GoChevronUp } from "react-icons/go";
 import ToolbarRow from "./ToolbarRow";
 import { serverErrorsFor } from "./ImageField";
 import { imageNames } from "../../../_lib/galleryFields";
+import { moveMenuItems } from "../../../_lib/moveMenuItems";
 
 import styles from "../../../_styling/postToolbar.module.css";
 
@@ -49,26 +49,15 @@ export default function ImageListRows({
   const headingId = useId();
 
   function imageItems(image, index) {
-    const name = names[index];
-    const items = [{ label: "Edit", onClick: () => onEditImage(image) }];
-    if (index > 0) {
-      items.push({
-        label: `Move ${name} up`,
-        title: "Move up",
-        Icon: GoChevronUp,
-        keepOpen: true,
-        onClick: () => onMoveImage(index, -1),
-      });
-    }
-    if (index < images.length - 1) {
-      items.push({
-        label: `Move ${name} down`,
-        title: "Move down",
-        Icon: GoChevronDown,
-        keepOpen: true,
-        onClick: () => onMoveImage(index, 1),
-      });
-    }
+    const items = [
+      { label: "Edit", onClick: () => onEditImage(image) },
+      ...moveMenuItems({
+        name: names[index],
+        index,
+        count: images.length,
+        onMove: (offset) => onMoveImage(index, offset),
+      }),
+    ];
     if (!keepOne || images.length > 1) {
       items.push({ label: "Delete", onClick: () => onDeleteImage(image) });
     }

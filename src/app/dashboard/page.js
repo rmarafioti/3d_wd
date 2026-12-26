@@ -1,5 +1,5 @@
-// Site owner dashboard: the websites' tables, the Create forms, the rows' ⋮ saves, the staff's order
-// and the request dialog (the Abilities aside is the layout's). Client-side, so no user data is server-rendered.
+// Site owner dashboard: the websites' tables, the Create forms, the rows' ⋮ saves, the staff's and
+// FAQs' order and the request dialog (the Abilities aside is the layout's). Client-side on purpose.
 
 "use client";
 
@@ -10,6 +10,7 @@ import { usePosts } from "../_hooks/usePosts";
 import { useGalleries } from "../_hooks/useGalleries";
 import { useAbilities } from "../_hooks/useAbilities";
 import { useStaffProfiles } from "../_hooks/useStaffProfiles";
+import { useFaqs } from "../_hooks/useFaqs";
 import {
   abilityRequestCopy,
   findAbility,
@@ -19,11 +20,15 @@ import {
 import { deletePostMessage } from "../_lib/postFields";
 import { deleteGalleryMessage } from "../_lib/galleryFields";
 import { deleteStaffProfileMessage } from "../_lib/staffProfileFields";
+import { deleteFaqMessage } from "../_lib/faqFields";
+import { isCreateForm, websitesFor } from "../_lib/createLinks";
 import { moveItem } from "../_lib/lists";
 import PostForm from "../_components/siteOwner/posts/PostForm";
 import GalleryForm from "../_components/siteOwner/galleries/GalleryForm";
 import StaffBuilder from "../_components/siteOwner/staffProfiles/StaffBuilder";
 import StaffProfileForm from "../_components/siteOwner/staffProfiles/StaffProfileForm";
+import FaqBuilder from "../_components/siteOwner/faqs/FaqBuilder";
+import FaqForm from "../_components/siteOwner/faqs/FaqForm";
 import WebsiteList from "../_components/siteOwner/dashboard/WebsiteList";
 import MessageDialog from "../_components/dialogs/MessageDialog";
 import ConfirmDialog from "../_components/dialogs/ConfirmDialog";
@@ -39,14 +44,20 @@ export default function DashboardPage() {
   const galleries = useGalleries();
   const abilities = useAbilities();
   const staffProfiles = useStaffProfiles();
-  // The form open on top of the page: "post", "gallery", "staffProfiles" or null.
+  const faqs = useFaqs();
+  // The form open on top of the page: its ?create= value, or null.
   const [creating, setCreating] = useState(null);
   // The website a staff member is being added to ("Add a staff member"), or null.
   const [addingMemberTo, setAddingMemberTo] = useState(null);
-  // What is being deleted, from its row's ⋮ menu, or null: { post }, { gallery } or
-  // { staffProfile, isLast }.
+  // The website an FAQ is being added to ("Add an FAQ"), or null.
+  const [addingFaqTo, setAddingFaqTo] = useState(null);
+  // A new section's message saying where it goes that couldn't be sent, or null: { abilityId,
+  // requestNote, error }. The section was saved, so its request dialog opens on it.
+  const [unsentRequest, setUnsentRequest] = useState(null);
+  // What is being deleted, from its row's ⋮ menu, or null: { message, confirmLabel, remove }, its
+  // confirmation and its request.
   const [deleting, setDeleting] = useState(null);
-  // Whether a staff order is being saved and refetched, so a second move waits for the order it
+  // Whether a new order is being saved and refetched, so a second move waits for the order it
   // moves in. It clears once the refetched websites arrive (adjusting state while rendering).
   const [moving, setMoving] = useState(false);
   const [movedData, setMovedData] = useState(null);
@@ -63,41 +74,20 @@ export default function DashboardPage() {
   const createParam = searchParams.get("create");
   if (createParam !== readCreate) {
     setReadCreate(createParam);
-    if (["post", "gallery", "staffProfiles"].includes(createParam)) {
-      setCreating(createParam);
-    }
+    if (isCreateForm(createParam)) setCreating(createParam);
   }
 
-  // Only websites with the Photo Galleries ability can have galleries, so only they are offered to
-  // Create a Gallery.
-  const galleryWebsites = websites.data?.filter((website) =>
-    findAbility(website, "galleries"),
-  );
-  // A form shows once what it needs has loaded: the websites for a post, and a website with Photo
-  // Galleries for a gallery (a ?create=gallery without one opens nothing).
-  const postFormOpen = creating === "post" && Boolean(websites.data);
-  const galleryFormOpen = creating === "gallery" && galleryWebsites?.length > 0;
-  // Once loaded with none, the gallery form is let go, so adding Photo Galleries later doesn't
-  // suddenly open it.
-  if (creating === "gallery" && galleryWebsites?.length === 0) {
-    setCreating(null);
-  }
-  // Create Staff Profiles builds a website's staff once: only websites with Staff Profiles and no
-  // staff yet are offered, and with none it opens nothing.
-  const unstaffedWebsites = websites.data?.filter(
-    (website) =>
-      findAbility(website, "staffProfiles") &&
-      website.staffProfiles.length === 0,
-  );
-  const staffBuilderOpen =
-    creating === "staffProfiles" && unstaffedWebsites?.length > 0;
-  if (creating === "staffProfiles" && unstaffedWebsites?.length === 0) {
-    setCreating(null);
-  }
+  // The websites the Create form offers, once they have loaded. A form shows once it has one to
+  // offer (Create a Post opens even with none). With none, the form is let go, so adding its
+  // ability later doesn't suddenly open it.
+  const offered =
+    creating && websites.data ? websitesFor(websites.data, creating) : null;
+  const canOpen = creating === "post" || offered?.length > 0;
+  if (offered && !canOpen) setCreating(null);
+  const openForm = offered && canOpen ? creating : null;
 
   // Waits while a Create form is open: its save's refetch is what makes it pending.
-  const formOpen =
-    postFormOpen || galleryFormOpen || staffBuilderOpen || addingMemberTo;
+  const formOpen = openForm || addingMemberTo || addingFaqTo;
   const pending = formOpen ? null : pendingRequest(websites.data);
 
   // Drops ?create= from the address once read, so a refresh or Back doesn't reopen the form.
@@ -110,11 +100,17 @@ export default function DashboardPage() {
   function handleCreated() {
     setCreating(null);
     setAddingMemberTo(null);
+    setAddingFaqTo(null);
     websites.refetch();
   }
 
+  function handleSectionCreated(unsent) {
+    setUnsentRequest(unsent ?? null);
+    handleCreated();
+  }
+
   // A request form's heading, message and request: a gallery's names the gallery, which has its own
-  // place on the website; the posts' and the staff profiles' are the ability's.
+  // place on the website; the others' are the ability's.
   function requestCopy({ website, ability, gallery }) {
     if (gallery) {
       return {
@@ -122,14 +118,18 @@ export default function DashboardPage() {
         onSubmit: (requestNote) => galleries.request(gallery.id, requestNote),
       };
     }
+    const unsent =
+      unsentRequest?.abilityId === ability.id ? unsentRequest : null;
     return {
       ...abilityRequestCopy(website, ability.kind),
+      initialNote: unsent?.requestNote,
+      initialError: unsent?.error,
       onSubmit: (requestNote) => abilities.request(ability.id, requestNote),
     };
   }
 
   // No confirmation: a status change is undone the same way. The row's pill changes once the list
-  // has refetched. setStatus is usePosts', useGalleries' or useStaffProfiles'.
+  // has refetched. setStatus is the item's own hook's.
   async function changeStatus(setStatus, item, status) {
     try {
       await setStatus(item.id, status);
@@ -140,30 +140,26 @@ export default function DashboardPage() {
   }
 
   // The confirm dialog closes first. On success the list refetches, keeping its rows meanwhile,
-  // so the post, gallery or staff profile simply leaves its table.
+  // so the item simply leaves its table.
   async function confirmDelete() {
-    const { post, gallery, staffProfile } = deleting;
+    const { remove } = deleting;
     setDeleting(null);
     try {
-      if (post) await posts.remove(post.id);
-      else if (gallery) await galleries.remove(gallery.id);
-      else await staffProfiles.remove(staffProfile.id);
+      await remove();
       websites.refetch();
     } catch (err) {
       setActionError(err.message);
     }
   }
 
-  // Moves one member of a website's staff and saves the whole new order, then the list refetches.
-  async function moveStaffProfile(website, profile, offset) {
+  // Moves one item of a list the site owner orders and saves the whole new order, then the list
+  // refetches. items: the website's whole list.
+  async function moveWithin(items, item, offset, { setOrder, websiteId }) {
     if (moving) return;
-    const ids = website.staffProfiles.map((item) => item.id);
+    const ids = items.map(({ id }) => id);
     setMoving(true);
     try {
-      await staffProfiles.setOrder(
-        website.id,
-        moveItem(ids, ids.indexOf(profile.id), offset),
-      );
+      await setOrder(websiteId, moveItem(ids, ids.indexOf(item.id), offset));
       setMovedData(websites.data);
       websites.refetch();
     } catch (err) {
@@ -182,47 +178,89 @@ export default function DashboardPage() {
           onPostStatusChange={(post, status) =>
             changeStatus(posts.setStatus, post, status)
           }
-          onDeletePost={(post) => setDeleting({ post })}
+          onDeletePost={(post) =>
+            setDeleting({
+              message: deletePostMessage(post.postName),
+              confirmLabel: "Delete Post",
+              remove: () => posts.remove(post.id),
+            })
+          }
           onGalleryStatusChange={(gallery, status) =>
             changeStatus(galleries.setStatus, gallery, status)
           }
-          onDeleteGallery={(gallery) => setDeleting({ gallery })}
+          onDeleteGallery={(gallery) =>
+            setDeleting({
+              message: deleteGalleryMessage(gallery.galleryName),
+              confirmLabel: "Delete Gallery",
+              remove: () => galleries.remove(gallery.id),
+            })
+          }
           onAddStaffMember={setAddingMemberTo}
           onStaffProfileStatusChange={(profile, status) =>
             changeStatus(staffProfiles.setStatus, profile, status)
           }
-          onDeleteStaffProfile={(website, staffProfile) =>
+          onDeleteStaffProfile={(website, profile) =>
             setDeleting({
-              staffProfile,
-              isLast: website.staffProfiles.length === 1,
+              message: deleteStaffProfileMessage(
+                profile.name,
+                website.staffProfiles.length === 1,
+              ),
+              confirmLabel: "Delete Staff Profile",
+              remove: () => staffProfiles.remove(profile.id),
             })
           }
-          onMoveStaffProfile={moveStaffProfile}
+          onMoveStaffProfile={(website, profile, offset) =>
+            moveWithin(website.staffProfiles, profile, offset, {
+              setOrder: staffProfiles.setOrder,
+              websiteId: website.id,
+            })
+          }
+          onAddFaq={setAddingFaqTo}
+          onFaqStatusChange={(faq, status) =>
+            changeStatus(faqs.setStatus, faq, status)
+          }
+          onDeleteFaq={(website, faq) =>
+            setDeleting({
+              message: deleteFaqMessage(
+                faq.question,
+                website.faqs.length === 1,
+              ),
+              confirmLabel: "Delete FAQ",
+              remove: () => faqs.remove(faq.id),
+            })
+          }
+          onMoveFaq={(website, faq, offset) =>
+            moveWithin(website.faqs, faq, offset, {
+              setOrder: faqs.setOrder,
+              websiteId: website.id,
+            })
+          }
         />
 
-        {postFormOpen && (
+        {openForm === "post" && (
           <PostForm
             mode="create"
-            websites={websites.data}
+            websites={offered}
             onSubmit={posts.create}
             onSuccess={handleCreated}
             onClose={() => setCreating(null)}
           />
         )}
-        {galleryFormOpen && (
+        {openForm === "gallery" && (
           <GalleryForm
             mode="create"
-            websites={galleryWebsites}
+            websites={offered}
             onSubmit={galleries.create}
             onSuccess={handleCreated}
             onClose={() => setCreating(null)}
           />
         )}
-        {staffBuilderOpen && (
+        {openForm === "staffProfiles" && (
           <StaffBuilder
-            websites={unstaffedWebsites}
-            onSubmit={staffProfiles.createStaff}
-            onSuccess={handleCreated}
+            websites={offered}
+            onSubmit={staffProfiles.createMany}
+            onRequest={abilities.request}
+            onSuccess={handleSectionCreated}
             onClose={() => setCreating(null)}
           />
         )}
@@ -236,29 +274,28 @@ export default function DashboardPage() {
             onClose={() => setAddingMemberTo(null)}
           />
         )}
-        {deleting?.post && (
-          <ConfirmDialog
-            message={deletePostMessage(deleting.post.postName)}
-            confirmLabel="Delete Post"
-            onConfirm={confirmDelete}
-            onClose={() => setDeleting(null)}
+        {openForm === "faqs" && (
+          <FaqBuilder
+            websites={offered}
+            onSubmit={faqs.createMany}
+            onRequest={abilities.request}
+            onSuccess={handleSectionCreated}
+            onClose={() => setCreating(null)}
           />
         )}
-        {deleting?.gallery && (
-          <ConfirmDialog
-            message={deleteGalleryMessage(deleting.gallery.galleryName)}
-            confirmLabel="Delete Gallery"
-            onConfirm={confirmDelete}
-            onClose={() => setDeleting(null)}
+        {addingFaqTo && (
+          <FaqForm
+            mode="create"
+            websiteId={addingFaqTo.id}
+            onSubmit={faqs.create}
+            onSuccess={handleCreated}
+            onClose={() => setAddingFaqTo(null)}
           />
         )}
-        {deleting?.staffProfile && (
+        {deleting && (
           <ConfirmDialog
-            message={deleteStaffProfileMessage(
-              deleting.staffProfile.name,
-              deleting.isLast,
-            )}
-            confirmLabel="Delete Staff Profile"
+            message={deleting.message}
+            confirmLabel={deleting.confirmLabel}
             onConfirm={confirmDelete}
             onClose={() => setDeleting(null)}
           />

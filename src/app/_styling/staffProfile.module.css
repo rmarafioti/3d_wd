@@ -52,9 +52,3 @@
   width: 3rem;
   margin-top: 0.5rem;
 }
-
-/* Create Staff Profiles' list of members and its Status: the dialog's full width, unlike the
-   review view's toolbar column beside a preview. */
-.staffList {
-  width: 100%;
-}

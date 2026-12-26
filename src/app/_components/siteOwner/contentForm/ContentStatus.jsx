@@ -1,5 +1,5 @@
-// ContentStatus (site owner): a post, gallery or staff profile page's status pill and Published
-// switch, with a draft's publish date under them.
+// ContentStatus (site owner): a post, gallery, staff profile or FAQ page's status pill and
+// Published switch, with a draft's publish date under them where the content has one.
 
 "use client";
 
@@ -11,7 +11,8 @@ import { statusTone } from "../../../_lib/pillTones";
 import styles from "../../../_styling/postPage.module.css";
 
 // status and publishAt are the saved values; onChange(published) and onPublishAtSave(publishAt)
-// send the requests. The switch is disabled while pending.
+// send the requests; content with no publish date (an FAQ) leaves onPublishAtSave out.
+// The switch is disabled while pending.
 export default function ContentStatus({
   status,
   publishAt,
@@ -39,7 +40,7 @@ export default function ContentStatus({
         />
       </div>
       {/* Keyed on the saved date, so a save (or the switch clearing it) starts the field afresh. */}
-      {status === "draft" && (
+      {status === "draft" && onPublishAtSave && (
         <PublishDateEditor
           key={publishAt ?? "none"}
           publishAt={publishAt}

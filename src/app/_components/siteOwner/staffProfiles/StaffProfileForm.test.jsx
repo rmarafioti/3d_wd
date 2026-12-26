@@ -361,7 +361,7 @@ describe("StaffProfileForm (edit)", () => {
     await rowAction(user, "Actions for bio", "Delete");
     await rowAction(user, "Actions for main photo", "Delete");
     await rowAction(user, "Actions for link 1", "Delete");
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(onSubmit).toHaveBeenCalledWith({
@@ -386,6 +386,19 @@ describe("StaffProfileForm (edit)", () => {
     });
   });
 
+  it("keeps Submit Edits disabled until something changes", async () => {
+    const { user } = renderForm({
+      mode: "edit",
+      profile: PROFILE,
+      onSubmit: vi.fn(),
+    });
+    expect(button("Submit Edits")).toBeDisabled();
+
+    await rowAction(user, "Actions for bio", "Delete");
+
+    expect(button("Submit Edits")).toBeEnabled();
+  });
+
   it("shows the backend's field messages under their rows, and keeps everything entered", async () => {
     const error = Object.assign(
       new Error("Please fix the highlighted fields."),
@@ -399,8 +412,9 @@ describe("StaffProfileForm (edit)", () => {
       profile: PROFILE,
       onSubmit,
     });
+    await rowAction(user, "Actions for bio", "Delete");
 
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     expect(
       await screen.findByText("Please fix the highlighted fields."),

@@ -151,8 +151,10 @@
   }
 }
 
-/* Create Staff Profiles once every website has its staff: greyed, with no hover. */
-.disabledLink {
+/* A Create link once every website has its section (Create Staff Profiles, Create FAQs): greyed, with
+   no highlight. It opens a note saying why. */
+.disabledLink,
+.disabledLink:focus-visible {
   color: var(--disabledText);
   cursor: default;
 }
@@ -163,6 +165,13 @@
     color: var(--disabledText);
     background-color: transparent;
   }
+}
+
+/* The icon before Sign out in the menu, so it reads as an action, not one more link. */
+.signOutIcon {
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  font-size: 1.25rem;
 }
 
 /* Under 1024px only: the hamburger, and Sign out inside its menu. */
@@ -183,6 +192,21 @@
   .desktopOnly,
   .dashboardTitle {
     display: none;
+  }
+
+  /* The mail and trash icons, the hamburger's size beside it, each padded into a larger area to tap,
+     so a finger doesn't land on the wrong one. The margin takes the padding's height back, so the
+     row grows no taller. */
+  .iconLink {
+    margin: -0.5rem 0rem;
+    padding: 0.5rem;
+    font-size: 1.5rem;
+  }
+
+  /* Still over the envelope's corner, inside that padding. */
+  .badge {
+    top: 0.5rem;
+    right: 0.3rem;
   }
 
   /* Icon only, in the page's text colour like the logo, with no fill of its own, so it sits on
@@ -212,17 +236,15 @@
     display: flex;
     flex-direction: column;
     gap: 0rem;
-    /* Room under the last link before the menu's bottom line. */
-    padding: 0rem 0rem 1rem;
+    padding: 0rem;
     position: absolute;
     top: 100%;
     left: 0rem;
     right: 0rem;
     z-index: 20;
     width: auto;
-    /* The page's own fill, which the cinema theme makes a dark glass over its spotlight. */
+    /* Solid, so the page never shows through: the cinema theme's burgundy. */
     background-color: var(--menuBackground, var(--background));
-    backdrop-filter: var(--menuBackdrop, none);
     border-top: none;
     border-bottom: 1px solid var(--lineColour);
   }
@@ -243,5 +265,10 @@
     width: 100%;
     padding: 0.75rem 1rem;
     text-align: left;
+  }
+
+  /* The menu's last item (Sign out, signed in), taller than the rest, its words centred in it. */
+  .links.menuOpen li:last-child .navLink {
+    padding: 1.25rem 1rem;
   }
 }

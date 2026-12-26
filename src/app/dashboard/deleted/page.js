@@ -1,5 +1,5 @@
-// Recently Deleted page (site owner): posts, galleries, staff profiles and mail deleted in the last
-// 30 days, with Restore. A Client Component, since per-user data is only ever fetched client-side.
+// Recently Deleted page (site owner): posts, galleries, staff profiles, FAQs and mail deleted in the
+// last 30 days, with Restore. A Client Component, since per-user data is only ever fetched client-side.
 
 "use client";
 
@@ -8,13 +8,13 @@ import { useNav } from "../../_hooks/useNav";
 import RecentlyDeleted from "../../_components/recentlyDeleted/RecentlyDeleted";
 
 // The deleted types that live in a website, which the websites list shows again once restored.
-const WEBSITE_TYPES = ["post", "gallery", "staffProfile"];
+const WEBSITE_TYPES = ["post", "gallery", "staffProfile", "faq"];
 
 export default function RecentlyDeletedPage() {
   const websites = useSiteOwnerData();
   const { refreshUnread } = useNav();
 
-  // restored: [{ type, id }]. A restored post, gallery or staff profile is back in the websites the
+  // restored: [{ type, id }]. A restored post, gallery, staff profile or FAQ is back in the websites the
   // dashboard and the Abilities aside read; restored mail may be unread, so the mail icon counts
   // again.
   function handleRestored(restored) {

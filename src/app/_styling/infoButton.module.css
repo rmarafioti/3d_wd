@@ -1,0 +1,16 @@
+/* Fixed to the screen at the place its button measures; above the asides (z-index 10) and level with
+   the Navbar's menu (20), which it follows in the page. It never takes the pointer: over its button,
+   it would close the box on hover and reopen it, a flicker. */
+.info {
+  position: fixed;
+  z-index: 20;
+  padding: 1rem;
+  /* The aside's light panel, whatever the page's theme, so its text stays dark on the dark page
+     too. */
+  color: var(--darkText);
+  background-color: var(--panelFill);
+  border: 1px solid var(--lineColour);
+  font-family: var(--copyFont);
+  font-size: 1rem;
+  pointer-events: none;
+}

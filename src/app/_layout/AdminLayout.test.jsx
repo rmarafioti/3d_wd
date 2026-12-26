@@ -52,6 +52,7 @@ describe("Admin layout", () => {
                     posts: [],
                     galleries: [],
                     staffProfiles: [],
+                    faqs: [],
                   },
                 ],
               },

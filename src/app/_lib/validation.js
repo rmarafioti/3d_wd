@@ -8,6 +8,7 @@ import { MAX_ALT_TEXT, MAX_PARAGRAPH, POST_FIELDS } from "./postFields";
 import { toPostSlug } from "./postSlug";
 import { GALLERY_FIELDS, MAX_CAPTION } from "./galleryFields";
 import { MAX_LINK_TEXT, STAFF_PROFILE_FIELDS } from "./staffProfileFields";
+import { MAX_ANSWER, MAX_QUESTION } from "./faqFields";
 import { MAX_MESSAGE, MAX_SUBJECT, MAX_UPDATE_BODY } from "./inboxFields";
 
 // Deliberately loose (something@something.something); the backend has the final say.
@@ -142,8 +143,8 @@ function tooLongMessage(label, max) {
   return `${label} must be ${max} characters or fewer.`;
 }
 
-// A required plain text field with a limit (an update's title, a thread's subject). Returns the
-// message, or null.
+// A required plain text field with a limit (an update's title, a thread's subject, an FAQ's
+// question). Returns the message, or null.
 function requiredTextError(text, label, max) {
   if (isBlank(text)) return `${label} is required.`;
   if (isTooLong(text, max)) return tooLongMessage(label, max);
@@ -151,7 +152,7 @@ function requiredTextError(text, label, max) {
 }
 
 // Validates text that may hold paragraph formatting (docs/api.md → Paragraph formatting): a post
-// paragraph, an update's body or a thread message. Returns the message, or null. Only the ends are
+// paragraph, an update's body, a thread message or an FAQ's answer. Returns the message, or null. Only the ends are
 // trimmed when sent, so line breaks inside the text, and its markup, count toward the length.
 export function formattedTextError(text, label, max) {
   return requiredTextError(text, label, max) ?? linkErrorIn(text);
@@ -192,6 +193,15 @@ export function validateNewThread({ subject, message }) {
 export function validateReply({ message }) {
   return withoutNulls({
     message: formattedTextError(message, "Message", MAX_MESSAGE),
+  });
+}
+
+// Validates an FAQ (docs/api.md → Validation rules, FAQs). Its website is chosen
+// before it, never typed with it.
+export function validateFaq({ question, answer }) {
+  return withoutNulls({
+    question: requiredTextError(question, "Question", MAX_QUESTION),
+    answer: formattedTextError(answer, "Answer", MAX_ANSWER),
   });
 }
 

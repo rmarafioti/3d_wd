@@ -21,6 +21,7 @@ const WEBSITE = {
   abilities: [],
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [],
 };
 

@@ -5,10 +5,10 @@
 
 import { useId } from "react";
 import Image from "next/image";
-import { GoChevronDown, GoChevronUp } from "react-icons/go";
 import { MdNotes } from "react-icons/md";
 import ToolbarRow from "../contentForm/ToolbarRow";
 import { serverErrorsFor } from "../contentForm/ImageField";
+import { moveMenuItems } from "../../../_lib/moveMenuItems";
 import { parseParagraph } from "../../../_lib/postFormatting";
 import { isBlank } from "../../../_lib/validation";
 import { toPostSlug } from "../../../_lib/postSlug";
@@ -71,26 +71,15 @@ export default function PostToolbar({
   const bodyHeadingId = useId();
 
   function elementItems(element, index) {
-    const name = names[index];
-    const items = [{ label: "Edit", onClick: () => onEditElement(element) }];
-    if (index > 0) {
-      items.push({
-        label: `Move ${name} up`,
-        title: "Move up",
-        Icon: GoChevronUp,
-        keepOpen: true,
-        onClick: () => onMoveElement(index, -1),
-      });
-    }
-    if (index < body.length - 1) {
-      items.push({
-        label: `Move ${name} down`,
-        title: "Move down",
-        Icon: GoChevronDown,
-        keepOpen: true,
-        onClick: () => onMoveElement(index, 1),
-      });
-    }
+    const items = [
+      { label: "Edit", onClick: () => onEditElement(element) },
+      ...moveMenuItems({
+        name: names[index],
+        index,
+        count: body.length,
+        onMove: (offset) => onMoveElement(index, offset),
+      }),
+    ];
     // The only paragraph can't go: every post needs one.
     if (element.type === "image" || paragraphCount > 1) {
       items.push({ label: "Delete", onClick: () => onDeleteElement(element) });

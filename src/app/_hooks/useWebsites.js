@@ -1,5 +1,5 @@
-// useWebsites (site owner): their active websites, each with its abilities and post, gallery and
-// staff profile summaries. Returns { data, loading, error, refetch }.
+// useWebsites (site owner): their active websites, each with its abilities and post, gallery,
+// staff profile and FAQ summaries. Returns { data, loading, error, refetch }.
 
 "use client";
 

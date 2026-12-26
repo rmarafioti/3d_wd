@@ -7,34 +7,20 @@ import { createContext, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useWebsites } from "../_hooks/useWebsites";
 import { useNav } from "../_hooks/useNav";
-import { findAbility } from "../_lib/abilities";
+import { createLinks } from "../_lib/createLinks";
 
 export const SiteOwnerDataContext = createContext(null);
 
 export function SiteOwnerDataProvider({ children }) {
   const websites = useWebsites();
   const { refetch } = websites;
-  const { setCanCreateGallery, setStaffLink } = useNav();
+  const { setSiteOwnerLinks } = useNav();
   const pathname = usePathname();
   // The first page fetches through useWebsites itself; only a later arrival on /dashboard refetches.
   const arrived = useRef(false);
-  const canCreateGallery = Boolean(
-    websites.data?.some((website) => findAbility(website, "galleries")),
-  );
-  const staffWebsites =
-    websites.data?.filter((website) => findAbility(website, "staffProfiles")) ??
-    [];
-  let staffLink = null;
-  if (staffWebsites.length > 0) {
-    staffLink = staffWebsites.some(
-      (website) => website.staffProfiles.length === 0,
-    )
-      ? "enabled"
-      : "disabled";
-  }
 
   // The layout stays mounted across /dashboard pages, so returning to /dashboard fetches again: a
-  // post, gallery or staff profile changed or deleted on its own page shows as it is, the list
+  // post, gallery, staff profile or FAQ changed or deleted on its own page shows as it is, the list
   // keeping its rows.
   useEffect(() => {
     if (!arrived.current) {
@@ -44,20 +30,13 @@ export function SiteOwnerDataProvider({ children }) {
     if (pathname === "/dashboard") refetch();
   }, [pathname, refetch]);
 
-  // The Navbar sits above the dashboards, so it learns through NavContext whether to show its
-  // "Create a Gallery" and "Create Staff Profiles" links.
+  // The Navbar sits above the dashboards, so it gets its Create links through NavContext.
+  const { data } = websites;
   useEffect(() => {
-    setCanCreateGallery(canCreateGallery);
-    setStaffLink(staffLink);
-  }, [canCreateGallery, setCanCreateGallery, staffLink, setStaffLink]);
+    setSiteOwnerLinks(createLinks(data ?? []));
+  }, [data, setSiteOwnerLinks]);
   // Leaving the dashboard (signing out) takes the links away with it.
-  useEffect(
-    () => () => {
-      setCanCreateGallery(false);
-      setStaffLink(null);
-    },
-    [setCanCreateGallery, setStaffLink],
-  );
+  useEffect(() => () => setSiteOwnerLinks([]), [setSiteOwnerLinks]);
 
   return (
     <SiteOwnerDataContext.Provider value={websites}>

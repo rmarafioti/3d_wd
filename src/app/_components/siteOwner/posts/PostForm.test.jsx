@@ -177,6 +177,14 @@ function renderEdit({ post = POST, onSubmit = vi.fn() } = {}) {
   return { user, onSubmit, onSuccess, onClose };
 }
 
+// Edit's Submit waits for a change: this makes one, for a test about what Submit does.
+async function changeHeader(user) {
+  await pickFromMenu(user, "header", "Edit");
+  const headerDialog = dialog("Edit header");
+  await user.type(within(headerDialog).getByLabelText("Header"), "!");
+  await user.click(button("Save", headerDialog));
+}
+
 // Walks Create's steps to the review view.
 async function walkSteps(
   user,
@@ -578,7 +586,8 @@ describe("PostForm publish date", () => {
     const { user } = renderEdit({ post: draft, onSubmit });
 
     expect(screen.getByLabelText("Date")).toHaveValue("2020-11-20");
-    await user.click(button("Submit"));
+    await changeHeader(user);
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0].publishAt).toBe(PAST);
@@ -598,7 +607,8 @@ describe("PostForm publish date", () => {
     const draft = { ...POST, status: "draft", publishAt: FUTURE };
     const { user } = renderEdit({ post: draft, onSubmit });
 
-    await user.click(button("Submit"));
+    await changeHeader(user);
+    await user.click(button("Submit Edits"));
 
     expect(
       await screen.findByText("Only a draft can have a go-live date."),
@@ -788,7 +798,7 @@ describe("PostForm web address", () => {
     const headerDialog = dialog("Edit header");
     await user.type(within(headerDialog).getByLabelText("Header"), " home");
     await user.click(button("Save", headerDialog));
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     expect(toolbarRows()[3]).toBe("Web address: a-walk *This can't be edited.");
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
@@ -853,6 +863,15 @@ describe("PostForm (edit)", () => {
     ).toHaveAttribute("src", IMAGE.src);
   });
 
+  it("keeps Submit Edits disabled until something changes", async () => {
+    const { user } = renderEdit();
+    expect(button("Submit Edits")).toBeDisabled();
+
+    await changeHeader(user);
+
+    expect(button("Submit Edits")).toBeEnabled();
+  });
+
   it("closes without asking before anything changes, and asks once something has", async () => {
     const { user, onClose } = renderEdit();
     await user.click(button("Close"));
@@ -881,7 +900,7 @@ describe("PostForm (edit)", () => {
     await user.type(paragraph, "We went for a **walk**.");
     await user.click(button("Insert", dialog("Edit paragraph")));
 
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toEqual({
@@ -910,7 +929,7 @@ describe("PostForm (edit)", () => {
     const { user } = renderEdit({ onSubmit });
 
     await pickFromMenu(user, "image 1", "Delete");
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0].body).toEqual([
@@ -928,7 +947,8 @@ describe("PostForm (edit)", () => {
     });
     const { user, onSuccess } = renderEdit({ onSubmit });
 
-    await user.click(button("Submit"));
+    await changeHeader(user);
+    await user.click(button("Submit Edits"));
 
     expect(
       await screen.findByText("Please fix the highlighted fields."),
@@ -949,7 +969,8 @@ describe("PostForm (edit)", () => {
       fields: { body: "Add at least one paragraph." },
     });
     const { user } = renderEdit({ onSubmit });
-    await user.click(button("Submit"));
+    await changeHeader(user);
+    await user.click(button("Submit Edits"));
     await screen.findByText("Add at least one paragraph.");
 
     await addParagraph(user, "More.");
@@ -967,7 +988,8 @@ describe("PostForm (edit)", () => {
       },
     });
     const { user } = renderEdit({ onSubmit });
-    await user.click(button("Submit"));
+    await changeHeader(user);
+    await user.click(button("Submit Edits"));
     await screen.findByText("Alt text must be 200 characters or fewer.");
 
     await user.click(button("Actions for image 1"));
@@ -1075,7 +1097,7 @@ describe("PostForm image uploads", () => {
     const { user } = renderEdit({ onSubmit });
     await addImage(user, loads, "Ball");
 
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(calls[0].body).toEqual({ websiteId: "w1", kind: "post" });
@@ -1099,7 +1121,8 @@ describe("PostForm image uploads", () => {
     const onSubmit = vi.fn().mockResolvedValue(POST);
     const { user } = renderEdit({ onSubmit });
 
-    await user.click(button("Submit"));
+    await changeHeader(user);
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(calls).toHaveLength(0);

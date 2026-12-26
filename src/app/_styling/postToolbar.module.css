@@ -10,6 +10,12 @@
   width: 280px;
 }
 
+/* A section builder's list and its Status (Create Staff Profiles, Create FAQs): the dialog's full
+   width, unlike the toolbar's column beside a preview. */
+.sectionList {
+  width: 100%;
+}
+
 .rows {
   width: 100%;
   margin-bottom: 1rem;
@@ -77,8 +83,15 @@
   padding: 0rem 1rem;
 }
 
-.footer > button {
+.footer > button,
+.addItem > button {
   width: 100%;
+}
+
+/* A section builder's add button, with its note once the list is full: the same gap under it as
+   between Status and Submit. */
+.addItem {
+  margin-bottom: 1rem;
 }
 
 /* A row with a pill: its words, then the pill at the right against the ⋮ cell, on one line while

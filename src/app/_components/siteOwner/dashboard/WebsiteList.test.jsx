@@ -43,6 +43,7 @@ const WEBSITE = {
     },
   ],
   staffProfiles: [],
+  faqs: [],
   galleries: [
     {
       id: "g1",

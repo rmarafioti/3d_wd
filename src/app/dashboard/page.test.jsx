@@ -1,6 +1,6 @@
 // Tests for the site owner dashboard's wiring: the ?create= forms, the post, gallery and staff rows'
-// ⋮ menus, the Galleries and Staff Profiles sections by ability, the staff's order, and the required
-// request dialogs.
+// ⋮ menus, the Galleries, Staff Profiles and FAQs sections by ability, the staff's and FAQs' order,
+// and the required request dialogs.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -59,6 +59,7 @@ const WEBSITE = {
   abilities: [POSTS_ABILITY, GALLERIES_ABILITY],
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [],
 };
 const GALLERY = {
@@ -914,6 +915,261 @@ describe("Dashboard page", () => {
           body: { requestNote: "A Team page." },
         }),
       );
+    });
+  });
+
+  describe("FAQs", () => {
+    const FAQS_ABILITY = {
+      ...POSTS_ABILITY,
+      id: "ab4",
+      kind: "faqs",
+      status: "added",
+      placement: "requested",
+    };
+    const UNPLACED = {
+      ...FAQS_ABILITY,
+      placement: null,
+      requestNote: null,
+      requestedAt: null,
+    };
+    const faq = (id, question) => ({
+      id,
+      question,
+      status: "published",
+      publishedAt: "2026-12-01T00:00:00.000Z",
+      createdAt: "2026-12-01T00:00:00.000Z",
+    });
+    const HOURS = faq("f1", "When are you open?");
+    const PRICES = faq("f2", "What does it cost?");
+    const withFaqs = (faqs, ability = FAQS_ABILITY) => ({
+      ...WEBSITE,
+      abilities: [POSTS_ABILITY, ability],
+      faqs,
+    });
+    const websites = (...answers) => ({
+      "GET /api/siteOwner/websites": answers.map((website) => ({
+        body: { data: [website] },
+      })),
+    });
+    const questions = () =>
+      screen.getAllByRole("link").map((link) => link.textContent);
+
+    async function pick(user, question, item) {
+      await user.click(
+        await screen.findByRole("button", { name: `Actions for ${question}` }),
+      );
+      await user.click(screen.getByRole("button", { name: item }));
+    }
+
+    it("hides the FAQs section until the website has the ability", async () => {
+      mockFetch(websites(WEBSITE));
+      renderPage();
+
+      await screen.findByRole("heading", { name: "Posts" });
+      expect(
+        screen.queryByRole("heading", { name: "FAQs" }),
+      ).not.toBeInTheDocument();
+    });
+
+    // Create FAQs from ?create=faqs, filled in up to Submit.
+    async function createSection(request) {
+      const { calls } = mockFetch({
+        ...websites(withFaqs([], UNPLACED), withFaqs([HOURS], UNPLACED)),
+        "POST /api/siteOwner/faqs/batch": {
+          status: 201,
+          body: { data: [HOURS] },
+        },
+        "POST /api/siteOwner/abilities/ab4/request": request,
+      });
+      search = "create=faqs";
+      const user = userEvent.setup();
+      renderPage();
+      expect(
+        await screen.findByText("No FAQs yet. Use Create FAQs to add them."),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Add an FAQ" }),
+      ).not.toBeInTheDocument();
+      await user.type(
+        screen.getByLabelText("Where on your website"),
+        "The contact page.",
+      );
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.type(screen.getByLabelText("Question"), HOURS.question);
+      await user.type(screen.getByLabelText("Answer"), "Every day.");
+      await user.click(screen.getByRole("button", { name: "Insert" }));
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+      return { user, calls };
+    }
+
+    it("creates the section from ?create=faqs: its FAQs, then where they go", async () => {
+      const { calls } = await createSection({ body: { data: FAQS_ABILITY } });
+
+      await waitFor(() => expect(questions()).toEqual([HOURS.question]));
+      expect(
+        calls
+          .filter((call) => call.method === "POST")
+          .map(({ path, body }) => ({ path, body })),
+      ).toEqual([
+        {
+          path: "/api/siteOwner/faqs/batch",
+          body: {
+            websiteId: "w1",
+            status: "published",
+            faqs: [{ question: HOURS.question, answer: "Every day." }],
+          },
+        },
+        {
+          path: "/api/siteOwner/abilities/ab4/request",
+          body: { requestNote: "The contact page." },
+        },
+      ]);
+    });
+
+    it("asks again, with the message and why, when the section saved but its message didn't send", async () => {
+      const { user, calls } = await createSection([
+        {
+          status: 500,
+          body: { error: { message: "Something went wrong." } },
+        },
+        { body: { data: FAQS_ABILITY } },
+      ]);
+
+      const dialog = await screen.findByRole("dialog", {
+        name: "Where should your FAQs go?",
+      });
+      expect(dialog).toHaveTextContent("Something went wrong.");
+      expect(
+        within(dialog).getByLabelText("Where on your website"),
+      ).toHaveValue("The contact page.");
+      await user.click(within(dialog).getByRole("button", { name: "Submit" }));
+
+      await waitFor(() =>
+        expect(
+          calls.filter((call) => call.path.endsWith("/request")),
+        ).toHaveLength(2),
+      );
+      expect(calls.filter((call) => call.path.endsWith("/batch"))).toHaveLength(
+        1,
+      );
+    });
+
+    it("adds one more FAQ to the website whose Add an FAQ was clicked", async () => {
+      const { calls } = mockFetch({
+        ...websites(withFaqs([HOURS]), withFaqs([HOURS, PRICES])),
+        "POST /api/siteOwner/faqs": { status: 201, body: { data: PRICES } },
+      });
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(
+        await screen.findByRole("button", { name: "Add an FAQ" }),
+      );
+
+      await user.type(screen.getByLabelText("Question"), PRICES.question);
+      await user.type(screen.getByLabelText("Answer"), "It depends.");
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+
+      await waitFor(() =>
+        expect(questions()).toEqual([HOURS.question, PRICES.question]),
+      );
+      expect(calls.find((call) => call.method === "POST").body).toEqual({
+        websiteId: "w1",
+        question: PRICES.question,
+        answer: "It depends.",
+        status: "published",
+      });
+    });
+
+    it("saves the whole new order when an FAQ moves up", async () => {
+      const { calls } = mockFetch({
+        ...websites(withFaqs([HOURS, PRICES]), withFaqs([PRICES, HOURS])),
+        "PATCH /api/siteOwner/faqs/order": { body: { data: [] } },
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      await pick(user, PRICES.question, `Move ${PRICES.question} up`);
+
+      await waitFor(() =>
+        expect(questions()).toEqual([PRICES.question, HOURS.question]),
+      );
+      expect(calls.find((call) => call.method === "PATCH").body).toEqual({
+        websiteId: "w1",
+        ids: ["f2", "f1"],
+      });
+    });
+
+    it("moves an FAQ to draft from its ⋮ menu, and the refetched row shows it", async () => {
+      const { calls } = mockFetch({
+        ...websites(
+          withFaqs([HOURS]),
+          withFaqs([{ ...HOURS, status: "draft" }]),
+        ),
+        "PATCH /api/siteOwner/faqs/f1/status": { body: { data: HOURS } },
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      await pick(user, HOURS.question, "Status to draft");
+
+      expect(await screen.findByText("draft")).toBeInTheDocument();
+      expect(calls.find((call) => call.method === "PATCH").body).toEqual({
+        status: "draft",
+      });
+    });
+
+    it("deletes an FAQ once confirmed, and the list refetches without it", async () => {
+      mockFetch({
+        ...websites(withFaqs([HOURS, PRICES]), withFaqs([PRICES])),
+        "DELETE /api/siteOwner/faqs/f1": { status: 204 },
+      });
+      const user = userEvent.setup();
+      renderPage();
+      await pick(user, HOURS.question, "Delete");
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveTextContent(
+        'Delete the FAQ "When are you open?"? It will be removed from your dashboard and your website.',
+      );
+
+      await user.click(
+        within(dialog).getByRole("button", { name: "Delete FAQ" }),
+      );
+
+      await waitFor(() => expect(questions()).toEqual([PRICES.question]));
+    });
+
+    it("says deleting the last FAQ deletes the FAQs section", async () => {
+      mockFetch(websites(withFaqs([HOURS])));
+      const user = userEvent.setup();
+      renderPage();
+
+      await pick(user, HOURS.question, "Delete");
+
+      expect(screen.getByRole("dialog")).toHaveTextContent(
+        'Delete the FAQ "When are you open?"? This is your last FAQ, so your FAQs section will be deleted.',
+      );
+    });
+
+    it("disables Add an FAQ at 25, and shows the backend's message", async () => {
+      const full = Array.from({ length: 25 }, (_, n) => faq(`f${n}`, `Q${n}`));
+      mockFetch(websites(withFaqs(full)));
+      renderPage();
+
+      expect(
+        await screen.findByRole("button", { name: "Add an FAQ" }),
+      ).toBeDisabled();
+      expect(
+        screen.getByText("A website can have at most 25 FAQs."),
+      ).toBeInTheDocument();
+    });
+
+    it("opens nothing from ?create=faqs once the website has its section", async () => {
+      mockFetch(websites(withFaqs([HOURS])));
+      search = "create=faqs";
+      renderPage();
+
+      await screen.findByRole("link", { name: HOURS.question });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 });

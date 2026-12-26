@@ -1,82 +1,55 @@
-// GalleryTable (site owner): one website's galleries on /dashboard, each with its code, status pill,
-// placement pill and ⋮ menu.
-
-import Link from "next/link";
+// GalleryTable (site owner): one website's galleries on /dashboard, each with its code and its
+// placement pill.
 
 import Pill from "../../controls/Pill";
-import RowActionsMenu from "./RowActionsMenu";
+import ContentTable, {
+  LIVE_ON_COLUMN,
+  STATUS_COLUMN,
+  nameColumn,
+} from "./ContentTable";
 import { placementTone } from "../../../_lib/abilities";
-import { liveOnDate } from "../../../_lib/publishAt";
-import { statusTone } from "../../../_lib/pillTones";
 
 import styles from "../../../_styling/postTable.module.css";
 
-export default function GalleryTable({ galleries, onStatusChange, onDelete }) {
-  if (galleries.length === 0) return <p>No galleries yet.</p>;
+const GALLERY = { path: "/dashboard/gallery", nameKey: "galleryName" };
 
+// No Created column, so the table keeps the post table's width on a phone.
+const COLUMNS = [
+  nameColumn("Gallery Name", GALLERY),
+  // The slug, so the site owner can say which gallery goes where; the word is never shown.
+  {
+    header: "Gallery Code",
+    className: styles.slugColumn,
+    wraps: true,
+    render: (gallery) => gallery.slug,
+  },
+  STATUS_COLUMN,
+  LIVE_ON_COLUMN,
+  // Once its request form was sent, as on the gallery page: requested until the admin sets it
+  // live. Empty before then.
+  {
+    header: "Placement",
+    className: styles.placementColumn,
+    render: (gallery) =>
+      gallery.requestedAt &&
+      gallery.placement && (
+        <Pill
+          label={gallery.placement}
+          tone={placementTone(gallery.placement)}
+        />
+      ),
+  },
+];
+
+export default function GalleryTable({ galleries, onStatusChange, onDelete }) {
   return (
-    <table className={`${styles.table} ${styles.stackedTable}`}>
-      {/* No Created column, so the table keeps the post table's width on a phone. */}
-      <thead>
-        <tr>
-          <th scope="col">Gallery Name</th>
-          {/* The slug, so the site owner can say which gallery goes where; the word is never shown. */}
-          <th scope="col" className={styles.slugColumn}>
-            Gallery Code
-          </th>
-          <th scope="col" className={styles.statusColumn}>
-            Status
-          </th>
-          <th scope="col" className={styles.liveOnColumn}>
-            Live on
-          </th>
-          <th scope="col" className={styles.placementColumn}>
-            Placement
-          </th>
-          {/* Named for screen readers; the ⋮ buttons need no visible heading. */}
-          <th scope="col" className={styles.actionsColumn}>
-            <span className="visuallyHidden">Actions</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {galleries.map((gallery) => (
-          <tr key={gallery.id}>
-            <td data-label="Gallery Name" className={styles.wrapCell}>
-              <Link href={`/dashboard/gallery/${gallery.id}`}>
-                {gallery.galleryName}
-              </Link>
-            </td>
-            <td data-label="Gallery Code" className={styles.wrapCell}>
-              {gallery.slug}
-            </td>
-            <td data-label="Status">
-              <Pill label={gallery.status} tone={statusTone(gallery.status)} />
-            </td>
-            <td data-label="Live on">{liveOnDate(gallery)}</td>
-            {/* Once its request form was sent, as on the gallery page: requested until the admin
-                sets it live. Empty before then. */}
-            <td data-label="Placement">
-              {gallery.requestedAt && gallery.placement && (
-                <Pill
-                  label={gallery.placement}
-                  tone={placementTone(gallery.placement)}
-                />
-              )}
-            </td>
-            {/* Positioned, so the menu's list opens from this cell's edges. */}
-            <td className={styles.actionsCell}>
-              <RowActionsMenu
-                path={`/dashboard/gallery/${gallery.id}`}
-                name={gallery.galleryName}
-                status={gallery.status}
-                onStatusChange={(status) => onStatusChange(gallery, status)}
-                onDelete={() => onDelete(gallery)}
-              />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ContentTable
+      {...GALLERY}
+      items={galleries}
+      columns={COLUMNS}
+      emptyText="No galleries yet."
+      onStatusChange={onStatusChange}
+      onDelete={onDelete}
+    />
   );
 }

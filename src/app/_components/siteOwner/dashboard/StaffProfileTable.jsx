@@ -1,73 +1,34 @@
-// StaffProfileTable (site owner): one website's staff on /dashboard, in the site owner's order, each
-// member with its status pill and ⋮ menu, which also moves it up or down.
+// StaffProfileTable (site owner): one website's staff on /dashboard, in the site owner's order.
 
-import Link from "next/link";
+import ContentTable, {
+  LIVE_ON_COLUMN,
+  STATUS_COLUMN,
+  nameColumn,
+} from "./ContentTable";
 
-import Pill from "../../controls/Pill";
-import RowActionsMenu from "./RowActionsMenu";
-import { liveOnDate } from "../../../_lib/publishAt";
-import { statusTone } from "../../../_lib/pillTones";
+const STAFF_PROFILE = { path: "/dashboard/staffProfile", nameKey: "name" };
 
-import styles from "../../../_styling/postTable.module.css";
+const COLUMNS = [
+  nameColumn("Name", STAFF_PROFILE),
+  STATUS_COLUMN,
+  LIVE_ON_COLUMN,
+];
 
-// onMove(profile, offset): offset -1 (up) or 1 (down); the dashboard saves the whole new order.
 export default function StaffProfileTable({
   staffProfiles,
   onStatusChange,
   onDelete,
   onMove,
 }) {
-  if (staffProfiles.length === 0)
-    return <p>No staff yet. Use Create Staff Profiles to add your staff.</p>;
-
   return (
-    <table className={`${styles.table} ${styles.stackedTable}`}>
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col" className={styles.statusColumn}>
-            Status
-          </th>
-          <th scope="col" className={styles.liveOnColumn}>
-            Live on
-          </th>
-          {/* Named for screen readers; the ⋮ buttons need no visible heading. */}
-          <th scope="col" className={styles.actionsColumn}>
-            <span className="visuallyHidden">Actions</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {staffProfiles.map((profile, index) => (
-          <tr key={profile.id}>
-            <td data-label="Name" className={styles.wrapCell}>
-              <Link href={`/dashboard/staffProfile/${profile.id}`}>
-                {profile.name}
-              </Link>
-            </td>
-            <td data-label="Status">
-              <Pill label={profile.status} tone={statusTone(profile.status)} />
-            </td>
-            <td data-label="Live on">{liveOnDate(profile)}</td>
-            {/* Positioned, so the menu's list opens from this cell's edges. */}
-            <td className={styles.actionsCell}>
-              <RowActionsMenu
-                path={`/dashboard/staffProfile/${profile.id}`}
-                name={profile.name}
-                status={profile.status}
-                onStatusChange={(status) => onStatusChange(profile, status)}
-                onDelete={() => onDelete(profile)}
-                onMoveUp={index > 0 ? () => onMove(profile, -1) : undefined}
-                onMoveDown={
-                  index < staffProfiles.length - 1
-                    ? () => onMove(profile, 1)
-                    : undefined
-                }
-              />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ContentTable
+      {...STAFF_PROFILE}
+      items={staffProfiles}
+      columns={COLUMNS}
+      emptyText="No staff yet. Use Create Staff Profiles to add your staff."
+      onStatusChange={onStatusChange}
+      onDelete={onDelete}
+      onMove={onMove}
+    />
   );
 }

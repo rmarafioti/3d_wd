@@ -128,6 +128,13 @@
   --buttonHoverText: white;
 }
 
+/* The trash icon before Delete, on its line. */
+.deleteIcon {
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  font-size: 1.25rem;
+}
+
 /* A mailbox row: its checkbox, the item taking the row, and the admin's update's ⋮, each beside the
    item rather than inside it, so ticking or opening the menu never opens the update. Top-aligned,
    so the checkbox and the ⋮ stay level with the item's row when an update opens below it. */
