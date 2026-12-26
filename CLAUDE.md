@@ -337,7 +337,7 @@ root
 │       │   └── siteOwner/        *site owner only: abilities/, dashboard/, posts/, galleries/, staffProfiles/, faqs/, contentForm/ (shared by the post, gallery, staff profile and FAQ forms)
 │       ├── _context/             *AuthContext, AdminDataContext, SiteOwnerDataContext, NavContext
 │       ├── _hooks/               *every hook (Patterns → Data fetching)
-│       ├── _images/              *the landing page's own photos, resized for the web before they are added, and Rich's countdown drawings (countdown/)
+│       ├── _images/              *the landing page's own photos, resized for the web before they are added, and Rich's drawings: the navbar's glasses (3d-glasses.svg) and the countdown's (countdown/)
 │       ├── _layout/              *Navbar, Footer, and the client DashboardLayout / AdminLayout the route layouts render
 │       ├── _lib/
 │       │   ├── apiFetch.js       *the only place our API is fetched
@@ -369,7 +369,7 @@ root
 
 \*underscore all folders that are excluded from routing. Every tested file has its `*.test.js(x)` next to it (see Unit Tests).
 
-## Current progress (as of 2026-12-25)
+## Current progress (as of 2026-12-26)
 
 - **Now:**
   - **Live since 2026-10-28:** the frontend at `https://3dwebdev.com` (Vercel Pro) and the API at `https://api.3dwebdev.com` (Render). Stevie The Dog is the first client website. Features 1 to 20, issue #71 (placement apart from status) and the landing page's contact form (issue #101) are live, with the public pages' cinema look; the latest release `release-2026-12-15`. Staff Profiles is live on Legacy Tattoo Chicago, whose `/artists/<slug>` pages show each member's portfolio, and every stored crop has been made once in production (backend `npm run crops:create`).
@@ -396,18 +396,18 @@ root
   - FAQs is a first pass for Rich to see in the browser: the one-dialog form, the wording (the info text, the Status help, Delete's question in quotes), no Live on column, and the limit's message above the table.
   - The Bulleted list button (its place between Italic and Link, pressing again to remove the bullets, Return starting the next one, and ending the list on an empty one) and the bullets' look are a first pass for Rich to see in the browser.
   - The Audit Events page and the Navbar's "Audit Events" link keep the base styling for now, for Rich to adjust later.
-  - The fonts (Syne for headings and the logo, Barlow Semi Condensed for copy) are a first pass across the whole app, dashboards and dialogs included, for Rich to see in the browser.
+  - The fonts (Syne for headings, Barlow Semi Condensed for copy) are a first pass across the whole app, dashboards and dialogs included, for Rich to see in the browser.
   - Landing page: every section of the master doc's Pitch tab is on `/`, with the editor's copy. Rich's photo is in About; the client sites' photos and the How I Work loop diagram wait for Rich. Its dark, cinematic look (`docs/flows.md` → Landing page look) is Rich's, set with him in the browser, and the sign-in page shares it; the dashboards now share its dark page, text, navbar and footer (`cinemaShell`), their own parts still in the light look until Rich takes them on, a piece at a time. The sign-in dialog ("Signing in…" and the login error) takes the browser's own dark dialog for now, for Rich to see. The cost chart, its motion and the hourly worth picker, with its $10,000 scale, are for Rich to usability test and give notes on. Upkeep joins the chart once there are figures for it. For Rich to decide: the form's "Submit" label. The favicon, link preview and search engine basics are in (issue #126: Chicago in the title, description and copy, robots.txt, the sitemap, structured data, `noindex` off production and on sign-in and the dashboards); Rich's part is outside the repo: Search Console (a DNS TXT record at Namecheap, then submit the sitemap), the Google Business Profile and the client sites' footer links. A page per client project waits for the client photos. The page's copy now differs from the Pitch tab in places (issue #124), for Rich to carry back.
   - The hero's film countdown (`FilmCountdown`) is set with Rich in the browser; its timing, colours, dust and focus drift are variables at the top of `filmCountdown.module.css` and on the landing page's article. With it, a local production build scores 99 for performance on Lighthouse's simulated phone (largest text at 2.0 to 2.1s), so it costs the page nothing.
   - Mobile performance: the production build scores 100 for accessibility, best practices and SEO, and 100 for performance on desktop, but 82 to 96 on Lighthouse's simulated phone, its largest text drawn at about 2.8 to 3.0s (good is 2.5s or less). Revisit once the landing page's photos are in: compare `main`, staging and real visitors' numbers (Vercel Speed Insights or PageSpeed Insights).
 
 The last five merged pieces of work, newest first (how they are kept: Workflow Checklist → Step rhythm).
 
+- **2026-12-26** `feat/glasses-logo` (no issue, frontend only): the navbar's "3D | WD" is now Rich's drawing of 3D glasses, in one near-white with see-through lenses around the 3 and the D, so the film theme and the business's name meet on every page; it is smaller on phones, to keep clear of Sign in.
 - **2026-12-25** `feat/faqs` (issue #147, with backend issue #159): FAQs, the fourth ability, and one flow for the two abilities that fill one section, Create FAQs and Create Staff Profiles: where it goes is asked first, items can be edited, moved and deleted before Submit, and Submit saves them all, then sends the message. The hooks, tables, Navbar links and ability checks that posts, galleries and staff had each copied are now shared; every Edit form's button reads "Submit Edits" and waits for a change. A greyed Create link opens a note saying why, the phone menu is solid with larger tap areas and a Sign Out icon, and the mailbox's Delete has a trash icon.
 - **2026-12-25** `feat/paragraph-bullets` (issue #145, with backend issue #158): lines starting `- ` show as a bulleted list on the post page, in the preview, and in updates and thread messages, and the editor has a Bulleted list button.
 - **2026-12-19** `fix/landmark-and-section-motion` (no issue, frontend only): every page sits in a `<main>` landmark (the root layout), so Lighthouse's accessibility is 100 again, and the landing page's sections no longer move as they are scrolled to (`RevealSection` removed); only the hero's countdown and the page fade move.
 - **2026-12-19** `feat/movie-countdown` (no issue, frontend only): the hero opens with a film countdown leader counting 3, D, W, D on a widescreen film screen, built from Rich's drawn rings and dust, then the hero copy fades in; it plays when a visitor opens the site, not on a refresh, Back or a return from the sign-in page, never with reduced motion, and a key skips it. The landing page's sections now move up into place without fading.
-- **2026-12-18** `docs/doc-sync-2026-12` (backend reminder rmarafioti/3d_wd_backend#140): the Documentation Sync's fixes: the ownership rule says only the account comes from the session, and three pointers to backend docs name the right headings (the emails, the shared session cookie, pagination as a breaking change). Docs only.
 
 ## Features
 

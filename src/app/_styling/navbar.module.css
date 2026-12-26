@@ -7,14 +7,17 @@
   padding: 0rem;
 }
 
-/* The logo, without the link underline; it is still a link, named "3D Web Dev home". */
+/* The logo's link, only as tall as the glasses, so they centre in the row; it never shrinks to
+   make room for the buttons. */
 .homeLink {
-  font-family: var(--logoFont);
-  font-weight: 700;
-  text-decoration: none;
-  word-spacing: var(--logoWordSpacing);
-  /* One line on the narrowest phone, beside the full-width Sign in. */
-  white-space: nowrap;
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* A little shorter than the Sign in button, so the logo never sets the row's height. */
+.logoGlasses {
+  width: 8rem;
+  height: auto;
 }
 
 .topRow {
@@ -270,5 +273,13 @@
   /* The menu's last item (Sign out, signed in), taller than the rest, its words centred in it. */
   .links.menuOpen li:last-child .navLink {
     padding: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 667px) {
+  /* Smaller on a phone, and on the narrowest only what the row has left: 12rem is Sign in, the
+     hamburger, the row's padding and a gap. */
+  .logoGlasses {
+    width: min(6rem, 100vw - 12rem);
   }
 }
