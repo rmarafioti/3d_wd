@@ -9,22 +9,8 @@
   background-color: transparent;
 }
 
-/* Fixed to the screen, outside the aside's scrolling list, at the place AbilityInfo measures; above
-   the aside (z-index 10). Normal weight, size and wrapping, though it sits inside the ability name
-   (bold, smaller and never wrapped), so the explanation reads as a plain note. It never takes the pointer: over the "i",
-   it would close the box on hover and reopen it, a flicker. */
-.info {
-  position: fixed;
-  z-index: 20;
-  padding: 1rem;
-  /* The aside's light panel, whatever the page's theme, so its text stays dark on the dark page
-     too. */
-  color: var(--darkText);
-  background-color: var(--panelFill);
-  border: 1px solid var(--lineColour);
-  font-family: var(--copyFont);
-  font-weight: normal;
-  font-size: 1rem;
-  white-space: normal;
-  pointer-events: none;
+/* The box's heading, on a line of its own over what the ability does. */
+.infoHeading {
+  display: block;
+  margin-bottom: 0.2rem;
 }

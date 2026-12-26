@@ -26,6 +26,7 @@ const WEBSITE = {
   abilities: [],
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [],
 };
 
@@ -216,8 +217,9 @@ describe("Recently Deleted page", () => {
     ["post", "p1", 2],
     ["gallery", "g1", 2],
     ["staffProfile", "s1", 2],
+    ["faq", "f1", 2],
   ])(
-    "after restoring a %s, fetches the websites again only for a post, gallery or staff profile",
+    "after restoring a %s, fetches the websites again only for a website's content",
     async (type, id, websiteFetchCount) => {
       const { calls } = mockFetch({
         [WEBSITES]: { body: { data: [WEBSITE] } },
@@ -334,7 +336,7 @@ describe("Recently Deleted page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Deleted posts, galleries, staff profiles and messages can be restored for 30 days.",
+        "Deleted posts, galleries, staff profiles, FAQs and messages can be restored for 30 days.",
       ),
     ).toBeInTheDocument();
   });

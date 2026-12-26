@@ -2,25 +2,42 @@
 // abilities: pill words and tones, the pending request form and the request dialog's copy.
 
 // The API lists only the abilities a website has, so the frontend keeps every kind, and a kind the
-// website doesn't have can offer "+ Add". info is what the Abilities aside's "i" says it does.
+// website doesn't have can offer "+ Add". Each kind is also the name of its list on a website
+// (website.posts). noun: what its items are called in a sentence. placedOnce: all of its items go
+// in one place on the website, so the request form and the placement are the ability's; without it,
+// each item (a gallery) has its own. info is what the Abilities aside's "i" says it does.
 export const ABILITY_KINDS = [
   {
     kind: "posts",
     label: "Posts",
+    noun: "posts",
+    placedOnce: true,
     removable: false,
-    info: "Write posts with text and photos, add bold, italics and links, and preview each post before it goes up. Publish it to your website or keep it as a draft. Tell us once where your posts should go, and we'll reply promptly by email with a mockup to approve.",
+    info: "Write posts with text and photos, add bold, italics, links and bulleted lists, and preview each post before it goes up. Publish it to your website or keep it as a draft. Tell us once where your posts should go, and we'll reply promptly by email with a mockup to approve.",
   },
   {
     kind: "galleries",
     label: "Photo Galleries",
+    noun: "galleries",
+    placedOnce: false,
     removable: true,
     info: "Create photo galleries of up to 30 photos each, with an optional square thumbnail and mobile crop for every photo. Give each gallery a title and copy, then tell us where on your website it should go. We'll reply promptly by email with a mockup to approve.",
   },
   {
     kind: "staffProfiles",
     label: "Staff Profiles",
+    noun: "staff profiles",
+    placedOnce: true,
     removable: true,
     info: "Add a profile for each member of your staff, with a photo, bio, contact email, links and a portfolio of up to 20 photos, in the order you choose. Tell us once where your staff should go, and we'll reply promptly by email with a mockup to approve.",
+  },
+  {
+    kind: "faqs",
+    label: "FAQs",
+    noun: "FAQs",
+    placedOnce: true,
+    removable: true,
+    info: "Answer the questions your customers ask most, up to 25, with bold, italics, links and bulleted lists, in the order you choose. Publish each one or keep it as a draft. Tell us once where your FAQs should go, and we'll reply promptly by email with a mockup to approve.",
   },
 ];
 
@@ -52,8 +69,9 @@ export function findAbility(website, kind) {
   return website.abilities.find((ability) => ability.kind === kind);
 }
 
-export function abilityLabel(kind) {
-  return ABILITY_KINDS.find((entry) => entry.kind === kind).label;
+// The catalog's entry for a kind.
+export function abilityEntry(kind) {
+  return ABILITY_KINDS.find((entry) => entry.kind === kind);
 }
 
 // The word on an ability's pill (docs/api.md → Notes, Abilities): its status, "added" or "live"
@@ -70,30 +88,27 @@ export function abilityPillLabel(ability, { prompts = false } = {}) {
   return ability.status;
 }
 
-// Posts wait for their request form once the website has a post and the form was never sent
-// (placement null). Once sent, the placement stays, whatever happens to the posts: deleting every
-// post never asks again, and the site owner changes it only through Edit placement. Posts
-// backfilled live without a form (placement live) wait for nothing. Staff Profiles work the same,
-// once the website has a staff profile.
-function abilityPending(website, kind, items) {
+// An ability placed once (posts, staff profiles, FAQs) waits for its request form once the website has
+// one of its items and the form was never sent (placement null). Once sent, the placement stays,
+// whatever happens to the items: deleting every post never asks again, and the site owner changes
+// it only through Edit placement. Posts backfilled live without a form (placement live) wait for
+// nothing.
+function abilityPending(website, kind) {
   const ability = findAbility(website, kind);
-  if (!ability || items.length === 0) return false;
+  if (!ability || website[kind].length === 0) return false;
   return ability.placement === null;
 }
 
-// The first request form still waiting to be sent: a website's posts or staff profiles
-// (abilityPending), or a gallery whose own form hasn't been sent (each gallery says where it
-// goes). The dashboard shows the required request dialog for it, so it comes back after a reload
-// until it is sent. Returns { website, ability } for posts or staff profiles, { website, gallery }
-// for a gallery, or null.
+// The first request form still waiting to be sent: an ability placed once (abilityPending), or a
+// gallery whose own form hasn't been sent (each gallery says where it goes). The dashboard shows
+// the required request dialog for it, so it comes back after a reload until it is sent. Returns
+// { website, ability }, { website, gallery } for a gallery, or null.
 export function pendingRequest(websites) {
   for (const website of websites ?? []) {
-    if (abilityPending(website, "posts", website.posts)) {
-      return { website, ability: findAbility(website, "posts") };
-    }
-    if (abilityPending(website, "staffProfiles", website.staffProfiles)) {
-      return { website, ability: findAbility(website, "staffProfiles") };
-    }
+    const entry = ABILITY_KINDS.find(
+      ({ kind, placedOnce }) => placedOnce && abilityPending(website, kind),
+    );
+    if (entry) return { website, ability: findAbility(website, entry.kind) };
     const gallery = website.galleries.find(
       (summary) => summary.requestedAt === null,
     );
@@ -102,22 +117,13 @@ export function pendingRequest(websites) {
   return null;
 }
 
-// The request dialog's heading and message for content that goes in one place on a website
-// (noun: "posts", "staff profiles").
-function nounRequestCopy(website, noun) {
+// The heading and message of the request form of an ability placed once, shared by the first form
+// (the dashboard) and its edit (the Abilities aside), so both read the same.
+export function abilityRequestCopy(website, kind) {
   return {
-    heading: `Where should your ${noun} go?`,
+    heading: `Where should your ${abilityEntry(kind).noun} go?`,
     message: `Tell us where on ${website.websiteName} you'd like them to appear. We'll send you a mockup to approve before they go live.`,
   };
-}
-
-// The request copy for an ability's form (posts or staff profiles), shared by the first form (the
-// dashboard) and its edit (the Abilities aside), so both read the same.
-export function abilityRequestCopy(website, kind) {
-  return nounRequestCopy(
-    website,
-    kind === "staffProfiles" ? "staff profiles" : "posts",
-  );
 }
 
 // The same for one gallery, which has its own place on the website: the first form (the

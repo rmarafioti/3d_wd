@@ -110,7 +110,7 @@ For each file, against `CLAUDE.md` → Code Style and Anti-Patterns → New styl
   grep -rln 'style={{' src --include='*.js' --include='*.jsx' --exclude='*.test.jsx'   # inline styles
   ```
 
-  Inline styles are allowed only where `CLAUDE.md` lists them: `white-space: pre-line` in `FormattedText.jsx`, `dashboard/gallery/[id]/page.js`, `GalleryPreview.jsx`, `dashboard/staffProfile/[id]/page.js` and `StaffProfilePreview.jsx`, `CropPreview.jsx`'s computed box and image, `AbilityInfo.jsx`'s measured box position, and `CostChart.jsx`'s `--share`, computed from the hourly worth picked. Any other hit is a finding.
+  Inline styles are allowed only where `CLAUDE.md` lists them: `white-space: pre-line` in `FormattedText.jsx`, `dashboard/gallery/[id]/page.js`, `GalleryPreview.jsx`, `dashboard/staffProfile/[id]/page.js` and `StaffProfilePreview.jsx`, `CropPreview.jsx`'s computed box and image, `InfoButton.jsx`'s measured box position, and `CostChart.jsx`'s `--share`, computed from the hourly worth picked. Any other hit is a finding.
 
 Finding: a file that breaks a written rule, or two files doing the same thing two ways where no rule decides it (a **decision**: the rule gets written first).
 
@@ -159,7 +159,7 @@ Every comment in a reviewed file, against the code next to it, and each JS / JSX
 
 - **Architecture tree:** every path in `CLAUDE.md` → Project Architecture exists (`git ls-files`), with a true description. The tree lists folders and the files a rule is attached to, not every component or hook.
 - **Hooks:** each hook's header comment says truly what it fetches and which mutations it exposes, and the shared hook rules in `CLAUDE.md` → Patterns and Preferences are true of `src/app/_hooks/`.
-- **Flows:** the components, hooks and requests `docs/flows.md` names for each flow are the ones the code uses, and its user-facing strings appear word for word in the code. Check the messages in `src/app/_lib/validation.js`, `postFields.js`, `galleryFields.js` and `staffProfileFields.js`, and each message the UI hard-codes (the timeout, the upload failure, the empty states), against `docs/flows.md` and `docs/api.md`.
+- **Flows:** the components, hooks and requests `docs/flows.md` names for each flow are the ones the code uses, and its user-facing strings appear word for word in the code. Check the messages in `src/app/_lib/validation.js`, `postFields.js`, `galleryFields.js`, `staffProfileFields.js` and `faqFields.js`, and each message the UI hard-codes (the timeout, the upload failure, the empty states), against `docs/flows.md` and `docs/api.md`.
 - **Scripts:** each script in `package.json` is named in `README.md`, `CLAUDE.md` or `docs/`.
 - **Env:** `.env.example`, the env table in `README.md` and `docs/deploy.md` §3 name the same variables.
 - **Progress:** `CLAUDE.md` → Current progress (Now, Next, Pending notes) is true of `main`, and lists no more than five entries (older ones are in `docs/history.md`, which isn't reviewed line by line).
@@ -195,7 +195,7 @@ One check per rule from `CLAUDE.md` (Role Ownership Check Rule, Anti-Patterns, P
 - Every data hook returns `{ data, loading, error }` plus its mutations; list hooks expose `refetch()`.
 - Paragraph markup is read only through `_lib/postFormatting.js`.
 - Dependencies: `package.json` adds no UI library beyond `react-icons` and `react-easy-crop`.
-- Destructive actions (Delete Post, Delete Gallery, Delete Staff Profile, cancelling a form with something to lose) go through `ConfirmDialog`; status switches don't, and `Toggle` never flips before the request succeeds.
+- Destructive actions (Delete Post, Delete Gallery, Delete Staff Profile, Delete FAQ, cancelling a form with something to lose) go through `ConfirmDialog`; status switches don't, and `Toggle` never flips before the request succeeds.
 
 Finding: each break, as a **bug**.
 
@@ -248,7 +248,7 @@ Findings are a list, most important first. A finding's type is **bug** (behaviou
 3. **Risky files** (`diff` mode): when the branch changes any of the files below, list each change to walk through with Rich, whatever the findings. The walkthrough is the last step before commit, once every cross-repo handoff is built and tested through the real frontend, so it covers the final code (items Rich already ok'd stand unless they change again). It happens in the session, one item at a time: the changed code; what it did before and does now, in plain words; what goes wrong if it's wrong; and which test covers it, or that none does. Rich's "ok" on each item is the sign-off, and nothing is committed until every item has one. The list is fixed:
    - **Auth and session handling:** `src/proxy.js`, `src/app/_lib/contentSecurityPolicy.js`, `src/app/_lib/apiFetch.js`, `src/app/_components/auth/`, `src/app/_context/AuthContext.jsx`, `src/app/_layout/DashboardLayout.jsx`, `src/app/_layout/AdminLayout.jsx`, and the `dashboard/` and `admin/` `layout.js`.
    - **API calls:** `src/app/_lib/apiFetch.js`, `src/app/_hooks/` and `src/app/_lib/uploadImages.js`.
-   - **Anything that renders client content:** `src/app/_lib/postFormatting.js`, `src/app/_components/formatting/`, and the post, gallery and staff profile pages and previews.
+   - **Anything that renders client content:** `src/app/_lib/postFormatting.js`, `src/app/_components/formatting/`, and the post, gallery, staff profile and FAQ pages and the forms' previews.
 4. **The tracker rows**, for `full`, `<sha>` and `diff` alike (a `diff` review's are held back and given to Rich after the merge, before `/clear`, so every outcome is final), as two tab-separated code blocks for the Code Sweep Tracker sheet's two tabs. **Sweeps** (Repo, Date, Reviewed, Results), one row per review:
 
 ```

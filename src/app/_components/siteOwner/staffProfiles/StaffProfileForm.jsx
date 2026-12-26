@@ -57,8 +57,8 @@ export default function StaffProfileForm({
     initialValues?.publishDate ?? "",
   );
   const [publishDateTouched, setPublishDateTouched] = useState(false);
-  // Whether anything changed since the form opened, so Edit only asks before closing once there is
-  // something to lose.
+  // Whether anything changed since the form opened, so Edit only asks before closing, and only
+  // submits, once there is something to lose or save.
   const [changed, setChanged] = useState(false);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -189,10 +189,10 @@ export default function StaffProfileForm({
         )}
         <button
           type="button"
-          disabled={!isValid || submitting}
+          disabled={!isValid || submitting || (!isCreate && !changed)}
           onClick={handleSubmit}
         >
-          Submit
+          {isCreate ? "Submit" : "Submit Edits"}
         </button>
         {serverError?.message && <p>{serverError.message}</p>}
       </StaffMemberEditor>

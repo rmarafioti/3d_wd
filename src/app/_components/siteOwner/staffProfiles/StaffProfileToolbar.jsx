@@ -4,11 +4,11 @@
 
 "use client";
 
-import { GoChevronDown, GoChevronUp } from "react-icons/go";
 import ToolbarRow from "../contentForm/ToolbarRow";
 import ImageListRows, { addPill } from "../contentForm/ImageListRows";
 import CropPreview from "../contentForm/CropPreview";
 import { serverErrorsFor } from "../contentForm/ImageField";
+import { moveMenuItems } from "../../../_lib/moveMenuItems";
 import { isBlank } from "../../../_lib/validation";
 import {
   MAX_LINKS,
@@ -46,28 +46,16 @@ export default function StaffProfileToolbar({
   if (fieldErrors.photo) photoErrors.unshift(fieldErrors.photo);
 
   function linkItems(link, index) {
-    const name = `link ${index + 1}`;
-    const items = [{ label: "Edit", onClick: () => onEditLink(link) }];
-    if (index > 0) {
-      items.push({
-        label: `Move ${name} up`,
-        title: "Move up",
-        Icon: GoChevronUp,
-        keepOpen: true,
-        onClick: () => onMoveLink(index, -1),
-      });
-    }
-    if (index < links.length - 1) {
-      items.push({
-        label: `Move ${name} down`,
-        title: "Move down",
-        Icon: GoChevronDown,
-        keepOpen: true,
-        onClick: () => onMoveLink(index, 1),
-      });
-    }
-    items.push({ label: "Delete", onClick: () => onDeleteLink(link) });
-    return items;
+    return [
+      { label: "Edit", onClick: () => onEditLink(link) },
+      ...moveMenuItems({
+        name: `link ${index + 1}`,
+        index,
+        count: links.length,
+        onMove: (offset) => onMoveLink(index, offset),
+      }),
+      { label: "Delete", onClick: () => onDeleteLink(link) },
+    ];
   }
 
   return (
@@ -184,7 +172,7 @@ export default function StaffProfileToolbar({
         onEditMobileShape={onEditMobileShape}
       />
 
-      {/* What the form adds: Add staff member (Create Staff Profiles), or Status and Submit. */}
+      {/* What the form adds: Insert or Save (Create Staff Profiles), or Status and Submit. */}
       <div className={styles.footer}>{children}</div>
     </section>
   );

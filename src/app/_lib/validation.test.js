@@ -16,6 +16,7 @@ import {
   validateGalleryImage,
   validateImage,
   validateLink,
+  validateFaq,
   validateNewThread,
   validateParagraph,
   validatePost,
@@ -507,6 +508,35 @@ describe("validateUpdate", () => {
     expect(
       validateUpdate({ title: "News", body: "See [menu](http://x.com)" }),
     ).toEqual({ body: "Each link must be a valid URL starting with https://" });
+  });
+});
+
+describe("validateFaq", () => {
+  it("requires a question and an answer", () => {
+    expect(validateFaq({ question: " ", answer: "" })).toEqual({
+      question: "Question is required.",
+      answer: "Answer is required.",
+    });
+  });
+
+  it("allows a 300-character question and a 5000-character answer, and rejects one more", () => {
+    expect(
+      validateFaq({ question: "a".repeat(300), answer: "b".repeat(5000) }),
+    ).toEqual({});
+    expect(
+      validateFaq({ question: "a".repeat(301), answer: "b".repeat(5001) }),
+    ).toEqual({
+      question: "Question must be 300 characters or fewer.",
+      answer: "Answer must be 5000 characters or fewer.",
+    });
+  });
+
+  it("checks the answer's links, never the question's", () => {
+    const link = "[us](http://x.com)";
+
+    expect(validateFaq({ question: link, answer: link })).toEqual({
+      answer: "Each link must be a valid URL starting with https://",
+    });
   });
 });
 

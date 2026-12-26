@@ -4,7 +4,7 @@
 "use client";
 
 import { useState } from "react";
-import TextField from "../../inbox/TextField";
+import TextField from "../../fields/TextField";
 import FormattedField from "../../formatting/FormattedField";
 import { validateUpdate } from "../../../_lib/validation";
 import { MAX_SUBJECT, MAX_UPDATE_BODY } from "../../../_lib/inboxFields";

@@ -6,7 +6,7 @@
 import { useId, useState } from "react";
 import { useModalDialog } from "../../_hooks/useModalDialog";
 import DialogCloseButton from "../dialogs/DialogCloseButton";
-import TextField from "./TextField";
+import TextField from "../fields/TextField";
 import FormattedField from "../formatting/FormattedField";
 import { validateNewThread } from "../../_lib/validation";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../../_lib/inboxFields";

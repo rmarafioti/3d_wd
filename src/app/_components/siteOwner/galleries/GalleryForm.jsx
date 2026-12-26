@@ -163,7 +163,7 @@ export default function GalleryForm({
   const [editing, setEditing] = useState(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   // Whether the gallery has changed since the review view opened, so Edit only asks before
-  // closing once there is something to lose.
+  // closing, and only submits, once there is something to lose or save.
   const [changed, setChanged] = useState(false);
 
   // Fields the site owner has left at least once; only their messages are shown.
@@ -525,10 +525,10 @@ export default function GalleryForm({
             )}
             <button
               type="button"
-              disabled={!isValid || submitting}
+              disabled={!isValid || submitting || (!isCreate && !changed)}
               onClick={handleSubmit}
             >
-              Submit
+              {isCreate ? "Submit" : "Submit Edits"}
             </button>
             {serverError?.message && <p>{serverError.message}</p>}
           </GalleryToolbar>

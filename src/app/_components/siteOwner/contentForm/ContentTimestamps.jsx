@@ -1,5 +1,5 @@
-// ContentTimestamps (site owner): a post, gallery or staff profile page's created and last-updated
-// dates, in the browser's locale.
+// ContentTimestamps (site owner): a post, gallery, staff profile or FAQ page's created and
+// last-updated dates, in the browser's locale.
 
 "use client";
 

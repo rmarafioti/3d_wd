@@ -9,7 +9,7 @@ import { useAbilities } from "../../../_hooks/useAbilities";
 import {
   ABILITY_KINDS,
   ABILITY_PILL_TONES,
-  abilityLabel,
+  abilityEntry,
   abilityPillLabel,
   abilityRequestCopy,
   findAbility,
@@ -25,11 +25,11 @@ import Pill from "../../controls/Pill";
 import asideStyles from "../../../_styling/accountsAside.module.css";
 import styles from "../../../_styling/abilitiesAside.module.css";
 
-// How long the backend keeps a removed ability's galleries or staff profiles before their images
-// are deleted (docs/api.md → Notes, Abilities): adding it back within this time restores them.
+// How long the backend keeps a removed ability's items before they are deleted for good
+// (docs/api.md → Notes, Abilities): adding it back within this time restores them.
 const RESTORE_DAYS = 30;
 
-// The last day the removed galleries or profiles can be brought back, as a local date ("December 2, 2026").
+// The last day the removed items can be brought back, as a local date ("December 2, 2026").
 function restoreByDate() {
   const date = new Date(Date.now() + RESTORE_DAYS * 24 * 60 * 60 * 1000);
   return date.toLocaleDateString(undefined, {
@@ -41,8 +41,8 @@ function restoreByDate() {
 
 // Remove's confirmation: what goes with the ability, and until when adding it back restores it.
 function removeMessage(kind) {
-  const items = kind === "staffProfiles" ? "staff profiles" : "galleries";
-  return `Your ${items} will be hidden now and deleted for good after ${RESTORE_DAYS} days. Add ${abilityLabel(kind)} again before ${restoreByDate()} to get them back.`;
+  const { label, noun } = abilityEntry(kind);
+  return `Your ${noun} will be hidden now and deleted for good after ${RESTORE_DAYS} days. Add ${label} again before ${restoreByDate()} to get them back.`;
 }
 
 export default function AbilitiesAside({ websites, onChange }) {
@@ -54,7 +54,7 @@ export default function AbilitiesAside({ websites, onChange }) {
   const [removing, setRemoving] = useState(null);
   // The website Staff Profiles is being added to, while its shape is asked, or null.
   const [addingStaffTo, setAddingStaffTo] = useState(null);
-  // The posts or staff profiles request form being edited, { website, ability }, or null.
+  // The ability's request form being edited, { website, ability }, or null.
   const [editingRequest, setEditingRequest] = useState(null);
   // A failed request's message, held only while its dialog is open.
   const [actionError, setActionError] = useState(null);
@@ -92,8 +92,7 @@ export default function AbilitiesAside({ websites, onChange }) {
 
   // What the ability's state allows (docs/flows.md → Abilities aside). An empty list shows no ⋮.
   // Add and Turn On / Off save straight away, since each is undone in one motion (Staff Profiles
-  // asks its photos' shape first); Remove deletes the website's galleries or profiles, so it asks
-  // first.
+  // asks its photos' shape first); Remove deletes the website's items with it, so it asks first.
   function menuItems(website, entry, ability) {
     if (!ability) {
       return [
@@ -107,8 +106,8 @@ export default function AbilitiesAside({ websites, onChange }) {
       ];
     }
     const items = [];
-    // The posts' and staff profiles' form is the ability's; each gallery's is edited on its page.
-    if (entry.kind !== "galleries" && ability.requestedAt) {
+    // A gallery's form is its own, edited on its page.
+    if (entry.placedOnce && ability.requestedAt) {
       items.push({
         label: "Edit placement",
         onClick: () => setEditingRequest({ website, ability }),
@@ -179,11 +178,11 @@ export default function AbilitiesAside({ websites, onChange }) {
                             label={pillLabel}
                             tone={ABILITY_PILL_TONES[pillLabel]}
                           />
-                          {/* Posts or staff profiles waiting to be placed: a second pill only
-                              then, since once the admin sets them live the status pill already
+                          {/* An ability placed once, waiting to be placed: a second pill only
+                              then, since once the admin sets it live the status pill already
                               reads "live". Each gallery's placement is on its page and its gallery
                               table row. */}
-                          {entry.kind !== "galleries" &&
+                          {entry.placedOnce &&
                             ability?.placement === "requested" && (
                               <Pill label="requested" tone="brass" />
                             )}

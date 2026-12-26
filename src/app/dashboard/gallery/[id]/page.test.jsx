@@ -64,6 +64,7 @@ const WEBSITE = {
   abilities: [],
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [GALLERY, { ...GALLERY, id: "g2", galleryName: "The Yard" }],
 };
 
@@ -299,7 +300,7 @@ describe("Gallery page", () => {
     );
     await user.click(within(nameDialog).getByRole("button", { name: "Save" }));
 
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.click(screen.getByRole("button", { name: "Submit Edits" }));
 
     expect(
       await screen.findByRole("heading", { name: "Gallery Name: Inside" }),

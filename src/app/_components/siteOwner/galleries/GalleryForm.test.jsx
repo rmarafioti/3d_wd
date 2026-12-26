@@ -39,6 +39,7 @@ const STEVIE = {
   websiteName: "Stevie The Dog",
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [{ id: "g9", galleryName: "Artwork" }],
 };
 const GOOD_BOYS = {
@@ -46,6 +47,7 @@ const GOOD_BOYS = {
   websiteName: "Good Boys",
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [{ id: "g8", galleryName: "Our Interior" }],
 };
 const STORED_IMAGE = {
@@ -148,6 +150,12 @@ function renderEdit({ gallery = GALLERY, onSubmit = vi.fn() } = {}) {
     />,
   );
   return { user, onSubmit, onSuccess, onClose };
+}
+
+// Edit's Submit waits for a change: this makes one, for a test about what Submit does.
+async function changeGallery(user) {
+  await user.click(button("Actions for title"));
+  await user.click(button("Delete"));
 }
 
 // In an open image dialog: pick a 4000 × 3000 file and let it load, then write its alt text.
@@ -427,8 +435,9 @@ describe("GalleryForm submit", () => {
     const { user } = renderEdit({
       onSubmit: vi.fn().mockReturnValue(save.promise),
     });
+    await changeGallery(user);
 
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     expect(
       await screen.findByRole("dialog", { name: "Saving your gallery…" }),
@@ -443,7 +452,7 @@ describe("GalleryForm (edit)", () => {
 
     await user.click(button("Actions for image 2"));
     await user.click(button("Move image 2 up"));
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(onSubmit).toHaveBeenCalledWith({
@@ -473,6 +482,15 @@ describe("GalleryForm (edit)", () => {
         },
       ],
     });
+  });
+
+  it("keeps Submit Edits disabled until something changes", async () => {
+    const { user } = renderEdit();
+    expect(button("Submit Edits")).toBeDisabled();
+
+    await changeGallery(user);
+
+    expect(button("Submit Edits")).toBeEnabled();
   });
 
   it("lets a gallery keep its own name but not take another gallery's", async () => {
@@ -514,7 +532,8 @@ describe("GalleryForm (edit)", () => {
       }),
     );
     const { user } = renderEdit({ onSubmit });
-    await user.click(button("Submit"));
+    await changeGallery(user);
+    await user.click(button("Submit Edits"));
     await screen.findByText(
       "Thumbnail crop must be a square inside the image.",
     );
@@ -546,7 +565,7 @@ describe("GalleryForm publish date", () => {
 
     await user.clear(screen.getByLabelText("Date"));
     await user.type(screen.getByLabelText("Date"), "2030-12-01");
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0].publishAt).toBe(toPublishAt("2030-12-01"));
@@ -556,8 +575,9 @@ describe("GalleryForm publish date", () => {
     const onSubmit = vi.fn().mockResolvedValue(GALLERY);
     const { user } = renderEdit({ onSubmit });
     expect(screen.queryByLabelText("Date")).not.toBeInTheDocument();
+    await changeGallery(user);
 
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty("publishAt");
@@ -587,8 +607,9 @@ describe("GalleryForm consistent crops", () => {
     ],
   };
 
-  it("marks an image missing the others' crops, says so under Images, and holds Submit", () => {
-    renderEdit({ gallery: MIXED });
+  it("marks an image missing the others' crops, says so under Images, and holds Submit", async () => {
+    const { user } = renderEdit({ gallery: MIXED });
+    await changeGallery(user);
 
     expect(imageRow("image 2")).toHaveTextContent(
       "Needs a thumbnail crop. Needs a mobile crop.",
@@ -601,7 +622,7 @@ describe("GalleryForm consistent crops", () => {
     expect(
       screen.getByText("Add a mobile crop to every image, or remove them all."),
     ).toBeInTheDocument();
-    expect(button("Submit")).toBeDisabled();
+    expect(button("Submit Edits")).toBeDisabled();
   });
 
   it("enables Submit once the crops match, or are removed everywhere", async () => {
@@ -614,7 +635,7 @@ describe("GalleryForm consistent crops", () => {
     await user.click(button("Remove mobile crop", imageDialog));
     await user.click(button("Insert", imageDialog));
 
-    expect(button("Submit")).toBeEnabled();
+    expect(button("Submit Edits")).toBeEnabled();
   });
 
   it("holds a new image's Insert until it has the crops the others have, marked required", async () => {
@@ -674,7 +695,7 @@ describe("GalleryForm consistent crops", () => {
     const shapeDialog = dialog("Edit mobile shape");
     await user.click(within(shapeDialog).getByLabelText("9:16"));
     await user.click(button("Save", shapeDialog));
-    await user.click(button("Submit"));
+    await user.click(button("Submit Edits"));
 
     expect(toolbarRow("Mobile Shape")).toHaveTextContent("Mobile Shape: 9:16");
     // Centre (300, 300) and height 500 kept; 500 × 9 / 16 = 281.25 wide.
@@ -692,8 +713,8 @@ describe("GalleryForm consistent crops", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("marks a stored mobile crop of another shape", () => {
-    renderEdit({
+  it("marks a stored mobile crop of another shape", async () => {
+    const { user } = renderEdit({
       gallery: {
         ...GALLERY,
         images: GALLERY.images.map((image, index) => ({
@@ -705,6 +726,7 @@ describe("GalleryForm consistent crops", () => {
         })),
       },
     });
+    await changeGallery(user);
 
     expect(imageRow("image 2")).toHaveTextContent(
       "Mobile crop is a different shape.",
@@ -712,7 +734,7 @@ describe("GalleryForm consistent crops", () => {
     expect(
       screen.getByText("Every mobile crop must be the same shape."),
     ).toBeInTheDocument();
-    expect(button("Submit")).toBeDisabled();
+    expect(button("Submit Edits")).toBeDisabled();
   });
 });
 

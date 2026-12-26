@@ -13,12 +13,16 @@ import styles from "../../../_styling/abilityRequestDialog.module.css";
 
 const REQUEST_NOTE_MAX = 1000;
 
-// Without onCancel it is the first form, which is required: no X, no Cancel and Esc blocked, so
-// sending it is the only way out. With onCancel it is an edit of the note already sent.
+// Without onCancel it is required: no X, no Cancel and Esc blocked, so sending it is the only way
+// out. With onCancel(changed) it can be left: an edit of the note already sent, or a section
+// builder's step, whose onSubmit only holds the note. initialError: why initialNote, sent before,
+// didn't go through.
 export default function AbilityRequestDialog({
   heading,
   message,
   initialNote,
+  initialError = null,
+  submitLabel = "Submit",
   onSubmit,
   onSent,
   onCancel,
@@ -31,7 +35,7 @@ export default function AbilityRequestDialog({
   const [requestNote, setRequestNote] = useState(initialNote ?? "");
   const [touched, setTouched] = useState(false);
   const [sending, setSending] = useState(false);
-  const [serverError, setServerError] = useState(null);
+  const [serverError, setServerError] = useState(initialError);
 
   const errors = validateRequestNote({ requestNote });
   const fieldError =
@@ -42,14 +46,18 @@ export default function AbilityRequestDialog({
 
   const submitButton = (
     <button type="submit" disabled={!canSubmit}>
-      {sending ? "Sending…" : "Submit"}
+      {sending ? "Sending…" : submitLabel}
     </button>
   );
 
-  // Esc is Cancel in an edit; the first form blocks it.
+  function cancel() {
+    onCancel(!unchanged);
+  }
+
+  // Esc is Cancel where there is one; the required form blocks it.
   function handleEscape(event) {
     event.preventDefault();
-    if (onCancel) onCancel();
+    if (onCancel) cancel();
   }
 
   async function handleSubmit(event) {
@@ -58,7 +66,7 @@ export default function AbilityRequestDialog({
     setServerError(null);
     try {
       await onSubmit(requestNote.trim());
-      onSent();
+      onSent?.();
     } catch (err) {
       setServerError(err);
       setSending(false);
@@ -104,7 +112,7 @@ export default function AbilityRequestDialog({
         {fieldError && <p className="fieldError">{fieldError}</p>}
         {onCancel ? (
           <div className="dialogButtons">
-            <button type="button" onClick={onCancel}>
+            <button type="button" onClick={cancel}>
               Cancel
             </button>
             {submitButton}

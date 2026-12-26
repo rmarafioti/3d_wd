@@ -1,5 +1,5 @@
-// ContentActions (site owner): the Edit and Delete buttons at the end of a post, gallery or staff
-// profile page, the dialog that confirms the delete and the page's error dialog.
+// ContentActions (site owner): the Edit and Delete buttons at the end of a post, gallery, staff
+// profile or FAQ page, the dialog that confirms the delete and the page's error dialog.
 
 "use client";
 

@@ -2,15 +2,17 @@
 
 "use client";
 
+import { GoSignOut } from "react-icons/go";
 import { apiFetch } from "../../_lib/apiFetch";
 import { useAuth } from "../../_hooks/useAuth";
 
 import styles from "../../_styling/navbar.module.css";
 
 // className replaces the action button look, so the menu (under 1024px) can list Sign out like a
-// link.
+// link; withIcon puts an icon before it there, to set it apart from the links.
 export default function AuthButton({
   className = `actionButton ${styles.signButton}`,
+  withIcon = false,
 }) {
   const { user, setUser } = useAuth();
 
@@ -41,6 +43,9 @@ export default function AuthButton({
 
   return (
     <button type="button" onClick={handleSignOut} className={className}>
+      {withIcon && (
+        <GoSignOut aria-hidden="true" className={styles.signOutIcon} />
+      )}
       Sign out
     </button>
   );

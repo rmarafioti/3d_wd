@@ -270,6 +270,7 @@ describe("AccountsAside", () => {
           posts: [],
           galleries: [],
           staffProfiles: [],
+          faqs: [],
         },
       ],
     });
@@ -318,6 +319,26 @@ describe("AccountsAside", () => {
       expect(calls.find((call) => call.method === "PATCH").body).toEqual({
         status: "live",
       });
+    });
+
+    it("names an ability placed once in its confirmation", async () => {
+      const faqs = { ...ADDED, kind: "faqs", placement: "requested" };
+      mockFetch({
+        "GET /api/admin/websites": { body: { data: [STEVIE] } },
+        "GET /api/admin/accounts": { body: { data: [withAbility(faqs)] } },
+      });
+      const user = userEvent.setup();
+      renderAside();
+      await user.click(screen.getByRole("button", { name: "Accounts" }));
+      await user.click(await screen.findByText("Stevie The Dog"));
+
+      await user.click(
+        screen.getByRole("switch", { name: "FAQs live for Stevie The Dog" }),
+      );
+
+      expect(screen.getByRole("dialog")).toHaveTextContent(
+        "Set FAQs live for Stevie The Dog? Only do this once it shows on their website and they have approved it.",
+      );
     });
 
     it("sends nothing when cancelled", async () => {
@@ -381,6 +402,7 @@ describe("AccountsAside", () => {
           posts: [],
           galleries: [gallery],
           staffProfiles: [],
+          faqs: [],
         },
       ],
     });

@@ -10,6 +10,7 @@ import { RxCross2, RxHamburgerMenu } from "react-icons/rx";
 import { GoTrash } from "react-icons/go";
 import { useAuth } from "../_hooks/useAuth";
 import { useNav } from "../_hooks/useNav";
+import InfoButton, { INFO_WIDTH } from "../_components/controls/InfoButton";
 import HomeLink from "../_components/navbar/HomeLink";
 import DashboardTitle from "../_components/navbar/DashboardTitle";
 import AuthButton from "../_components/auth/AuthButton";
@@ -24,11 +25,20 @@ import styles from "../_styling/navbar.module.css";
 // a dashboard's user is empty while the layout fetches it, and the links would flash there.
 const SIGNED_OUT_PATHS = ["/", "/sign-in"];
 
+// A greyed link's note: under the link, or in the menu under its row, as wide as it; kept inside the
+// screen's right edge.
+function placeNote(button) {
+  const row = button.closest("li").getBoundingClientRect();
+  const width = Math.max(row.width, INFO_WIDTH);
+  const lastLeft = document.documentElement.clientWidth - width;
+  return { top: row.bottom, left: Math.min(row.left, lastLeft), width };
+}
+
 // The signed-in user's links, or null when no one is signed in. next/link is fine here: every
 // dashboard page has the nonce policy, so a client-side route between them keeps the right one
-// (the plain-link rule is for static → session pages). A disabled link (Create Staff Profiles once
-// every website has its staff) shows as plain text.
-function navLinks(user, canCreateGallery, staffLink) {
+// (the plain-link rule is for static → session pages). The site owner's come from the dashboard's
+// data (createLinks); one with a disabledNote is greyed.
+function navLinks(user, siteOwnerLinks) {
   if (!user) return null;
   if (user.role === "admin") {
     return [
@@ -37,21 +47,7 @@ function navLinks(user, canCreateGallery, staffLink) {
       { label: "Audit Events", href: "/admin/auditEvents" },
     ];
   }
-  const links = [{ label: "Create a Post", href: "/dashboard?create=post" }];
-  if (canCreateGallery) {
-    links.push({
-      label: "Create a Gallery",
-      href: "/dashboard?create=gallery",
-    });
-  }
-  if (staffLink) {
-    links.push({
-      label: "Create Staff Profiles",
-      href: "/dashboard?create=staffProfiles",
-      disabled: staffLink === "disabled",
-    });
-  }
-  return links;
+  return siteOwnerLinks;
 }
 
 // A section link: on the landing page it scrolls there; elsewhere it is a plain link, a full page
@@ -77,14 +73,14 @@ function LandingSectionLink({ section, isLanding, onNavigate }) {
 
 export default function Navbar() {
   const { user } = useAuth();
-  const { canCreateGallery, staffLink } = useNav();
+  const { siteOwnerLinks } = useNav();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef(null);
   const menuButtonRef = useRef(null);
   const showsSections = !user && SIGNED_OUT_PATHS.includes(pathname);
   const isLanding = pathname === "/";
-  const links = navLinks(user, canCreateGallery, staffLink);
+  const links = navLinks(user, siteOwnerLinks);
   const hasMenu = Boolean(links) || showsSections;
 
   // Listens only while the menu is open.
@@ -154,14 +150,17 @@ export default function Navbar() {
             <>
               {links.map((link) => (
                 <li key={link.href}>
-                  {link.disabled ? (
-                    // A link can't be disabled, so it is text marked disabled for screen readers.
-                    <span
+                  {link.disabledNote ? (
+                    // It goes nowhere, so it is a button saying why. aria-disabled, not disabled,
+                    // which would keep the pointer and Tab from reaching the note.
+                    <InfoButton
+                      info={link.disabledNote}
+                      placeBox={placeNote}
                       aria-disabled="true"
                       className={`${styles.navLink} ${styles.disabledLink}`}
                     >
                       {link.label}
-                    </span>
+                    </InfoButton>
                   ) : (
                     <Link
                       href={link.href}
@@ -174,7 +173,7 @@ export default function Navbar() {
                 </li>
               ))}
               <li className={styles.menuSignOut}>
-                <AuthButton className={styles.navLink} />
+                <AuthButton className={styles.navLink} withIcon />
               </li>
             </>
           ) : (

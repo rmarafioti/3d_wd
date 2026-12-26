@@ -48,10 +48,8 @@
   --buttonTracking: 0.08em;
   --buttonHoverFill: var(--cinemaAccentHover);
   --buttonHoverText: var(--background);
-  /* The phone menu: the page's black, mostly opaque and blurred, so the spotlight glows through
-     but the copy under it can't be read. */
-  --menuBackground: rgba(15, 8, 11, 0.8);
-  --menuBackdrop: blur(12px);
+  /* The phone menu: the spotlight's burgundy, solid, so nothing under it shows through. */
+  --menuBackground: var(--spotlight);
   /* A raised panel, like a dark form field: the page behind it drained of most of its burgundy,
      then lightened with white at 4%, and an even shadow on every side. */
   --cardBackground: rgba(255, 255, 255, 0.04);

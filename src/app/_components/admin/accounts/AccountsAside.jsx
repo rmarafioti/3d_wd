@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { GoTriangleDown, GoTriangleRight } from "react-icons/go";
 import { useAdminData } from "../../../_hooks/useAdminData";
 import { useInboxActions } from "../../../_hooks/useInboxActions";
-import { abilityLabel } from "../../../_lib/abilities";
+import { abilityEntry } from "../../../_lib/abilities";
 import { MESSAGES_BY_ROLE } from "../../../_lib/roles";
 import AccountList from "./AccountList";
 import LinkWebsiteDialog from "./LinkWebsiteDialog";
@@ -73,8 +73,8 @@ export default function AccountsAside() {
     }
   }
 
-  // Photo Galleries goes live once its component is wired, before any gallery is placed; posts
-  // and each gallery once they show on the website and the client approved them.
+  // Photo Galleries goes live once its component is wired, before any gallery is placed; an
+  // ability placed once and each gallery once they show on the website and the client approved them.
   function setLiveMessage({ ability, gallery, website }) {
     if (gallery) {
       return `Set ${gallery.galleryName} live on ${website.websiteName}? Only do this once it shows on their website and they have approved it.`;
@@ -82,7 +82,7 @@ export default function AccountsAside() {
     if (ability.kind === "galleries") {
       return `Set Photo Galleries live for ${website.websiteName}? Only do this once the gallery component is in their website.`;
     }
-    return `Set ${abilityLabel(ability.kind)} live for ${website.websiteName}? Only do this once it shows on their website and they have approved it.`;
+    return `Set ${abilityEntry(ability.kind).label} live for ${website.websiteName}? Only do this once it shows on their website and they have approved it.`;
   }
 
   return (

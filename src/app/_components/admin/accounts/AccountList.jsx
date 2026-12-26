@@ -6,6 +6,7 @@ import {
   ABILITY_KINDS,
   ABILITY_PILL_TONES,
   FRAMES,
+  abilityEntry,
   abilityPillLabel,
   findAbility,
   placementTone,
@@ -24,8 +25,8 @@ function yesNo(value) {
 }
 
 // The site owner's request note, shown as "Placement note" right under the Placement pill it
-// explains: where on their website something goes, once sent, the posts' or staff profiles' (their
-// ability's) or one gallery's. Line breaks kept. A term and its value, so it goes inside a <dl>.
+// explains: where on their website something goes, once sent, an ability's placed once or one
+// gallery's. Line breaks kept. A term and its value, so it goes inside a <dl>.
 function RequestNote({ note }) {
   if (!note) return null;
   return (
@@ -36,36 +37,27 @@ function RequestNote({ note }) {
   );
 }
 
-// A post's, gallery's or staff profile's "published" / "draft" pill, as on the dashboard's tables.
+// An item's "published" / "draft" pill, as on the dashboard's tables.
 function ItemStatus({ status }) {
   return <Pill label={status} tone={statusTone(status)} />;
 }
 
-function PostItems({ posts }) {
-  if (posts.length === 0)
-    return <p className={styles.noItems}>No posts yet.</p>;
-  return (
-    <ul className={styles.items}>
-      {posts.map((post) => (
-        <li key={post.id} className={styles.itemRow}>
-          <span>{post.postName}</span>
-          <ItemStatus status={post.status} />
-        </li>
-      ))}
-    </ul>
-  );
-}
+// How each ability's items are listed: the field that names one, and the line for none.
+const STATUS_ITEMS = {
+  posts: { nameKey: "postName", emptyText: "No posts yet." },
+  staffProfiles: { nameKey: "name", emptyText: "No staff profiles yet." },
+  faqs: { nameKey: "question", emptyText: "No FAQs yet." },
+};
 
-// The website's staff in the site owner's order, each member by name with its status.
-function StaffProfileItems({ staffProfiles }) {
-  if (staffProfiles.length === 0)
-    return <p className={styles.noItems}>No staff profiles yet.</p>;
+// A website's posts, staff profiles or FAQs, in the order returned, each by name with its status.
+function StatusItems({ items, nameKey, emptyText }) {
+  if (items.length === 0) return <p className={styles.noItems}>{emptyText}</p>;
   return (
     <ul className={styles.items}>
-      {staffProfiles.map((profile) => (
-        <li key={profile.id} className={styles.itemRow}>
-          <span>{profile.name}</span>
-          <ItemStatus status={profile.status} />
+      {items.map((item) => (
+        <li key={item.id} className={styles.itemRow}>
+          <span>{item[nameKey]}</span>
+          <ItemStatus status={item.status} />
         </li>
       ))}
     </ul>
@@ -138,12 +130,11 @@ function GalleryItems({ galleries, galleriesLive, website, onSetGalleryLive }) {
 }
 
 // Whether the admin can set an ability live now (docs/api.md → Notes, Abilities): Photo
-// Galleries while still added, once its component is wired (no request needed); posts and staff
-// profiles while their placement is requested, one switch setting their placement and status live
-// together. Going live
-// can't be undone, so a live ability has nothing to switch.
+// Galleries while still added, once its component is wired (no request needed); an ability placed
+// once while its placement is requested, one switch setting its placement and status live together.
+// Going live can't be undone, so a live ability has nothing to switch.
 function canSetLive(kind, ability) {
-  if (kind === "galleries") return ability.status === "added";
+  if (!abilityEntry(kind).placedOnce) return ability.status === "added";
   return ability.placement === "requested";
 }
 
@@ -157,7 +148,7 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
         Abilities
       </h3>
       <ul>
-        {ABILITY_KINDS.map(({ kind, label }) => {
+        {ABILITY_KINDS.map(({ kind, label, placedOnce }) => {
           const ability = findAbility(website, kind);
           if (!ability) return null;
           const pillLabel = abilityPillLabel(ability);
@@ -182,13 +173,12 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                       label={pillLabel}
                       tone={ABILITY_PILL_TONES[pillLabel]}
                     />
-                    {/* Posts or staff profiles waiting to be placed, as on the site owner's aside:
+                    {/* An ability placed once, waiting to be placed, as on the site owner's aside:
                         once set live the status pill already reads "live". Each gallery's
                         placement is in its dropdown. */}
-                    {kind !== "galleries" &&
-                      ability.placement === "requested" && (
-                        <Pill label="requested" tone="brass" />
-                      )}
+                    {placedOnce && ability.placement === "requested" && (
+                      <Pill label="requested" tone="brass" />
+                    )}
                     {canSetLive(kind, ability) && (
                       // A click on the switch would also open or close the disclosure it
                       // sits in; preventing the click's default stops that, and the switch
@@ -204,32 +194,29 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
                     )}
                   </span>
                 </summary>
-                {/* Posts' or staff profiles' note right under their header, which holds their
+                {/* The note of an ability placed once, right under their header, which holds their
                     placement pill. Each gallery's is under its own Placement, inside its
                     dropdown. Staff Profiles also show the shape every photo is cropped to. */}
-                {kind !== "galleries" &&
-                  (ability.requestNote || ability.frame) && (
-                    <dl className={styles.abilityNote}>
-                      {ability.frame && (
-                        <div className={styles.itemRow}>
-                          <dt className={styles.key}>Photo shape:</dt>
-                          <dd>{FRAMES[ability.frame].label}</dd>
-                        </div>
-                      )}
-                      <RequestNote note={ability.requestNote} />
-                    </dl>
-                  )}
-                {kind === "posts" && <PostItems posts={website.posts} />}
-                {kind === "galleries" && (
+                {placedOnce && (ability.requestNote || ability.frame) && (
+                  <dl className={styles.abilityNote}>
+                    {ability.frame && (
+                      <div className={styles.itemRow}>
+                        <dt className={styles.key}>Photo shape:</dt>
+                        <dd>{FRAMES[ability.frame].label}</dd>
+                      </div>
+                    )}
+                    <RequestNote note={ability.requestNote} />
+                  </dl>
+                )}
+                {kind === "galleries" ? (
                   <GalleryItems
                     galleries={website.galleries}
                     galleriesLive={ability.status === "live"}
                     website={website}
                     onSetGalleryLive={onSetGalleryLive}
                   />
-                )}
-                {kind === "staffProfiles" && (
-                  <StaffProfileItems staffProfiles={website.staffProfiles} />
+                ) : (
+                  <StatusItems items={website[kind]} {...STATUS_ITEMS[kind]} />
                 )}
               </details>
             </li>
@@ -242,7 +229,7 @@ function Abilities({ website, onSetLive, onSetGalleryLive }) {
 
 // The API lists accounts, each with its websites, but a website can have more than one site owner,
 // so the list is by website: each website once, with the accounts linked to it, sorted by name. Its
-// abilities, posts, galleries and staff profiles are the website's, the same on every account that
+// abilities and everything in them are the website's, the same on every account that
 // has it, so the first account's copy is used. An account with no website isn't listed: it doesn't
 // count yet.
 function websitesWithOwners(accounts) {

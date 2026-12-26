@@ -15,8 +15,8 @@
   /* A light panel's fill (the Accounts and Abilities asides), with --darkText on it. The cinema
      theme sets its own. */
   --panelFill: white;
-  /* A link that can't be followed yet (the Navbar's Create Staff Profiles once every website has
-     its staff): darkgray, the lighter of CSS's two greys. */
+  /* A link that can't be followed (a Create link in the Navbar once every website has
+     its section): darkgray, the lighter of CSS's two greys. */
   --disabledText: darkgray;
   /* The corners of buttons, cards and boxes; the landing page squares them. */
   --cornerRadius: 5px;

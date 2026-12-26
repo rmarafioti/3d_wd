@@ -1,5 +1,5 @@
-// useContentPage: the shared state of a post, gallery or staff profile page: ?edit=1, the Published
-// switch's request, the delete flow and the error dialog. Not a data hook: the page's item hook fetches.
+// useContentPage: the shared state of a post, gallery, staff profile or FAQ page: ?edit=1,
+// the Published switch's request, the delete flow and the error dialog. It fetches nothing.
 
 "use client";
 

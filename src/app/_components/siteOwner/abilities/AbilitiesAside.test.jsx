@@ -51,6 +51,7 @@ const STEVIE = {
   abilities: [POSTS],
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [],
 };
 
@@ -103,12 +104,12 @@ describe("AbilitiesAside", () => {
     expect(
       screen.getByRole("button", { name: "About Posts" }),
     ).toHaveAccessibleDescription(
-      "Write posts with text and photos, add bold, italics and links, and preview each post before it goes up. Publish it to your website or keep it as a draft. Tell us once where your posts should go, and we'll reply promptly by email with a mockup to approve.",
+      "How it works Write posts with text and photos, add bold, italics, links and bulleted lists, and preview each post before it goes up. Publish it to your website or keep it as a draft. Tell us once where your posts should go, and we'll reply promptly by email with a mockup to approve.",
     );
     expect(
       screen.getByRole("button", { name: "About Photo Galleries" }),
     ).toHaveAccessibleDescription(
-      "Create photo galleries of up to 30 photos each, with an optional square thumbnail and mobile crop for every photo. Give each gallery a title and copy, then tell us where on your website it should go. We'll reply promptly by email with a mockup to approve.",
+      "How it works Create photo galleries of up to 30 photos each, with an optional square thumbnail and mobile crop for every photo. Give each gallery a title and copy, then tell us where on your website it should go. We'll reply promptly by email with a mockup to approve.",
     );
   });
 
@@ -122,6 +123,31 @@ describe("AbilitiesAside", () => {
     expect(screen.getByRole("tooltip")).toBeVisible();
     await user.unhover(info);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("keeps an ability's info open once clicked, through a scroll and the pointer leaving, until a press elsewhere", async () => {
+    const { user } = renderAside([STEVIE]);
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    const info = screen.getByRole("button", { name: "About Posts" });
+
+    await user.click(info);
+    await user.unhover(info);
+    fireEvent.scroll(document);
+
+    expect(screen.getByRole("tooltip")).toBeVisible();
+    await user.click(document.body);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("closes an ability's info on a second click", async () => {
+    const { user } = renderAside([STEVIE]);
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    const info = screen.getByRole("button", { name: "About Posts" });
+
+    await user.click(info);
+    await user.click(info);
+
+    expect(info).toHaveAttribute("aria-expanded", "false");
   });
 
   it("shows an ability's info on keyboard focus, and hides it on Esc", async () => {
@@ -185,16 +211,6 @@ describe("AbilitiesAside", () => {
     });
   });
 
-  it("closes an ability's info when anything scrolls", async () => {
-    const { user } = renderAside([STEVIE]);
-    await user.click(screen.getByRole("button", { name: "Abilities" }));
-    await user.click(screen.getByRole("button", { name: "About Posts" }));
-
-    fireEvent.scroll(document);
-
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-  });
-
   it("shows an ability's info on a tap", async () => {
     const { user } = renderAside([STEVIE]);
     await user.click(screen.getByRole("button", { name: "Abilities" }));
@@ -204,7 +220,7 @@ describe("AbilitiesAside", () => {
     );
 
     expect(screen.getByRole("tooltip")).toHaveTextContent(
-      "Create photo galleries of up to 30 photos each",
+      "How it works Create photo galleries of up to 30 photos each",
     );
   });
 
@@ -212,8 +228,8 @@ describe("AbilitiesAside", () => {
     const { user } = renderAside([STEVIE]);
     await user.click(screen.getByRole("button", { name: "Abilities" }));
 
-    // Photo Galleries and Staff Profiles, neither added.
-    expect(screen.getAllByText("add ?")).toHaveLength(2);
+    // Photo Galleries, Staff Profiles and FAQs, none added.
+    expect(screen.getAllByText("add ?")).toHaveLength(3);
     expect(await openMenu(user, "Photo Galleries")).toEqual(["+ Add"]);
   });
 

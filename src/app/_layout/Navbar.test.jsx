@@ -1,5 +1,5 @@
 // Tests for Navbar: the signed-out row, the landing page's section links, each role's links
-// (Create a Gallery and Create Staff Profiles through NavContext) and the phone menu.
+// (the site owner's Create links through NavContext) and the phone menu.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -42,6 +42,7 @@ const WEBSITE = {
   abilities: [],
   posts: [],
   staffProfiles: [],
+  faqs: [],
   galleries: [],
 };
 
@@ -271,6 +272,67 @@ describe("Navbar", () => {
     expect(
       screen.queryByRole("link", { name: "Create Staff Profiles" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("links to Create FAQs while a website with the ability has none, and shows it disabled once it has one", async () => {
+    const abilities = [{ ...GALLERIES_ABILITY, id: "ab4", kind: "faqs" }];
+    const faqs = [{ id: "f1" }];
+    mockFetch({
+      "GET /api/siteOwner/notifications/unreadCount": {
+        body: { data: { updates: 0, threads: 0 } },
+      },
+      "GET /api/siteOwner/websites": [
+        { body: { data: [{ ...WEBSITE, abilities }] } },
+        { body: { data: [{ ...WEBSITE, abilities, faqs }] } },
+      ],
+    });
+    const { unmount } = renderNavbar(SITE_OWNER, { dashboard: true });
+
+    expect(
+      await screen.findByRole("link", { name: "Create FAQs" }),
+    ).toHaveAttribute("href", "/dashboard?create=faqs");
+    unmount();
+
+    renderNavbar(SITE_OWNER, { dashboard: true });
+
+    expect(await screen.findByText("Create FAQs")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("says why a greyed Create link is greyed, on hover and to screen readers", async () => {
+    const abilities = [{ ...GALLERIES_ABILITY, id: "ab4", kind: "faqs" }];
+    const website = { ...WEBSITE, abilities, faqs: [{ id: "f1" }] };
+    mockFetch({
+      "GET /api/siteOwner/notifications/unreadCount": {
+        body: { data: { updates: 0, threads: 0 } },
+      },
+      "GET /api/siteOwner/websites": [
+        { body: { data: [website] } },
+        { body: { data: [website, { ...website, id: "w2" }] } },
+      ],
+    });
+    const user = userEvent.setup();
+    const { unmount } = renderNavbar(SITE_OWNER, { dashboard: true });
+
+    const greyed = await screen.findByRole("button", { name: "Create FAQs" });
+    expect(greyed).toHaveAccessibleDescription(
+      'Your website already has its FAQs section. To add more, use "Add an FAQ" on your dashboard.',
+    );
+    await user.hover(greyed);
+    expect(screen.getByRole("tooltip")).toBeVisible();
+    await user.unhover(greyed);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    unmount();
+
+    renderNavbar(SITE_OWNER, { dashboard: true });
+
+    expect(
+      await screen.findByRole("button", { name: "Create FAQs" }),
+    ).toHaveAccessibleDescription(
+      'Each of your websites with FAQs already has its section. To add more, use "Add an FAQ" on your dashboard.',
+    );
   });
 
   it("opens the menu from the hamburger and closes it on Esc, focus back on the hamburger", async () => {

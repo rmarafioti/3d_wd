@@ -1,14 +1,13 @@
-// RowActionsMenu (site owner): a post, gallery or staff profile row's ⋮ menu on /dashboard, with
-// shortcuts to what its own page offers, and a staff profile's moves. The dashboard owns the
-// requests and the delete's confirmation.
+// RowActionsMenu (site owner): a post, gallery, staff profile or FAQ row's ⋮ menu on
+// /dashboard, with shortcuts to what its own page offers, and an ordered list's moves.
+// The dashboard owns the requests and the delete's confirmation.
 
 "use client";
 
 import { GoChevronDown, GoChevronUp } from "react-icons/go";
 import ActionsMenu from "../../controls/ActionsMenu";
 
-// path: the row's own page (/dashboard/post/{id}, /dashboard/gallery/{id} or
-// /dashboard/staffProfile/{id}). name: its post, gallery or staff profile name. onStatusChange
+// path: the row's own page (such as /dashboard/post/{id}). name: what names it there. onStatusChange
 // (nextStatus) and onDelete() are bound to the row by the table, and onMoveUp / onMoveDown, given
 // only where the row can move, by a table the site owner orders.
 export default function RowActionsMenu({

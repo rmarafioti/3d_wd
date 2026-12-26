@@ -4,6 +4,7 @@
 "use client";
 
 import { useState } from "react";
+import { GoTrash } from "react-icons/go";
 import { useDeletedActions } from "../../_hooks/useDeletedActions";
 import { mailItemName } from "../../_hooks/useMailbox";
 import { failedMessage } from "../../_lib/bulkResults";
@@ -63,6 +64,8 @@ export default function DeleteSelectedButton({
         disabled={items.length === 0 || deleting}
         className={`actionButton ${styles.topButton} ${styles.deleteButton}`}
       >
+        {/* The Navbar's trash icon, since Recently Deleted is where these go. */}
+        <GoTrash aria-hidden="true" className={styles.deleteIcon} />
         {deleting ? "Deleting…" : "Delete"}
       </button>
       {confirming && (

@@ -1,5 +1,5 @@
-// DeletedItemTable: a role's Recently Deleted, a row per post, gallery, staff profile, update or
-// thread, with a checkbox and its days left. RecentlyDeleted owns the selection and the restore.
+// DeletedItemTable: a role's Recently Deleted, a row per post, gallery, staff profile, FAQ,
+// update or thread, with a checkbox and its days left. RecentlyDeleted owns the rest.
 
 import SelectAllCheckbox from "../controls/SelectAllCheckbox";
 import Pill from "../controls/Pill";
@@ -14,6 +14,7 @@ const PILL_BY_TYPE = {
   post: { label: "post", tone: "plain" },
   gallery: { label: "gallery", tone: "plain" },
   staffProfile: { label: "staff profile", tone: "plain" },
+  faq: { label: "FAQ", tone: "plain" },
   update: { label: "update", tone: MAIL_TONE.update },
   thread: { label: "message", tone: MAIL_TONE.message },
 };
