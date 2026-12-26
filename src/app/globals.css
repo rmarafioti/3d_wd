@@ -20,8 +20,6 @@
   --disabledText: darkgray;
   /* The corners of buttons, cards and boxes; the landing page squares them. */
   --cornerRadius: 5px;
-  /* The logo's spaces either side of its bar, narrowed so "3D | WD" reads as one mark. */
-  --logoWordSpacing: -0.12em;
   /* The room between a page's content and the navbar above it and the footer below it, the same
      on every page. */
   --pageSpace: 4rem;
