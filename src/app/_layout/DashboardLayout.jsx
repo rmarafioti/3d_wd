@@ -9,7 +9,6 @@ import { SiteOwnerDataProvider } from "../_context/SiteOwnerDataContext";
 import AbilitiesAside from "../_components/siteOwner/abilities/AbilitiesAside";
 
 import cinemaStyles from "../_styling/cinemaTheme.module.css";
-import styles from "../_styling/dashPages.module.css";
 
 // Inside the provider, so it reads the same websites as the page: a change in either refetches
 // them for both.
@@ -29,7 +28,7 @@ export default function DashboardLayout({ children }) {
   if (loading) return <p className={cinemaStyles.cinemaShell}>Loading…</p>;
   return (
     <SiteOwnerDataProvider>
-      <div className={`${cinemaStyles.cinemaShell} ${styles.dashboardLayout}`}>
+      <div className={cinemaStyles.cinemaShell}>
         {children}
         <WebsitesAside />
       </div>

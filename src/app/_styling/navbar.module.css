@@ -1,7 +1,7 @@
 /* The navbar's rows have set heights, so the page knows how much of the screen it covers: whatever
    the browser scrolls to (a /#… link, a field reached with Tab) stops below it. */
 :global(html):has(.nav) {
-  --navTopRow: 3.1rem;
+  --navTopRow: 3.8rem;
   --navLinksRow: 2.8rem;
   scroll-padding-top: calc(var(--navTopRow) + var(--navLinksRow));
 }
@@ -236,7 +236,7 @@
   /* The links' row is in the menu. */
   :global(html):has(.nav) {
     --navTopRow: 3.5rem;
-    scroll-padding-top: var(--navTopRow);
+    --navLinksRow: 0rem;
   }
 
   /* The links are in the menu here, so there is nothing under the top row to rule off. */
