@@ -32,7 +32,7 @@ export const POST_FIELDS = {
     max: 150,
     empty: "No header",
   },
-  // The post's slug, entered only on Create; Edit and the post page show it read only.
+  // The post's slug, entered only on Create; the post page shows it read only.
   slug: {
     label: "Web address",
     name: "web address",
@@ -50,7 +50,7 @@ export const POST_FIELDS = {
   },
 };
 
-// The note beside a saved post's web address, in Edit Post and on the post page.
+// The note beside a saved post's web address, on the post page.
 export const SLUG_READ_ONLY_NOTE = "This can't be edited.";
 
 // The optional fields, in the order they show on the post.

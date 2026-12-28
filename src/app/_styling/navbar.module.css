@@ -1,10 +1,31 @@
-/* Two rows: the top row, then, once signed in, the links under a line. Column rather than the
-   global nav's row; positioned, so the menu (under 1024px) opens under it. */
+/* The navbar's rows have set heights, so the page knows how much of the screen it covers: whatever
+   the browser scrolls to (a /#… link, a field reached with Tab) stops below it. */
+:global(html):has(.nav) {
+  --navTopRow: 3.1rem;
+  --navLinksRow: 2.8rem;
+  scroll-padding-top: calc(var(--navTopRow) + var(--navLinksRow));
+}
+
+:global(html):has(.oneRow) {
+  --navTopRow: 4.1rem;
+  --navLinksRow: 0rem;
+}
+
+/* Two rows, the top row, then the links (signed out, one: .oneRow). Column rather than the global nav's row.
+   It stays at the top of the screen as the page scrolls under it, above the asides and the ⋮ menus
+   (z-index 10), and the menu (under 1024px) opens under it. */
 .nav {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 20;
   flex-direction: column;
   align-items: stretch;
   padding: 0rem;
+  /* Solid, so the page never shows through, and lifted off it by the cards' shadow, which leaves no
+     need for a line under it. */
+  border-bottom: none;
+  background-color: var(--navBackground, var(--background));
+  box-shadow: var(--cardShadow, none);
 }
 
 /* The logo's link, only as tall as the glasses, so they centre in the row; it never shrinks to
@@ -24,11 +45,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
+  height: var(--navTopRow);
+  padding-inline: var(--pageEdge, 1rem);
 }
 
-/* The line between the top row and the links, on the top row so it runs the screen's width
-   however wide the links' row is. */
+/* Signed in, the line between the top row (the dashboard's name, the icons, Sign out) and the links,
+   on the top row so it runs the screen's width. */
 .ruledRow {
   border-bottom: 1px solid var(--lineColour);
 }
@@ -61,27 +83,52 @@
   gap: 1rem;
 }
 
-/* 4rem in from the left, so the links sit further into view, and the gap between them. No
-   padding above or below: each link's taller padding gives the row its height instead, so a link's
-   gray highlight meets the lines over and under the row. */
+/* 4rem in from the left, so the links sit further into view, and the gap between them. Each link
+   is as tall as the row, so its words sit centred between the line above and the navbar's edge. */
 .links {
   display: flex;
+  height: var(--navLinksRow);
   gap: 0.5rem;
   padding: 0rem 1rem 0rem 4rem;
   list-style: none;
 }
 
-/* The landing page's section links, all as wide as the widest label, which never wraps. */
+/* Signed out, everything on one row: the logo on the page column's left edge, the section links,
+   and Sign in at the screen's right. On a narrower screen the logo starts further left, so the links
+   keep their room (50rem holds the row with about 1.5rem between its parts). */
+.oneRow {
+  flex-direction: row;
+  align-items: center;
+  height: var(--navTopRow);
+  padding-left: clamp(1rem, 100vw - 51rem, var(--pageEdge, 1rem));
+  padding-right: 1rem;
+}
+
+/* The top row's parts sit straight in the navbar, the links between them. */
+.oneRow .topRow {
+  display: contents;
+}
+
+.oneRow .menuPanel {
+  flex: 1;
+  order: 1;
+}
+
+.oneRow .navActions {
+  order: 2;
+}
+
+/* The same gap between every two links, and either side of them. */
 .sectionLinks {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  width: fit-content;
+  justify-content: space-evenly;
+  gap: 0rem;
+  height: auto;
+  padding: 0rem;
 }
 
 .sectionLinks .navLink {
+  padding: 0.5rem 0rem;
   white-space: nowrap;
-  text-align: center;
 }
 
 /* The mail and trash icons, thin-lined, in the navbar links' colour, brightening like them on
@@ -121,10 +168,11 @@
    Tab, where the cinema theme doesn't set its own. Also Sign out in the menu, a button made to read
    as one of them: no accent fill, no fixed width, no rounded corners. */
 .navLink {
-  display: block;
+  display: flex;
+  align-items: center;
   width: auto;
-  /* 1rem above and below, so the link alone gives the row its height. */
-  padding: 1rem 0.5rem;
+  height: 100%;
+  padding: 0rem 0.5rem;
   border-radius: 0px;
   /* The copy font's SemiBold, so the links stand out; the cinema theme sets them in its headings'
      Syne Bold instead. */
@@ -172,7 +220,6 @@
 
 /* The icon before Sign out in the menu, so it reads as an action, not one more link. */
 .signOutIcon {
-  vertical-align: middle;
   margin-right: 0.5rem;
   font-size: 1.25rem;
 }
@@ -183,9 +230,31 @@
   display: none;
 }
 
-/* The navbar's own breakpoint, wider than the app's phone one: the landing page's six equal section
-   links need about 990px in a row, so under 1024px the links move into the menu first. */
+/* The navbar's own breakpoint, wider than the app's phone one: the links move into the
+   menu before they run out of room in their row. */
 @media (max-width: 1024px) {
+  /* The links' row is in the menu. */
+  :global(html):has(.nav) {
+    --navTopRow: 3.5rem;
+    scroll-padding-top: var(--navTopRow);
+  }
+
+  /* The links are in the menu here, so there is nothing under the top row to rule off. */
+  .ruledRow {
+    border-bottom: none;
+  }
+
+  /* The top row, with the menu under it, as on the dashboards. */
+  .oneRow {
+    display: block;
+    height: auto;
+    padding: 0rem;
+  }
+
+  .oneRow .topRow {
+    display: flex;
+  }
+
   /* Closer together in the menu layout, so the logo, Sign in and the hamburger fit a 320px phone
      with Sign in at its full width. */
   .navActions {
@@ -216,40 +285,93 @@
      whatever page is behind it. */
   .menuButton {
     display: inline-flex;
+    justify-content: center;
     align-items: center;
-    width: auto;
-    padding: 0.2rem;
-    font-size: 1.5rem;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0rem;
     color: var(--foreground);
     background-color: transparent;
   }
 
-  /* The links are in the menu here, so there is nothing under the top row to rule off. */
-  .ruledRow {
-    border-bottom: none;
+  /* The hamburger's middle line, the other two drawn from it. Open, the middle one fades and the
+     others meet and cross into an X, in time with the menu's slide. */
+  .burger,
+  .burger::before,
+  .burger::after {
+    width: 1.25rem;
+    height: 0.1rem;
+    background-color: currentColor;
+    transition:
+      transform 0.3s ease,
+      background-color 0.3s ease;
   }
 
-  .links {
-    display: none;
+  .burger {
+    position: relative;
   }
 
-  /* Over the page under the navbar, above the asides (z-index 10), so neither covers it. Each
-     item runs the menu's width, so its highlight meets both sides. */
-  .links.menuOpen {
-    display: flex;
-    flex-direction: column;
-    gap: 0rem;
-    padding: 0rem;
+  .burger::before,
+  .burger::after {
+    content: "";
+    position: absolute;
+    left: 0rem;
+  }
+
+  .burger::before {
+    transform: translateY(-0.4rem) rotate(0deg);
+  }
+
+  .burger::after {
+    transform: translateY(0.4rem) rotate(0deg);
+  }
+
+  .menuButton[aria-expanded="true"] .burger {
+    background-color: transparent;
+  }
+
+  .menuButton[aria-expanded="true"] .burger::before {
+    transform: translateY(0rem) rotate(45deg);
+  }
+
+  .menuButton[aria-expanded="true"] .burger::after {
+    transform: translateY(0rem) rotate(-45deg);
+  }
+
+  /* The menu, over the page under the navbar. It slides down to open: a one-row grid growing from
+     no height to the list's, with the list clipped as it grows. Closed, it is hidden once the slide
+     ends, so its links can't be reached. */
+  .menuPanel {
     position: absolute;
     top: 100%;
     left: 0rem;
     right: 0rem;
-    z-index: 20;
-    width: auto;
-    /* Solid, so the page never shows through: the cinema theme's burgundy. */
-    background-color: var(--menuBackground, var(--background));
-    border-top: none;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    background-color: var(--navBackground, var(--background));
     border-bottom: 1px solid var(--lineColour);
+    transition:
+      grid-template-rows 0.3s ease,
+      visibility 0s linear 0.3s;
+  }
+
+  .menuPanel.menuOpen {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Each item runs the menu's width, so its highlight meets both sides. Never taller than the
+     screen under the navbar: on a phone on its side the list scrolls. */
+  .menuPanel .links {
+    flex-direction: column;
+    gap: 0rem;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - var(--navTopRow));
+    padding: 0rem;
+    overflow-y: auto;
   }
 
   /* Sign out, the signed-in menu's last item. */
@@ -258,21 +380,35 @@
   }
 
   /* A line between each item and the next, none under the last, where the menu's own line is. */
-  .links.menuOpen li:not(:last-child) {
-    border-bottom: 1px solid var(--lineColour);
+  .links li + li {
+    border-top: 1px solid var(--lineColour);
   }
 
-  /* Tall enough to tap comfortably, and left-aligned in the menu, the section links' centring
-     included. */
-  .links.menuOpen .navLink {
+  /* Tall enough to tap comfortably, the words in line with the logo. */
+  .links .navLink {
     width: 100%;
-    padding: 0.75rem 1rem;
-    text-align: left;
+    height: auto;
+    padding: 0.75rem var(--pageEdge, 1rem);
   }
 
-  /* The menu's last item (Sign out, signed in), taller than the rest, its words centred in it. */
-  .links.menuOpen li:last-child .navLink {
-    padding: 1.25rem 1rem;
+  /* The menu's last item, taller than the rest, its words centred in it. */
+  .links li:last-child .navLink {
+    padding-block: 1.25rem;
+  }
+
+  /* Inside the item, so the list's edges don't clip the ring. */
+  .links .navLink:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* No motion for visitors who ask for less: the menu and its icon change at once. */
+@media (prefers-reduced-motion: reduce) {
+  .menuPanel,
+  .burger,
+  .burger::before,
+  .burger::after {
+    transition: none;
   }
 }
 

@@ -1,5 +1,5 @@
 // Tests for FilmCountdown: it plays when the site is opened, never on a return, refresh, Back or with
-// reduced motion; it ends once the copy has faded in, or on a key, never on a click.
+// reduced motion; it ends once the copy has faded in, or on a key or a scroll, never on a click.
 
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -126,6 +126,16 @@ describe("FilmCountdown", () => {
     await user.click(document.body);
 
     expect(leaderCharacter("W")).toHaveLength(1);
+  });
+
+  it("is skipped by a scroll, since the sections below are out of sight while it plays", () => {
+    stubMatchMedia(false);
+    arrive();
+    renderCountdown();
+
+    fireEvent.scroll(window);
+
+    expect(leaderCharacter("W")).toHaveLength(0);
   });
 
   it("is skipped by a key, and a Tab lands on the copy's link", async () => {

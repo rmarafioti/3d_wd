@@ -12,6 +12,22 @@
    height of the view, beside every toolbar row. */
 .reviewLayout {
   display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The dialog's content doesn't scroll as one: each column fills its height and scrolls on its own,
+   so the Add buttons and the toolbar stay in view beside a long preview, and a toolbar longer than
+   the dialog still reaches Submit. */
+.reviewDialog > :has(> .reviewLayout) {
+  display: flex;
+  overflow: hidden;
+}
+
+.reviewLayout > * {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .addButtons {
@@ -74,6 +90,16 @@
     flex-direction: column;
     align-items: stretch;
     gap: 1rem;
+  }
+
+  /* Stacked, they scroll together again. */
+  .reviewDialog > :has(> .reviewLayout) {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .reviewLayout > * {
+    overflow-y: visible;
   }
 
   .addButtons {

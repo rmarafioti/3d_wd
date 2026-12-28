@@ -53,12 +53,11 @@
   font-size: var(--sectionHeadingSize);
 }
 
-/* A readable line length, with the screen's side gutter at phone width. 43.5rem up to a laptop's
-   width, then 40.6% of the screen, capped at 52.5rem, so it grows a little on a larger screen
-   with no extra breakpoint. */
+/* A readable line length (--columnWidth, cinemaTheme.module.css), with the screen's side gutter at
+   phone width. */
 .section {
   width: 100%;
-  max-width: clamp(43.5rem, 40.6vw, 52.5rem);
+  max-width: var(--columnWidth);
   padding: 0 1rem;
   margin-bottom: 4rem;
   display: flex;
@@ -66,8 +65,8 @@
   align-items: flex-start;
   gap: 1rem;
   line-height: 1.5;
-  /* Room above the heading where a section link lands: read by scrollToSection, and by the
-     browser when a page arrives at /#… */
+  /* Room above the heading where a section link lands, under the navbar (scroll-padding-top,
+     navbar.module.css): read by scrollToSection, and by the browser when a page arrives at /#… */
   scroll-margin-top: 2rem;
 }
 

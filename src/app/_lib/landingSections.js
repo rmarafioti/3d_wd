@@ -1,11 +1,10 @@
 // The landing page's linked sections (ids for the page, labels for the Navbar), when a part counts
-// as in view, and the eased scroll its links and Back to top make, instant under reduced motion.
+// as in view, and the eased scroll its links and the logo make, instant under reduced motion.
 
 // Each linked section's id, by name, so the page sets each on its own section whatever the links'
 // order.
 export const SECTION_IDS = {
   whyMe: "why-me",
-  numbers: "the-numbers",
   howIWork: "how-i-work",
   pricing: "pricing",
   about: "about",
@@ -14,15 +13,14 @@ export const SECTION_IDS = {
 
 // The Navbar's section links, in their order.
 export const LANDING_SECTIONS = [
-  { id: SECTION_IDS.whyMe, label: "Why Me" },
-  { id: SECTION_IDS.numbers, label: "The Numbers" },
+  { id: SECTION_IDS.whyMe, label: "Why 3DWD" },
   { id: SECTION_IDS.howIWork, label: "How I Work" },
   { id: SECTION_IDS.pricing, label: "Pricing" },
-  { id: SECTION_IDS.about, label: "About Me" },
-  { id: SECTION_IDS.contact, label: "Contact Me" },
+  { id: SECTION_IDS.about, label: "About" },
+  { id: SECTION_IDS.contact, label: "Contact" },
 ];
 
-// The skip link's target: the page's main content, past both navbar rows.
+// The skip link's target: the page's main content, past the navbar.
 export const MAIN_CONTENT_ID = "main-content";
 
 // The cost chart counts as in view once it reaches the middle 40% of the screen, so it grows where
@@ -57,6 +55,11 @@ function pageTop(element) {
     top += node.offsetTop;
   }
   return top;
+}
+
+// A computed length as a number; 0 for "auto" or none.
+function pixels(length) {
+  return parseFloat(length) || 0;
 }
 
 function scrollWindowTo(top) {
@@ -101,18 +104,20 @@ function scrollWindowTo(top) {
   frame = window.requestAnimationFrame(step);
 }
 
-// Focus moves to the section's heading (its h2, or the cost chart's h3), so Tab continues from
+// Focus moves to the section's heading (its h2), so Tab continues from
 // there. preventScroll keeps the focus from cutting the scroll short with a jump of its own.
 export function scrollToSection(id) {
   const section = document.getElementById(id);
   if (!section) return;
-  // The section's scroll-margin-top (landing.module.css) leaves room above its heading, the same
-  // room the browser leaves on its own jump to /#….
+  // The section's scroll-margin-top (landing.module.css) leaves room above its heading, and the
+  // page's scroll-padding-top (navbar.module.css) the navbar's height, the same room the browser leaves
+  // on its own jump to /#….
   const breathingRoom =
-    parseFloat(window.getComputedStyle(section).scrollMarginTop) || 0;
+    pixels(window.getComputedStyle(section).scrollMarginTop) +
+    pixels(window.getComputedStyle(document.documentElement).scrollPaddingTop);
   // The URL stays "/" (no hash), so a refresh returns to the top of the page.
   scrollWindowTo(Math.max(0, pageTop(section) - breathingRoom));
-  section.querySelector("h2, h3")?.focus({ preventScroll: true });
+  section.querySelector("h2")?.focus({ preventScroll: true });
 }
 
 export function scrollToTop() {

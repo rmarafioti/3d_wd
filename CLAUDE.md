@@ -72,7 +72,7 @@ Every event goes through `_lib/sentry.js`, the only file that imports Sentry, wh
 No localStorage, no sessionStorage, no `document.cookie`, no attempt to inspect it. It's httpOnly by design specifically so JS can't touch it; any code that tries is fighting the architecture, not working with it. `proxy.js` only checks whether the `session` cookie _exists_ — it never decodes it.
 
 **The landing page must never become a Client Component or pick up a client-side fetch (lint):**
-That's the entire reason it's static — it defeats the SEO purpose the page exists for if it quietly turns dynamic. Small client islands (`AuthButton` and `SkipLink` in the shared layout; `ContactForm`, `SectionLink`, `BackToTop`, `CostChart`, `ChartReveal`, `LandingUrl` and `FilmCountdown` on the page) are fine as long as the page itself stays a static Server Component and nothing on it fetches data: its one request is the contact form's `POST /api/contact` on Submit, through `useContact`.
+That's the entire reason it's static — it defeats the SEO purpose the page exists for if it quietly turns dynamic. Small client islands (`AuthButton` and `SkipLink` in the shared layout; `ContactForm`, `SectionLink`, `CostChart`, `ChartReveal`, `LandingUrl` and `FilmCountdown` on the page) are fine as long as the page itself stays a static Server Component and nothing on it fetches data: its one request is the contact form's `POST /api/contact` on Submit, through `useContact`.
 
 **A page that renders user content or handles the session is never static:**
 It must render per request so `proxy.js` can give it a nonce Content Security Policy. Only pages with no user content and no session are listed in `STATIC_PATHS` (`_lib/contentSecurityPolicy.js`) and get the fixed policy; every other page gets the nonce policy by default. A link from a static page to a session page is a plain `<a>` (a full page load), because a policy belongs to the document and a client-side route keeps the static page's. `style-src` keeps `'unsafe-inline'` (React, next/image and the Google button use `style="…"`); `script-src` on session pages never does.
@@ -331,7 +331,7 @@ root
 │   └── app/
 │       ├── _components/          *every component, in folders by use (Patterns → Component folders)
 │       │   ├── auth/, navbar/, inbox/, recentlyDeleted/, formatting/ *shared by both roles, by area
-│       │   ├── landing/          *the landing page only: ContactForm, SectionLink, BackToTop, SkipLink, LandingUrl, CostChart, ChartReveal, StructuredData, FilmCountdown
+│       │   ├── landing/          *the landing page only: ContactForm, SectionLink, SkipLink, LandingUrl, CostChart, ChartReveal, StructuredData, FilmCountdown
 │       │   ├── dialogs/, controls/, fields/ *shared building blocks (ConfirmDialog, Pill, Toggle, FieldLabel…)
 │       │   ├── admin/            *admin only: accounts/, auditEvents/, inbox/
 │       │   └── siteOwner/        *site owner only: abilities/, dashboard/, posts/, galleries/, staffProfiles/, faqs/, contentForm/ (shared by the post, gallery, staff profile and FAQ forms)
@@ -369,7 +369,7 @@ root
 
 \*underscore all folders that are excluded from routing. Every tested file has its `*.test.js(x)` next to it (see Unit Tests).
 
-## Current progress (as of 2026-12-26)
+## Current progress (as of 2026-12-28)
 
 - **Now:**
   - **Live since 2026-10-28:** the frontend at `https://3dwebdev.com` (Vercel Pro) and the API at `https://api.3dwebdev.com` (Render). Stevie The Dog is the first client website. Features 1 to 20, issue #71 (placement apart from status) and the landing page's contact form (issue #101) are live, with the public pages' cinema look; the latest release `release-2026-12-15`. Staff Profiles is live on Legacy Tattoo Chicago, whose `/artists/<slug>` pages show each member's portfolio, and every stored crop has been made once in production (backend `npm run crops:create`).
@@ -390,7 +390,7 @@ root
   - The test site owner Richard Marafioti (`steviethedogchi@gmail.com`) and the Stevie The Dog website exist, and signing in as that owner routes to `/dashboard`.
   - Wording still marked for Rich to confirm in the browser: the post and gallery cancel-gate buttons ("Yes, cancel post", "Discard changes", "Keep editing"), and the crop dialogs' notes (besides the two notes in `docs/flows.md`); the inbox's ("Sent to every active site owner.", the Edit and Withdraw dialogs, "*Line breaks you add will show."); Recently Deleted's notes and its empty state "Nothing has been deleted in the last 30 days.", its plain "post" and "gallery" pills, the browser's own checkboxes, Select all and the red Delete under the mailbox heading's line, Restore above the Recently Deleted table at its right, the post and gallery toolbars' image thumbnails, the partial-failure line ("Couldn't delete: …" / "Couldn't restore: …"), and the trash icon after the envelope.
   - The inbox's unread semibold, and a thread's messages lined up on the left with a sent ↗ / received ↙ arrow and no indent, the name in a light gray (sent) or light blue (received) pill, are first passes for Rich to see in the browser. The mail badge is a dot in the on colour (`--onColour`, the bright gold in the theme), the "published" pill's, and an unread item's "unread" pill, in both mailboxes, is the same colour.
-  - The post form's Web address is a first pass for Rich to see in the browser: its place after Header, the header's address as its placeholder, the address converted as it is typed, and the grey "*This can't be edited." note after the address in Edit Post and on the "Web address:" line of the post page.
+  - The post form's Web address is a first pass for Rich to see in the browser: its place after Header, the header's address as its placeholder, the address converted as it is typed, and the grey "*This can't be edited." note after the address on the "Web address:" line of the post page.
   - Staff Profiles is a first pass for Rich to see in the browser: where the staff is managed (its section on `/dashboard`, with the ⋮ moves, may move), the ⋮ menu closing after each move (it could stay open instead), the frame dialog, the builder's review view, the member form's notes and dialogs, the photo's note and "Edit crop" row, the greyed "Create Staff Profiles" and "Create FAQs" links and the note saying why, the "Photo shape" row in the admin's list, and the Staff Profiles info text.
   - The one flow of Create Staff Profiles and Create FAQs is a first pass for Rich to see in the browser: the Placement row, Delete asking first, and the wording.
   - FAQs is a first pass for Rich to see in the browser: the one-dialog form, the wording (the info text, the Status help, Delete's question in quotes), no Live on column, and the limit's message above the table.
@@ -403,11 +403,11 @@ root
 
 The last five merged pieces of work, newest first (how they are kept: Workflow Checklist → Step rhythm).
 
+- **2026-12-28** `feat/navbar-and-layout-polish` (no issue, frontend only): the navbar stays on screen on every page, in a raised burgundy, with its logo as the way back to the top in place of the Back to top button; on the public pages it is one row starting, like the footer, on the text column's left edge, its links evenly spaced (now Why 3DWD, About and Contact, with The Numbers removed), and the phone menu slides. The page fades in with the hero after the countdown with no jump, and the review views' toolbar stays in view beside a long preview; a post's no longer lists the web address, which can't be edited once saved.
 - **2026-12-26** `feat/glasses-logo` (no issue, frontend only): the navbar's "3D | WD" is now Rich's drawing of 3D glasses, in one near-white with see-through lenses around the 3 and the D, so the film theme and the business's name meet on every page; it is smaller on phones, to keep clear of Sign in.
 - **2026-12-25** `feat/faqs` (issue #147, with backend issue #159): FAQs, the fourth ability, and one flow for the two abilities that fill one section, Create FAQs and Create Staff Profiles: where it goes is asked first, items can be edited, moved and deleted before Submit, and Submit saves them all, then sends the message. The hooks, tables, Navbar links and ability checks that posts, galleries and staff had each copied are now shared; every Edit form's button reads "Submit Edits" and waits for a change. A greyed Create link opens a note saying why, the phone menu is solid with larger tap areas and a Sign Out icon, and the mailbox's Delete has a trash icon.
 - **2026-12-25** `feat/paragraph-bullets` (issue #145, with backend issue #158): lines starting `- ` show as a bulleted list on the post page, in the preview, and in updates and thread messages, and the editor has a Bulleted list button.
 - **2026-12-19** `fix/landmark-and-section-motion` (no issue, frontend only): every page sits in a `<main>` landmark (the root layout), so Lighthouse's accessibility is 100 again, and the landing page's sections no longer move as they are scrolled to (`RevealSection` removed); only the hero's countdown and the page fade move.
-- **2026-12-19** `feat/movie-countdown` (no issue, frontend only): the hero opens with a film countdown leader counting 3, D, W, D on a widescreen film screen, built from Rich's drawn rings and dust, then the hero copy fades in; it plays when a visitor opens the site, not on a refresh, Back or a return from the sign-in page, never with reduced motion, and a key skips it. The landing page's sections now move up into place without fading.
 
 ## Features
 

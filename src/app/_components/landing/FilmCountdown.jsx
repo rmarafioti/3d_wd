@@ -1,5 +1,5 @@
-// The hero's opening: a film countdown leader counting 3, D, W, D, then the hero copy fading in.
-// Played when a visitor opens the site, not on a return from within it; any key skips it.
+// The hero's opening: a film countdown leader counting 3, D, W, D, then the hero copy and
+// the page fading in. Played when a visitor opens the site, not on a return; a key or a scroll skips it.
 
 "use client";
 
@@ -65,9 +65,13 @@ export default function FilmCountdown({ children }) {
     // A key skips it, so a Tab never lands on a link still out of sight; a click doesn't, so the
     // navbar can be used while it plays.
     window.addEventListener("keydown", end);
+    // A scroll skips it too, the navbar's section links' included: the sections below are out of
+    // sight until it ends.
+    window.addEventListener("scroll", end, { passive: true });
     return () => {
       copy.removeEventListener("animationend", handleCopyShown);
       window.removeEventListener("keydown", end);
+      window.removeEventListener("scroll", end);
     };
   }, [isPlaying]);
 

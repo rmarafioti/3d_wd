@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RxCross2, RxHamburgerMenu } from "react-icons/rx";
 import { GoTrash } from "react-icons/go";
 import { useAuth } from "../_hooks/useAuth";
 import { useNav } from "../_hooks/useNav";
@@ -102,11 +101,12 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const MenuIcon = menuOpen ? RxCross2 : RxHamburgerMenu;
-
   return (
-    <nav ref={navRef} className={styles.nav}>
-      <div className={`${styles.topRow} ${hasMenu ? styles.ruledRow : ""}`}>
+    <nav
+      ref={navRef}
+      className={`${styles.nav} ${showsSections ? styles.oneRow : ""}`}
+    >
+      <div className={`${styles.topRow} ${links ? styles.ruledRow : ""}`}>
         <HomeLink />
         <DashboardTitle />
         <div className={styles.navActions}>
@@ -122,7 +122,7 @@ export default function Navbar() {
               <GoTrash aria-hidden="true" />
             </Link>
           )}
-          {/* Signed in, Sign out moves into the menu under 1024px; Sign in stays up top. */}
+          {/* Signed in, Sign out moves into the menu under 1024px; Sign in never does. */}
           <div className={links ? styles.desktopOnly : undefined}>
             <AuthButton />
           </div>
@@ -136,58 +136,64 @@ export default function Navbar() {
               onClick={() => setMenuOpen((current) => !current)}
               className={styles.menuButton}
             >
-              <MenuIcon aria-hidden="true" />
+              {/* Three lines that turn into an X while the menu is open (navbar.module.css). */}
+              <span aria-hidden="true" className={styles.burger} />
             </button>
           )}
         </div>
       </div>
       {hasMenu && (
-        <ul
-          id="nav-links"
-          className={`${styles.links} ${links ? "" : styles.sectionLinks} ${menuOpen ? styles.menuOpen : ""}`}
+        // Under 1024px, the menu: it slides down from under the top row (navbar.module.css).
+        <div
+          className={`${styles.menuPanel} ${menuOpen ? styles.menuOpen : ""}`}
         >
-          {links ? (
-            <>
-              {links.map((link) => (
-                <li key={link.href}>
-                  {link.disabledNote ? (
-                    // It goes nowhere, so it is a button saying why. aria-disabled, not disabled,
-                    // which would keep the pointer and Tab from reaching the note.
-                    <InfoButton
-                      info={link.disabledNote}
-                      placeBox={placeNote}
-                      aria-disabled="true"
-                      className={`${styles.navLink} ${styles.disabledLink}`}
-                    >
-                      {link.label}
-                    </InfoButton>
-                  ) : (
-                    <Link
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={styles.navLink}
-                    >
-                      {link.label}
-                    </Link>
-                  )}
+          <ul
+            id="nav-links"
+            className={`${styles.links} ${links ? "" : styles.sectionLinks}`}
+          >
+            {links ? (
+              <>
+                {links.map((link) => (
+                  <li key={link.href}>
+                    {link.disabledNote ? (
+                      // It goes nowhere, so it is a button saying why. aria-disabled, not disabled,
+                      // which would keep the pointer and Tab from reaching the note.
+                      <InfoButton
+                        info={link.disabledNote}
+                        placeBox={placeNote}
+                        aria-disabled="true"
+                        className={`${styles.navLink} ${styles.disabledLink}`}
+                      >
+                        {link.label}
+                      </InfoButton>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className={styles.navLink}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+                <li className={styles.menuSignOut}>
+                  <AuthButton className={styles.navLink} withIcon />
                 </li>
-              ))}
-              <li className={styles.menuSignOut}>
-                <AuthButton className={styles.navLink} withIcon />
-              </li>
-            </>
-          ) : (
-            LANDING_SECTIONS.map((section) => (
-              <li key={section.id}>
-                <LandingSectionLink
-                  section={section}
-                  isLanding={isLanding}
-                  onNavigate={() => setMenuOpen(false)}
-                />
-              </li>
-            ))
-          )}
-        </ul>
+              </>
+            ) : (
+              LANDING_SECTIONS.map((section) => (
+                <li key={section.id}>
+                  <LandingSectionLink
+                    section={section}
+                    isLanding={isLanding}
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
       )}
     </nav>
   );

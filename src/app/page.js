@@ -4,7 +4,6 @@
 import Image from "next/image";
 import ContactForm from "./_components/landing/ContactForm";
 import SectionLink from "./_components/landing/SectionLink";
-import BackToTop from "./_components/landing/BackToTop";
 import LandingUrl from "./_components/landing/LandingUrl";
 import CostChart from "./_components/landing/CostChart";
 import FilmCountdown from "./_components/landing/FilmCountdown";
@@ -43,7 +42,7 @@ function ClientLink({ href, children }) {
 
 export default function Home() {
   return (
-    // tabIndex -1 on the article and the headings: the skip link, the section links and Back to top
+    // tabIndex -1 on the article and the headings: the skip link, the section links and the logo
     // move focus to them, so Tab continues from there.
     <article
       id={MAIN_CONTENT_ID}
@@ -141,7 +140,7 @@ export default function Home() {
           yourself, and one built with me costs less over five years, allowing
           you to focus on parts of your business that matter to you most:
         </p>
-        <CostChart id={SECTION_IDS.numbers} />
+        <CostChart />
       </section>
 
       <section className={styles.section}>
@@ -369,7 +368,6 @@ export default function Home() {
         </p>
         <ContactForm />
       </section>
-      <BackToTop />
     </article>
   );
 }

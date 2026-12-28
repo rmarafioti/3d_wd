@@ -93,23 +93,21 @@ describe("Navbar", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
-  it("links the landing page's sections in order, with Sign in kept in the top row", () => {
+  it("links the landing page's sections in order, with Sign in kept out of the menu", () => {
     navigation.pathname = "/";
 
     renderNavbar(null, { landing: true });
 
     const links = within(screen.getByRole("list")).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
-      "Why Me",
-      "The Numbers",
+      "Why 3DWD",
       "How I Work",
       "Pricing",
-      "About Me",
-      "Contact Me",
+      "About",
+      "Contact",
     ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "#why-me",
-      "#the-numbers",
       "#how-i-work",
       "#pricing",
       "#about",
@@ -130,7 +128,6 @@ describe("Navbar", () => {
     const links = within(screen.getByRole("list")).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/#why-me",
-      "/#the-numbers",
       "/#how-i-work",
       "/#pricing",
       "/#about",
