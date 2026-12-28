@@ -121,7 +121,7 @@ function BarSegment({ amount, share, className }) {
   );
 }
 
-export default function CostChart({ id }) {
+export default function CostChart() {
   const rateId = useId();
   const [rate, setRate] = useState(MIN_RATE);
 
@@ -136,12 +136,12 @@ export default function CostChart({ id }) {
   }
 
   return (
-    <figure id={id} className={styles.costChart}>
+    <figure className={styles.costChart}>
       {/* Above the chart's box rather than a caption inside it, so the table is named by the title
           and described by the note through their ids. */}
       <figcaption className={styles.chartCaption}>
-        {/* A heading, so The Numbers' link focuses it and screen readers can jump to the chart. */}
-        <h3 id={TITLE_ID} tabIndex={-1} className={styles.chartTitle}>
+        {/* A heading, so screen readers can jump to the chart. */}
+        <h3 id={TITLE_ID} className={styles.chartTitle}>
           Total cost over five years
         </h3>
         <span>

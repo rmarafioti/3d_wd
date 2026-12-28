@@ -1,5 +1,5 @@
 // ToolbarRow: one row of a review view's toolbar (Post-, Gallery-, StaffProfileToolbar): what the
-// row is, its ⋮ menu (none for a read-only row) and, under it, the backend's message for it, if any.
+// row is, its ⋮ menu (none on a full list) and, under it, the backend's message for it, if any.
 
 "use client";
 

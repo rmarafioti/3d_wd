@@ -8,7 +8,6 @@ import { AdminDataProvider } from "../_context/AdminDataContext";
 import AccountsAside from "../_components/admin/accounts/AccountsAside";
 
 import cinemaStyles from "../_styling/cinemaTheme.module.css";
-import styles from "../_styling/accountsAside.module.css";
 
 export default function AdminLayout({ children }) {
   const { loading, error } = useRoleGate("admin");
@@ -18,7 +17,7 @@ export default function AdminLayout({ children }) {
   if (loading) return <p className={cinemaStyles.cinemaShell}>Loading…</p>;
   return (
     <AdminDataProvider>
-      <div className={`${cinemaStyles.cinemaShell} ${styles.adminLayout}`}>
+      <div className={cinemaStyles.cinemaShell}>
         {children}
         <AccountsAside />
       </div>

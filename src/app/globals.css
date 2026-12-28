@@ -61,6 +61,12 @@ body {
   overflow-x: hidden;
 }
 
+/* Clip, not hidden: hidden makes the body a scroll box of its own, and the navbar would stick to
+   it rather than to the screen. */
+body {
+  overflow-x: clip;
+}
+
 body {
   min-height: 100%;
   display: flex;
@@ -124,10 +130,12 @@ footer {
   border-bottom: 1px solid var(--lineColour);
 }
 
+/* In line with the page's column where the page sets its edge (the public pages). */
 footer {
   width: 100vw;
+  padding-inline: var(--pageEdge, 1rem);
   flex-direction: column;
-  align-items: center;
+  align-items: var(--footerAlign, center);
   border-bottom: none;
   border-top: 1px solid var(--lineColour);
 }

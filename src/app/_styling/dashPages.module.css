@@ -140,12 +140,6 @@
   width: 100%;
 }
 
-/* Positioned, so the Abilities aside sits over every /dashboard page's top right, like the
-   Accounts aside on /admin. */
-.dashboardLayout {
-  position: relative;
-}
-
 /* Recently Deleted's Restore, for the ticked rows, above the table at its right edge, like the
    mailbox's Delete: as wide as its word rather than the global button's 140px. */
 .restoreButton {

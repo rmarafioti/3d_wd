@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PostForm, { postToFormValues } from "./PostForm";
+import { ApiError } from "../../../_lib/apiFetch";
 import { earliestPublishDate, toPublishAt } from "../../../_lib/publishAt";
 import {
   deferred,
@@ -278,7 +279,6 @@ describe("PostForm (create) steps", () => {
       "Post Name: Walk day",
       "No date",
       "Header: A walk",
-      "Web address: a-walk",
       "No sub header",
       "We went for a walk.",
     ]);
@@ -445,7 +445,7 @@ describe("PostForm (create) review view", () => {
       screen.queryByRole("dialog", { name: "Add a paragraph" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/Are you sure/)).not.toBeInTheDocument();
-    expect(toolbarRows()).toHaveLength(6);
+    expect(toolbarRows()).toHaveLength(5);
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -473,11 +473,11 @@ describe("PostForm (create) review view", () => {
       within(subHeaderDialog).getByLabelText("Sub Header"),
       "Sunny",
     );
-    expect(toolbarRows()[4]).toBe("No sub header");
+    expect(toolbarRows()[3]).toBe("No sub header");
 
     await user.click(button("Save", subHeaderDialog));
 
-    expect(toolbarRows()[4]).toBe("Sub Header: Sunny");
+    expect(toolbarRows()[3]).toBe("Sub Header: Sunny");
     expect(within(preview()).getByText("Sunny")).toBeInTheDocument();
   });
 
@@ -651,7 +651,7 @@ describe("PostForm toolbar moves and deletes", () => {
     await user.click(button("Move image 1 up"));
 
     // The image's row, still showing its open menu, now comes first.
-    const [imageRow, paragraphRow] = toolbarRows().slice(5);
+    const [imageRow, paragraphRow] = toolbarRows().slice(4);
     expect(imageRow).toMatch(/^Stevie/);
     expect(paragraphRow).toBe("We went for a walk.");
     const previewImage = within(preview()).getByRole("img", { name: "Stevie" });
@@ -714,7 +714,6 @@ describe("PostForm web address", () => {
     await user.click(button("Next"));
     await user.type(screen.getByLabelText("Paragraph"), "Hi");
     await user.click(button("Insert"));
-    expect(toolbarRows()).toContain("Web address: my-first-post");
     await user.click(button("Submit"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
@@ -736,23 +735,7 @@ describe("PostForm web address", () => {
     expect(screen.getByLabelText("Web address")).toHaveValue("hello");
   });
 
-  it("offers Delete only on the site owner's own address, which then goes back to the header's", async () => {
-    const { user } = renderCreate();
-    await walkSteps(user, { header: "A walk" });
-    expect(await openMenu(user, "web address")).toEqual(["Edit"]);
-    await user.click(button("Edit", toolbar()));
-    const slugDialog = dialog("Edit web address");
-    await user.clear(within(slugDialog).getByLabelText("Web address"));
-    await user.type(within(slugDialog).getByLabelText("Web address"), "mine");
-    await user.click(button("Save", slugDialog));
-    expect(toolbarRows()[3]).toBe("Web address: mine");
-
-    await pickFromMenu(user, "web address", "Delete");
-
-    expect(toolbarRows()[3]).toBe("Web address: a-walk");
-  });
-
-  it("follows a header saved from the toolbar, and sends no address of its own for it", async () => {
+  it("sends no address of its own for a header saved from the toolbar", async () => {
     const onSubmit = vi.fn().mockResolvedValue(POST);
     const { user } = renderCreate({ onSubmit });
     await walkSteps(user, { header: "A walk" });
@@ -763,7 +746,6 @@ describe("PostForm web address", () => {
     await user.type(within(headerDialog).getByLabelText("Header"), "Café day");
     await user.click(button("Save", headerDialog));
 
-    expect(toolbarRows()[3]).toBe("Web address: cafe-day");
     await user.click(button("Submit"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
@@ -772,27 +754,62 @@ describe("PostForm web address", () => {
     });
   });
 
-  it("shows the backend's taken-address message under Submit", async () => {
-    const onSubmit = vi.fn().mockRejectedValue({
-      message: "A post with this web address already exists.",
-    });
+  it("shows no row for it in the toolbar until the backend says it is taken, then lets it be changed", async () => {
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new ApiError("A post with this web address already exists.", 409),
+      )
+      .mockResolvedValue(POST);
     const { user, onSuccess } = renderCreate({ onSubmit });
-    await walkSteps(user, { header: "A walk" });
+    await toDetails(user);
+    await user.type(screen.getByLabelText("Web address"), "taken");
+    await user.click(button("Next"));
+    await user.type(screen.getByLabelText("Paragraph"), "Hi");
+    await user.click(button("Insert"));
+    expect(toolbarRows().join()).not.toContain("Web address");
 
     await user.click(button("Submit"));
-
     expect(
       await screen.findByText("A post with this web address already exists."),
     ).toBeInTheDocument();
-    expect(onSuccess).not.toHaveBeenCalled();
+    expect(toolbarRows()).toContain("Web address: taken");
+    await pickFromMenu(user, "web address", "Edit");
+    const slugDialog = dialog("Edit web address");
+    await user.clear(within(slugDialog).getByLabelText("Web address"));
+    await user.type(within(slugDialog).getByLabelText("Web address"), "mine");
+    await user.click(button("Save", slugDialog));
+    await user.click(button("Submit"));
+
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[1][0]).toMatchObject({ slug: "mine" });
   });
 
-  it("is read only in Edit, unchanged by a new header and never sent", async () => {
+  it("offers Delete only on the site owner's own address, which then goes back to the header's", async () => {
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(
+        new ApiError("A post with this web address already exists.", 409),
+      );
+    const { user } = renderCreate({ onSubmit });
+    await toDetails(user);
+    await user.type(screen.getByLabelText("Header"), "A walk");
+    await user.type(screen.getByLabelText("Web address"), "taken");
+    await user.click(button("Next"));
+    await user.type(screen.getByLabelText("Paragraph"), "Hi");
+    await user.click(button("Insert"));
+    await user.click(button("Submit"));
+    await screen.findByText("A post with this web address already exists.");
+
+    await pickFromMenu(user, "web address", "Delete");
+
+    expect(toolbarRows()).toContain("Web address: a-walk");
+    expect(await openMenu(user, "web address")).toEqual(["Edit"]);
+  });
+
+  it("isn't shown in Edit, nor sent", async () => {
     const onSubmit = vi.fn().mockResolvedValue(POST);
     const { user } = renderEdit({ onSubmit });
-    expect(
-      screen.queryByRole("button", { name: "Actions for web address" }),
-    ).not.toBeInTheDocument();
 
     await pickFromMenu(user, "header", "Edit");
     const headerDialog = dialog("Edit header");
@@ -800,7 +817,7 @@ describe("PostForm web address", () => {
     await user.click(button("Save", headerDialog));
     await user.click(button("Submit Edits"));
 
-    expect(toolbarRows()[3]).toBe("Web address: a-walk *This can't be edited.");
+    expect(toolbarRows().join()).not.toContain("Web address");
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty("slug");
   });
@@ -853,7 +870,6 @@ describe("PostForm (edit)", () => {
       "Post Name: Walk day",
       "Post Date: 2026-10-07",
       "Header: A walk",
-      "Web address: a-walk *This can't be edited.",
       "No sub header",
       "We went for a walk.",
       "Stevie",
@@ -957,7 +973,7 @@ describe("PostForm (edit)", () => {
     expect(rows[0]).toHaveTextContent(
       "Post name must be 100 characters or fewer.",
     );
-    expect(rows[6]).toHaveTextContent(
+    expect(rows[5]).toHaveTextContent(
       "Alt text must be 200 characters or fewer.",
     );
     expect(onSuccess).not.toHaveBeenCalled();

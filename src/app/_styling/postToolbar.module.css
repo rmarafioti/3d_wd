@@ -66,11 +66,6 @@
   border-left: 1px solid lightgray;
 }
 
-/* The note after a saved post's web address, on its row's line. */
-.readOnlyNote {
-  color: grey;
-}
-
 /* A row's backend message, and the body's, inset like the rows' content. */
 .row > :global(.fieldError),
 .toolbar > :global(.fieldError) {

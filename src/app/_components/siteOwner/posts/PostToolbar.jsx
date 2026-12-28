@@ -1,5 +1,5 @@
 // PostToolbar (site owner): the review view's rows for the post's fields and body elements, each with
-// a ⋮ menu (none on a saved post's web address); it holds no post state, calling back to PostForm.
+// a ⋮ menu; it holds no post state, calling back to PostForm.
 
 "use client";
 
@@ -16,7 +16,6 @@ import {
   elementNames,
   OPTIONAL_FIELDS,
   POST_FIELDS,
-  SLUG_READ_ONLY_NOTE,
 } from "../../../_lib/postFields";
 
 import styles from "../../../_styling/postToolbar.module.css";
@@ -51,8 +50,10 @@ export function shownFieldValue(field, values) {
   return values[field].trim();
 }
 
+// withWebAddress adds the web address's row, left out otherwise: it can't be edited once saved, and
+// the post page shows it.
 export default function PostToolbar({
-  isCreate,
+  withWebAddress,
   values,
   fieldErrors,
   onEditField,
@@ -67,6 +68,9 @@ export default function PostToolbar({
     (element) => element.type === "paragraph",
   ).length;
 
+  const toolbarFields = OPTIONAL_FIELDS.filter(
+    (field) => field !== "slug" || withWebAddress,
+  );
   const names = elementNames(body);
   const bodyHeadingId = useId();
 
@@ -109,17 +113,8 @@ export default function PostToolbar({
         >
           {values.postName.trim()}
         </ToolbarRow>
-        {OPTIONAL_FIELDS.map((field) => {
+        {toolbarFields.map((field) => {
           const { label, name, empty } = POST_FIELDS[field];
-          // A saved post's web address never changes, so Edit shows it with no menu.
-          if (field === "slug" && !isCreate) {
-            return (
-              <ToolbarRow key={field} label={label}>
-                {values.slug}{" "}
-                <i className={styles.readOnlyNote}>*{SLUG_READ_ONLY_NOTE}</i>
-              </ToolbarRow>
-            );
-          }
           const shown = shownFieldValue(field, values);
           const isEmpty = shown === "";
           // Delete empties what the site owner entered; a web address made from the header has

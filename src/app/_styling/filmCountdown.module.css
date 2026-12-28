@@ -12,10 +12,8 @@
   initial-value: 0deg;
 }
 
-/* Not playing: the wrappers add nothing to the layout, so the copy sits in the section as
-   the server renders it. */
-.stage {
-  display: contents;
+/* The timing, on the page rather than the stage, so the sections after the hero read it too. */
+article:has(.stage) {
   --countdownBeat: 1.35s;
   --countdownLength: calc(4 * var(--countdownBeat));
   /* Like a film's opening: the leader fades to black, the screen holds black a moment, then the
@@ -23,6 +21,15 @@
   --leaderFadeOut: 0.6s;
   --blackHold: 0.1s;
   --copyFadeIn: 1.2s;
+  --copyDelay: calc(
+    var(--countdownLength) + var(--leaderFadeOut) + var(--blackHold)
+  );
+}
+
+/* Not playing: the wrappers add nothing to the layout, so the copy sits in the section as
+   the server renders it. */
+.stage {
+  display: contents;
   /* The widescreen cinema's 1.85:1. */
   --screenRatio: 1.85;
   /* The rings' and characters' square, 85% of the screen's height (cqh: the screen is their
@@ -40,20 +47,17 @@
   display: contents;
 }
 
-/* Playing: the leader and the copy share one cell, the copy at its usual place at the top and the
-   leader centred over it, so the copy fades in where it will stay. */
+/* Playing: the copy at its usual place, and the leader laid over it, taking up no room of its own,
+   so the page is laid out from the start as it will stay and nothing moves when the leader goes. */
 .playing {
-  display: grid;
-  /* The column keeps the section's width, so a screen wider than the text overflows it evenly
-     on both sides: the section is centred on the page, so the screen is too. */
-  grid-template-columns: minmax(0, 1fr);
+  display: block;
+  position: relative;
   align-self: stretch;
-  /* Passes the section's gap down to the copy (one cell, so the grid itself has none to use). */
+  /* Passes the section's gap down to the copy (a block has none to use). */
   gap: inherit;
 }
 
 .playing .copy {
-  grid-area: 1 / 1;
   /* Laid out as the section lays out its children (landing.module.css, .section). */
   display: flex;
   flex-direction: column;
@@ -61,14 +65,23 @@
   gap: inherit;
   /* Invisible, but still read by screen readers; not clickable until it shows. */
   pointer-events: none;
-  animation: copyIn var(--copyFadeIn) ease-out
-    calc(var(--countdownLength) + var(--leaderFadeOut) + var(--blackHold)) both;
+  animation: copyIn var(--copyFadeIn) ease-out var(--copyDelay) both;
 }
 
-/* The film's screen, as wide as fits both the window's width and 70% of its height. */
+/* The rest of the page, out of sight under the leader, fades in with the hero's copy. */
+section:has(.playing) ~ section {
+  pointer-events: none;
+  animation: copyIn var(--copyFadeIn) ease-out var(--copyDelay) both;
+}
+
+/* The film's screen, as wide as fits both the window's width and 70% of its height. Wider than the
+   text, it overflows it evenly on both sides: the section is centred on the page, so the screen is
+   too. */
 .leader {
-  grid-area: 1 / 1;
-  justify-self: center;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
   width: min(90vw, calc(70svh * var(--screenRatio)));
   aspect-ratio: var(--screenRatio);
   animation: leaderOut var(--leaderFadeOut) ease-in var(--countdownLength)
@@ -366,7 +379,8 @@
     display: none;
   }
 
-  .playing .copy {
+  .playing .copy,
+  section:has(.playing) ~ section {
     pointer-events: auto;
     animation: none;
   }

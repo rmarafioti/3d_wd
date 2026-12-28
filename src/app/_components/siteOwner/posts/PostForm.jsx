@@ -72,9 +72,9 @@ const EMPTY_IMAGE = {
 
 // Form values for a Post loaded by usePost: nulls become "", so every input is controlled. Body
 // elements are flattened; paragraphs have no id, so they get a fresh key. Existing images keep
-// their id (and use it as their key), src and size. status, slug and the stored publishAt are read,
-// never sent: Edit shows the slug read only, the publish date only on a draft, and accepts the
-// stored time unchanged.
+// their id (and use it as their key), src and size. status and the stored publishAt are read, never
+// sent: Edit shows the publish date only on a draft, and accepts the stored time unchanged. The slug
+// is left out, since it never changes.
 export function postToFormValues(post) {
   return {
     status: post.status,
@@ -82,7 +82,6 @@ export function postToFormValues(post) {
     postName: post.postName,
     postDate: post.postDate ?? "",
     header: post.header ?? "",
-    slug: post.slug,
     subHeader: post.subHeader ?? "",
     publishDate: publishAtToDate(post.publishAt),
     body: post.body.map((element) => {
@@ -273,6 +272,9 @@ export default function PostForm({
   // checks, and its one required paragraph can't be deleted.
   const isValid = Object.keys(errors).length === 0;
   const fieldErrors = serverError?.fields ?? {};
+  // Creating a post answers 409 only when another post has the web address entered, and changing it
+  // is then the only way on, so the toolbar shows its row.
+  const addressTaken = isCreate && serverError?.status === 409;
 
   const paragraphCount = body.filter(
     (element) => element.type === "paragraph",
@@ -471,7 +473,11 @@ export default function PostForm({
     } catch (err) {
       // Everything entered stays. A failed upload throws its own message, a failed sign or save
       // the backend's.
-      setServerError({ message: err.message, fields: err.fields });
+      setServerError({
+        message: err.message,
+        status: err.status,
+        fields: err.fields,
+      });
       setProgress(null);
       setSubmitting(false);
     }
@@ -573,7 +579,7 @@ export default function PostForm({
             />
           </div>
           <PostToolbar
-            isCreate={isCreate}
+            withWebAddress={addressTaken}
             values={values}
             fieldErrors={fieldErrors}
             onEditField={(field) => setEditing({ field, value: values[field] })}

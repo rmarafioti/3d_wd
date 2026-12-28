@@ -1,7 +1,7 @@
 // Tests for SectionLink: the eased scroll to its section (instant by the reduced-motion setting,
 // stopped by the visitor's own scroll), the URL kept at "/", and focus moved to the heading.
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SectionLink from "./SectionLink";
@@ -49,25 +49,6 @@ describe("SectionLink", () => {
     ).toHaveFocus();
   });
 
-  it("focuses the cost chart's sub-heading when its target is the chart rather than a section", async () => {
-    stubMatchMedia(true);
-    const user = userEvent.setup();
-    render(
-      <>
-        <SectionLink id="the-numbers">The Numbers</SectionLink>
-        <figure id="the-numbers">
-          <h3 tabIndex={-1}>Total cost over five years</h3>
-        </figure>
-      </>,
-    );
-
-    await user.click(screen.getByRole("link", { name: "The Numbers" }));
-
-    expect(
-      screen.getByRole("heading", { name: "Total cost over five years" }),
-    ).toHaveFocus();
-  });
-
   it("stops scrolling once the visitor scrolls themselves", async () => {
     const frames = stubAnimationFrames();
     const user = userEvent.setup();
@@ -94,15 +75,19 @@ describe("SectionLink", () => {
     expect(frames.hasPendingFrame()).toBe(false);
   });
 
-  it("stops short of its section by the section's scroll margin, leaving room above the heading", async () => {
+  it("stops short of its section by the navbar's height and the section's scroll margin", async () => {
     stubMatchMedia(true);
     const scroll = vi.spyOn(window, "scrollTo");
     const user = userEvent.setup();
     renderWithSection();
     document.getElementById("contact").style.scrollMarginTop = "40px";
+    document.documentElement.style.scrollPaddingTop = "100px";
+    onTestFinished(() => {
+      document.documentElement.style.scrollPaddingTop = "";
+    });
 
     await user.click(screen.getByRole("link", { name: "Contact me" }));
 
-    expect(scroll).toHaveBeenCalledWith(0, 1460);
+    expect(scroll).toHaveBeenCalledWith(0, 1360);
   });
 });

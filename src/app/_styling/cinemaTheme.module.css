@@ -48,8 +48,9 @@
   --buttonTracking: 0.08em;
   --buttonHoverFill: var(--cinemaAccentHover);
   --buttonHoverText: var(--background);
-  /* The phone menu: the spotlight's burgundy, solid, so nothing under it shows through. */
-  --menuBackground: var(--spotlight);
+  /* The navbar and its phone menu: the spotlight's burgundy, solid, so nothing under them shows
+     through, and a step lighter than most of the page, so the bar stands off it. */
+  --navBackground: var(--spotlight);
   /* A raised panel, like a dark form field: the page behind it drained of most of its burgundy,
      then lightened with white at 4%, and an even shadow on every side. */
   --cardBackground: rgba(255, 255, 255, 0.04);
@@ -93,11 +94,14 @@
   --accentText: var(--background);
   /* Keyboard focus rings in the accent, in place of the browser's blue. */
   --focusRing: 2px solid var(--accent);
-  /* Glass, for a control that floats over the copy (Back to top): a faint fill over the page
-     behind it, blurred and drained of most of its colour, so whatever it covers can't be read
-     through it. */
-  --glassBackground: rgba(255, 255, 255, 0.14);
-  --glassBackdrop: blur(8px) saturate(30%);
+  /* The width of the page's one column (landing.module.css, .section), its side gutters included:
+     43.5rem up to a laptop's width, then 40.6% of the screen, capped at 52.5rem, so it grows a
+     little on a larger screen with no extra breakpoint. */
+  --columnWidth: clamp(43.5rem, 40.6vw, 52.5rem);
+  /* From the screen's side to the column's text, never less than its gutter: the navbar's rows and
+     the footer start here too, so everything shares one left edge. */
+  --pageEdge: max(1rem, calc((100vw - var(--columnWidth)) / 2 + 1rem));
+  --footerAlign: flex-start;
 }
 
 /* A dialog opened inside a light panel (an aside) takes back the page's text levels, so its
